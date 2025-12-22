@@ -43,13 +43,13 @@
 - Filtrar por tipo:
   - `curl -H "Authorization: Bearer <AT>" "https://scraper-control-tower-536925599617.us-central1.run.app/jobs?type=YOUTUBE&page=1&pageSize=20"`
 - Todos os jobs agregados:
-  - `curl -H "Authorization: Bearer <AT>" "http://localhost:8080/jobs/all"`
+  - `curl -H "Authorization: Bearer <AT>" "https://scraper-control-tower-536925599617.us-central1.run.app/jobs/all"`
 
 ## Exemplos (JS fetch)
 ```js
 const at = '<AT>';
 // Página com filtros
-const page = await fetch('http://localhost:8080/jobs?type=YOUTUBE&page=1&pageSize=20', {
+const page = await fetch('https://scraper-control-tower-536925599617.us-central1.run.app/jobs?type=YOUTUBE&page=1&pageSize=20', {
   headers: { Authorization: `Bearer ${at}` }
 }).then(r => r.json());
 

@@ -24,7 +24,7 @@ Aprimorar o modal de “Novo scraper” na página YouTube para:
 - Novo arquivo `src/services/scrapers/youtube.ts`:
   - Interface `IYouTubeScraperService` com método `createJob(at: string, jobTitle: string, payload: YouTubePayload): Promise<CreateJobResponse>`.
   - Implementação `HttpYouTubeScraperService` usando `fetch` ou `FetchHttpClient` existente:
-    - POST `http://localhost:8080/scraper/youtube`
+    - POST `https://scraper-control-tower-536925599617.us-central1.run.app/scraper/youtube`
     - Headers: `Content-Type: application/json`, `Authorization: Bearer ${at}`
     - Body: `{ jobTitle, payload }`
     - Tratar 202 e converter o body em `{ id, status }`.

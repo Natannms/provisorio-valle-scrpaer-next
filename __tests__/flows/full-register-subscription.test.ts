@@ -1,5 +1,5 @@
 export {};
-const API_BASE = process.env.API_BASE || process.env.NEXT_PUBLIC_API_BASE || "http://localhost:8080";
+const API_BASE = process.env.API_BASE || process.env.NEXT_PUBLIC_API_BASE || "https://scraper-control-tower-536925599617.us-central1.run.app";
 
 function randEmail() {
   const n = Math.floor(Math.random() * 1e9);
