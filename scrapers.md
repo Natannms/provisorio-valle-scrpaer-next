@@ -63,18 +63,18 @@
 
 ## Exemplos (curl)
 - YouTube (job):
-  - `curl -X POST http://localhost:8080/scraper/youtube -H "Authorization: Bearer <AT>" -H "Content-Type: application/json" -d '{"payload":{"startUrls":[{"url":"https://www.youtube.com/@canal"}]}}'`
+  - `curl -X POST https://scraper-control-tower-536925599617.us-central1.run.app/scraper/youtube -H "Authorization: Bearer <AT>" -H "Content-Type: application/json" -d '{"payload":{"startUrls":[{"url":"https://www.youtube.com/@canal"}]}}'`
 - YouTube channel (direto):
-  - `curl -X POST http://localhost:8080/scrapers/youtube/channel -H "Authorization: Bearer <AT>" -H "Content-Type: application/json" -d '{"payload":{"startUrls":[{"url":"https://www.youtube.com/@canal"}]}}'`
+  - `curl -X POST https://scraper-control-tower-536925599617.us-central1.run.app/scrapers/youtube/channel -H "Authorization: Bearer <AT>" -H "Content-Type: application/json" -d '{"payload":{"startUrls":[{"url":"https://www.youtube.com/@canal"}]}}'`
 - Instagram (job):
-  - `curl -X POST http://localhost:8080/scraper/instagram -H "Authorization: Bearer <AT>" -H "Content-Type: application/json" -d '{"payload":{"username":"perfil"}}'`
+  - `curl -X POST https://scraper-control-tower-536925599617.us-central1.run.app/scraper/instagram -H "Authorization: Bearer <AT>" -H "Content-Type: application/json" -d '{"payload":{"username":"perfil"}}'`
 - Google Maps (job):
   - `curl -X POST http://localhost:8080/scraper/google-maps -H "Authorization: Bearer <AT>" -H "Content-Type: application/json" -d '{"payload":{"query":"pizza em São Paulo"}}'`
 
 ## Exemplos (JS fetch)
 ```js
 // Job: YouTube
-await fetch('http://localhost:8080/scraper/youtube', {
+await fetch('https://scraper-control-tower-536925599617.us-central1.run.app/scraper/youtube', {
   method: 'POST', headers: { 'Content-Type':'application/json', Authorization: `Bearer ${at}` },
   body: JSON.stringify({ payload: { startUrls: [{ url: 'https://www.youtube.com/@canal' }] } })
 }).then(r => r.json())

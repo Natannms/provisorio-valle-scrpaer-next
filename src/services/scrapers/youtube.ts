@@ -40,7 +40,7 @@ export interface IYouTubeScraperService {
 
 export class HttpYouTubeScraperService implements IYouTubeScraperService {
   async createChannelJob(at: string, request: CreateChannelJobRequest): Promise<CreateJobResponse> {
-    const res = await fetch("http://localhost:8080/scraper/youtube", {
+    const res = await fetch("https://scraper-control-tower-536925599617.us-central1.run.app/scraper/youtube", {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${at}` },
       body: JSON.stringify(request),

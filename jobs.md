@@ -39,9 +39,9 @@
 
 ## Exemplos (curl)
 - Página 1 com 20 itens:
-  - `curl -H "Authorization: Bearer <AT>" "http://localhost:8080/jobs?page=1&pageSize=20"`
+  - `curl -H "Authorization: Bearer <AT>" "https://scraper-control-tower-536925599617.us-central1.run.app/jobs?page=1&pageSize=20"`
 - Filtrar por tipo:
-  - `curl -H "Authorization: Bearer <AT>" "http://localhost:8080/jobs?type=YOUTUBE&page=1&pageSize=20"`
+  - `curl -H "Authorization: Bearer <AT>" "https://scraper-control-tower-536925599617.us-central1.run.app/jobs?type=YOUTUBE&page=1&pageSize=20"`
 - Todos os jobs agregados:
   - `curl -H "Authorization: Bearer <AT>" "http://localhost:8080/jobs/all"`
 
@@ -54,7 +54,7 @@ const page = await fetch('http://localhost:8080/jobs?type=YOUTUBE&page=1&pageSiz
 }).then(r => r.json());
 
 // Todos os jobs agregados
-const all = await fetch('http://localhost:8080/jobs/all', {
+const all = await fetch('https://scraper-control-tower-536925599617.us-central1.run.app/jobs/all', {
   headers: { Authorization: `Bearer ${at}` }
 }).then(r => r.json());
 ```

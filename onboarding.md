@@ -73,13 +73,13 @@
 
 ## Exemplos (curl)
 - Login:
-  - `curl -X POST http://localhost:8080/auth/login -H "Content-Type: application/json" -d '{"tenantId":"t1","email":"test@example.com","password":"123"}'`
+  - `curl -X POST https://scraper-control-tower-536925599617.us-central1.run.app/auth/login -H "Content-Type: application/json" -d '{"tenantId":"t1","email":"test@example.com","password":"123"}'`
 - Garantir cliente:
   - `curl -X POST http://localhost:8080/billing/customer -H "Authorization: Bearer <AT>" -H "Content-Type: application/json" -d '{"name":"Cliente","email":"test@example.com","cpfCnpj":"12345678909"}'`
 - Criar assinatura:
   - `curl -X POST http://localhost:8080/billing/subscription -H "Authorization: Bearer <AT>" -H "Content-Type: application/json" -d '{"value":49.9,"cycle":"MONTHLY"}'`
 - Publicar YouTube channel:
-  - `curl -X POST http://localhost:8080/scrapers/youtube/channel -H "Authorization: Bearer <AT>" -H "Content-Type: application/json" -d '{"payload":{"startUrls":[{"url":"https://www.youtube.com/@renatocariani"}]}}'`
+  - `curl -X POST https://scraper-control-tower-536925599617.us-central1.run.app/scrapers/youtube/channel -H "Authorization: Bearer <AT>" -H "Content-Type: application/json" -d '{"payload":{"startUrls":[{"url":"https://www.youtube.com/@renatocariani"}]}}'`
 
 ## Exemplos (JS fetch)
 ```js
