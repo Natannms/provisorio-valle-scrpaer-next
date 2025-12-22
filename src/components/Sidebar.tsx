@@ -1,5 +1,4 @@
 "use client";
-import { useState } from "react";
 import {
   House,
   Users,
@@ -7,21 +6,27 @@ import {
   File,
   ChartLine,
   Package,
-  Storefront,
-  Tag,
-  TruckTrailer,
   Gear,
   SignOut,
   YoutubeLogo,
   GoogleLogo,
   InstagramLogo,
 } from "@phosphor-icons/react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { logoutAndRedirect } from "@/client/auth";
+import { useEffect, useState } from "react";
 
 export default function Sidebar() {
   const router = useRouter();
+  const pathname = usePathname();
   const [activeMenu, setActiveMenu] = useState("home");
+
+  useEffect(() => {
+    if (pathname?.includes("/youtube")) setActiveMenu("youtube");
+    else if (pathname?.includes("/instagram")) setActiveMenu("instagram");
+    else if (pathname?.includes("/dashboard")) setActiveMenu("home");
+    else setActiveMenu("home");
+  }, [pathname]);
 
   const menuItems = [
     { id: "home", label: "Home", icon: House },
@@ -75,6 +80,7 @@ export default function Sidebar() {
               onClick={() => {
                 setActiveMenu(item.id);
                 if (item.id === "youtube") router.push("/youtube");
+                if (item.id === "instagram") router.push("/instagram");
               }}
               className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg mb-1 transition-colors ${
                 activeMenu === item.id ? "bg-blue-50 text-blue-600" : "text-gray-600 hover:bg-gray-50"
