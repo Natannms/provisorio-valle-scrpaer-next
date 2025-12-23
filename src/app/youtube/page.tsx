@@ -1,11 +1,14 @@
 "use client";
 import Sidebar from "@/components/Sidebar";
 import { useEffect, useMemo, useState } from "react";
-import { MagnifyingGlass, Envelope, PlusCircle } from "@phosphor-icons/react";
+import { MagnifyingGlass, Envelope, PlusCircle, Eye } from "@phosphor-icons/react";
 import NotificationsBell from "@/components/NotificationsBell";
+import JobResultsModal from "@/components/JobResultsModal";
 import { useAuth } from "@/stores/auth";
 import { useYoutube } from "@/stores/youtube";
-import { useJobs } from "@/stores/jobs";
+import { useJobs, JobItem } from "@/stores/jobs";
+import { getJobResults } from "@/actions/scrapers/getResults";
+import { toast } from "react-toastify";
 
 function kFormat(n?: number) {
   const v = typeof n === "number" ? n : 0;
@@ -80,6 +83,27 @@ export default function YoutubePage() {
   const [jobError, setJobError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [submitResult, setSubmitResult] = useState<string | null>(null);
+
+  // Results Modal State
+  const [selectedJob, setSelectedJob] = useState<JobItem | null>(null);
+  const [jobResults, setJobResults] = useState<any[]>([]);
+  const [loadingResults, setLoadingResults] = useState(false);
+
+  const handleOpenJob = async (job: JobItem) => {
+    setSelectedJob(job);
+    setJobResults([]);
+    setLoadingResults(true);
+    try {
+      const results = await getJobResults(job.id);
+      setJobResults(results || []);
+    } catch (error) {
+      console.error("Failed to fetch results:", error);
+      toast.error("Erro ao carregar resultados.");
+    } finally {
+      setLoadingResults(false);
+    }
+  };
+
   const filteredJobs = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return ytJobs;
@@ -198,17 +222,19 @@ export default function YoutubePage() {
                     <th className="text-left py-3 px-4 text-xs font-semibold text-zinc-500 uppercase">Type</th>
                     <th className="text-left py-3 px-4 text-xs font-semibold text-zinc-500 uppercase">Status</th>
                     <th className="text-left py-3 px-4 text-xs font-semibold text-zinc-500 uppercase">Created at</th>
+                    <th className="text-left py-3 px-4 text-xs font-semibold text-zinc-500 uppercase">Ações</th>
                   </tr>
                 </thead>
                 <tbody>
                   {jobsLoading && (
-                    <tr><td className="py-3 px-4" colSpan={5}>Carregando...</td></tr>
+                    <tr><td className="py-3 px-4" colSpan={6}>Carregando...</td></tr>
                   )}
                   {!jobsLoading && filteredJobs.length === 0 && (
-                    <tr><td className="py-3 px-4" colSpan={5}>Nenhum job encontrado.</td></tr>
+                    <tr><td className="py-3 px-4" colSpan={6}>Nenhum job encontrado.</td></tr>
                   )}
                   {!jobsLoading && pageItems.map((j) => {
                     const url = j.payload?.startUrls?.[0]?.url ? String(j.payload.startUrls[0].url) : "";
+                    const canViewResults = j.status === "SUCCEEDED";
                     return (
                       <tr key={j.id} className="border-b border-zinc-100">
                         <td className="py-3 px-4 text-zinc-900">{j.title ? String(j.title) : "—"}</td>
@@ -216,8 +242,22 @@ export default function YoutubePage() {
                           {url ? <a href={url} target="_blank" rel="noreferrer" className="text-zinc-900 font-medium hover:underline">{url}</a> : <span className="text-zinc-700">—</span>}
                         </td>
                         <td className="py-3 px-4 text-zinc-700">{j.type}</td>
-                        <td className="py-3 px-4"><span className="inline-flex px-3 py-1 bg-blue-50 text-blue-700 text-xs font-semibold rounded-full">{j.status}</span></td>
+                        <td className="py-3 px-4"><span className={`inline-flex px-3 py-1 text-xs font-semibold rounded-full ${j.status === 'SUCCEEDED' ? 'bg-green-50 text-green-700' : j.status === 'FAILED' ? 'bg-red-50 text-red-700' : 'bg-blue-50 text-blue-700'}`}>{j.status}</span></td>
                         <td className="py-3 px-4 text-zinc-700">{j.createdAt ? new Date(j.createdAt).toLocaleString() : ""}</td>
+                        <td className="py-3 px-4">
+                          <button
+                            onClick={() => handleOpenJob(j)}
+                            disabled={!canViewResults}
+                            className={`inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${
+                              canViewResults
+                                ? "bg-blue-600 text-white hover:bg-blue-700"
+                                : "bg-zinc-100 text-zinc-400 cursor-not-allowed"
+                            }`}
+                          >
+                            <Eye size={14} />
+                            Ver mais
+                          </button>
+                        </td>
                       </tr>
                     );
                   })}
@@ -412,6 +452,21 @@ export default function YoutubePage() {
         </div>
       </div>
     )}
+      <JobResultsModal
+        isOpen={!!selectedJob}
+        onClose={() => {
+          setSelectedJob(null);
+          setJobResults([]);
+        }}
+        jobTitle={selectedJob?.title || "Resultados"}
+        jobType="YOUTUBE"
+        results={jobResults.length > 0 && jobResults[0]?.result ? jobResults[0].result : jobResults}
+        loading={loadingResults}
+        metadata={{
+          status: selectedJob?.status,
+          type: "YOUTUBE_CHANNEL",
+        }}
+      />
     </div>
   );
 }

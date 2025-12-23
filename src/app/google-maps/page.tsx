@@ -1,8 +1,9 @@
 "use client";
 import Sidebar from "@/components/Sidebar";
 import { useEffect, useMemo, useState } from "react";
-import { MagnifyingGlass, Envelope, PlusCircle, Trash } from "@phosphor-icons/react";
+import { MagnifyingGlass, Envelope, PlusCircle, Trash, Eye } from "@phosphor-icons/react";
 import NotificationsBell from "@/components/NotificationsBell";
+import JobResultsModal from "@/components/JobResultsModal";
 import { useAuth } from "@/stores/auth";
 import { useJobs, JobItem } from "@/stores/jobs";
 import { createGoogleMapsJob } from "@/actions/scrapers/googleMaps";
@@ -166,14 +167,15 @@ export default function GoogleMapsPage() {
                 </thead>
                 <tbody>
                   {jobsLoading && (
-                    <tr><td className="py-3 px-4" colSpan={5}>Carregando...</td></tr>
+                    <tr><td className="py-3 px-4" colSpan={6}>Carregando...</td></tr>
                   )}
                   {!jobsLoading && filteredJobs.length === 0 && (
-                    <tr><td className="py-3 px-4" colSpan={5}>Nenhum job encontrado.</td></tr>
+                    <tr><td className="py-3 px-4" colSpan={6}>Nenhum job encontrado.</td></tr>
                   )}
                   {!jobsLoading && pageItems.map((j) => {
                     const terms = j.payload?.searchStringsArray ? (j.payload.searchStringsArray as string[]).join(", ") : "";
                     const location = j.payload?.locationQuery ? String(j.payload.locationQuery) : "—";
+                    const canViewResults = j.status === "SUCCEEDED";
                     return (
                       <tr key={j.id} className="border-b border-zinc-100">
                         <td className="py-3 px-4 text-zinc-900">{j.title ? String(j.title) : "—"}</td>
@@ -183,6 +185,20 @@ export default function GoogleMapsPage() {
                         <td className="py-3 px-4 text-zinc-700">{location}</td>
                         <td className="py-3 px-4"><span className={`inline-flex px-3 py-1 text-xs font-semibold rounded-full ${j.status === 'SUCCEEDED' ? 'bg-green-50 text-green-700' : j.status === 'FAILED' ? 'bg-red-50 text-red-700' : 'bg-blue-50 text-blue-700'}`}>{j.status}</span></td>
                         <td className="py-3 px-4 text-zinc-700">{formatDate(j.createdAt)}</td>
+                        <td className="py-3 px-4">
+                          <button
+                            onClick={() => handleOpenJob(j)}
+                            disabled={!canViewResults}
+                            className={`inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${
+                              canViewResults
+                                ? "bg-blue-600 text-white hover:bg-blue-700"
+                                : "bg-zinc-100 text-zinc-400 cursor-not-allowed"
+                            }`}
+                          >
+                            <Eye size={14} />
+                            Ver mais
+                          </button>
+                        </td>
                       </tr>
                     );
                   })}
@@ -361,6 +377,23 @@ export default function GoogleMapsPage() {
         </div>
       </div>
     )}
+      <JobResultsModal
+        isOpen={!!selectedJob}
+        onClose={() => {
+          setSelectedJob(null);
+          setJobResults([]);
+        }}
+        jobTitle={selectedJob?.title || "Resultados"}
+        jobType="GOOGLE_MAPS"
+        results={jobResults.length > 0 && jobResults[0]?.result ? jobResults[0].result : jobResults}
+        loading={loadingResults}
+        metadata={{
+          status: selectedJob?.status,
+          type: "GOOGLE_MAPS_SEARCH",
+          runId: jobResults[0]?.runId,
+          datasetId: jobResults[0]?.datasetId,
+        }}
+      />
     </div>
   );
 }
