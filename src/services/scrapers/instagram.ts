@@ -1,6 +1,7 @@
 import { IJobsRepository } from "@/repositories/jobs";
 import { IScraperResultsRepository } from "@/repositories/scraperResults";
 import { IApifyService } from "@/services/apify";
+import { INotificationsRepository } from "@/repositories/notifications";
 
 export type CreateInstagramJobRequest = {
   jobId: string;
@@ -18,7 +19,8 @@ export class InstagramScraperService {
   constructor(
     private jobsRepo: IJobsRepository,
     private resultsRepo: IScraperResultsRepository,
-    private apifyService: IApifyService
+    private apifyService: IApifyService,
+    private notificationsRepo: INotificationsRepository
   ) {}
 
   async execute(request: CreateInstagramJobRequest): Promise<CreateJobResponse> {
@@ -61,6 +63,19 @@ export class InstagramScraperService {
       // 4. Update Job Status (SUCCEEDED)
       await this.jobsRepo.updateStatus(jobId, "SUCCEEDED");
 
+      // 5. Create Notification (SUCCESS)
+      await this.notificationsRepo.create({
+        id: `notif_${jobId}_success`,
+        userId,
+        tenantId,
+        title: "Instagram Job Concluído",
+        message: `O job "${jobTitle || jobId}" foi concluído com sucesso.`,
+        type: "SUCCESS",
+        read: false,
+        createdAt: Date.now(),
+        metadata: { jobId, scraper: "INSTAGRAM" }
+      });
+
       return { id: jobId, status: "SUCCEEDED" };
     } catch (error: any) {
       console.error("Error in InstagramScraperService.execute:", error);
@@ -68,8 +83,22 @@ export class InstagramScraperService {
       // Update Job Status (FAILED)
       try {
         await this.jobsRepo.updateStatus(jobId, "FAILED", String(error?.message || error));
+        
+        // Create Notification (ERROR)
+        await this.notificationsRepo.create({
+            id: `notif_${jobId}_failed`,
+            userId,
+            tenantId,
+            title: "Instagram Job Falhou",
+            message: `O job "${jobTitle || jobId}" falhou: ${String(error?.message || error)}`,
+            type: "ERROR",
+            read: false,
+            createdAt: Date.now(),
+            metadata: { jobId, scraper: "INSTAGRAM" }
+        });
+
       } catch (e) {
-        console.error("Failed to update job status to FAILED:", e);
+        console.error("Failed to update job status or create notification:", e);
       }
 
       return { id: jobId, status: "FAILED" };
