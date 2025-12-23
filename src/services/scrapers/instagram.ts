@@ -7,7 +7,10 @@ export type CreateInstagramJobRequest = {
   jobTitle?: string;
   tenantId: string;
   userId: string;
-  payload: any;
+  payload: {
+    usernames: string[];
+    resultsLimit?: number;
+  };
 };
 
 export type CreateJobResponse = { id: string; status: string };
@@ -21,12 +24,43 @@ export class InstagramScraperService {
     private apifyService: IApifyService
   ) {}
 
+  /**
+   * Transforma o payload da UI para o formato esperado pelo Apify
+   */
+  private buildApifyPayload(usernames: string[], resultsLimit: number = 200): Record<string, unknown> {
+    // Converte usernames para URLs do Instagram
+    const directUrls = usernames.map((username) => {
+      // Remove @ se existir e constrói a URL
+      const cleanUsername = username.replace(/^@/, "").trim();
+      // Se já é uma URL, usa diretamente
+      if (cleanUsername.startsWith("http")) {
+        return cleanUsername;
+      }
+      return `https://www.instagram.com/${cleanUsername}/`;
+    });
+
+    return {
+      addParentData: false,
+      directUrls,
+      resultsLimit,
+      resultsType: "details",
+      searchLimit: 1,
+      searchType: "hashtag",
+    };
+  }
+
   async execute(request: CreateInstagramJobRequest): Promise<CreateJobResponse> {
     const { jobId, jobTitle, tenantId, userId, payload } = request;
     const now = Date.now();
 
+    // Transforma o payload para o formato do Apify
+    const apifyPayload = this.buildApifyPayload(
+      payload.usernames,
+      payload.resultsLimit
+    );
+
     try {
-      // 1. Create Job (QUEUED)
+      // 1. Create Job (QUEUED) - salva o payload original da UI
       await this.jobsRepo.create({
         id: jobId,
         createdAt: now,
@@ -41,8 +75,8 @@ export class InstagramScraperService {
         userId: userId,
       });
 
-      // 2. Call Apify
-      const apifyResult = await this.apifyService.runActor(this.ACTOR_ID, payload);
+      // 2. Call Apify com o payload transformado
+      const apifyResult = await this.apifyService.runActor(this.ACTOR_ID, apifyPayload);
 
       // 3. Save Result
       await this.resultsRepo.save({
