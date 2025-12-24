@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { db } from "@/lib/firebase";
 import { collection, query, where, onSnapshot } from "firebase/firestore";
-import { X, Eye, Heart, Clock, Play, User, Link, CheckCircle, Image, Lock } from "@phosphor-icons/react";
+import { X, Eye, Heart, Clock, Play, User, Link, CheckCircle, Image, Lock, ChatCircle, ArrowBendUpLeft, MapPin, Phone, Globe, Star } from "@phosphor-icons/react";
 
 type JobResultsModalProps = {
   jobId: string;
@@ -82,7 +82,11 @@ export default function JobResultsModal({ jobId, jobTitle, isOpen, onClose }: Jo
   if (!isOpen) return null;
 
   const items = resultDoc?.result ?? [];
-  const isYoutube = resultDoc?.type?.toUpperCase().includes("YOUTUBE");
+  const resultType = resultDoc?.type?.toUpperCase() || "";
+  const isYoutube = resultType.includes("YOUTUBE");
+  const isInstagramComments = resultType.includes("INSTAGRAM_COMMENTS");
+  const isInstagramProfile = resultType.includes("INSTAGRAM_PROFILE");
+  const isGoogleMaps = resultType.includes("GOOGLE_MAPS") || resultType.includes("MAPS");
 
   return (
     <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
@@ -219,8 +223,121 @@ export default function JobResultsModal({ jobId, jobTitle, isOpen, onClose }: Jo
             </div>
           )}
 
-          {/* Instagram layout */}
-          {!loading && !error && items.length > 0 && !isYoutube && (
+          {/* Instagram Comments Layout */}
+          {!loading && !error && items.length > 0 && isInstagramComments && (
+            <div className="space-y-4">
+              {/* Header com info do post */}
+              {items[0]?.postUrl && (
+                <div className="p-4 rounded-xl bg-gradient-to-r from-purple-500 via-pink-500 to-orange-400 text-white">
+                  <div className="flex items-center gap-2 text-sm">
+                    <ChatCircle size={18} weight="fill" />
+                    <span className="font-medium">{items.length} comentários</span>
+                  </div>
+                  <a
+                    href={items[0].postUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-2 text-xs text-white/80 hover:text-white hover:underline truncate block"
+                  >
+                    {items[0].postUrl}
+                  </a>
+                </div>
+              )}
+
+              {/* Lista de comentários */}
+              <div className="space-y-3">
+                {items.map((comment, idx) => {
+                  const ownerPic = comment.ownerProfilePicUrl || comment.owner?.profile_pic_url;
+                  const ownerName = comment.owner?.full_name || comment.ownerUsername;
+                  const ownerUsername = comment.ownerUsername || comment.owner?.username;
+                  const isVerified = comment.owner?.is_verified;
+                  const isPrivate = comment.owner?.is_private;
+                  const timestamp = comment.timestamp ? new Date(comment.timestamp).toLocaleString("pt-BR") : null;
+                  
+                  return (
+                    <div
+                      key={comment.id || idx}
+                      className="p-4 rounded-xl border border-zinc-200 hover:border-zinc-300 transition-all bg-white"
+                    >
+                      {/* Header do comentário */}
+                      <div className="flex items-start gap-3">
+                        {ownerPic ? (
+                          <img
+                            src={ownerPic}
+                            alt={ownerUsername || "User"}
+                            className="w-10 h-10 rounded-full object-cover flex-shrink-0"
+                          />
+                        ) : (
+                          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-400 to-pink-500 flex items-center justify-center flex-shrink-0">
+                            <User size={20} className="text-white" />
+                          </div>
+                        )}
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className="font-semibold text-zinc-900 text-sm">
+                              {ownerName || ownerUsername || "Usuário"}
+                            </span>
+                            {isVerified && (
+                              <CheckCircle size={14} weight="fill" className="text-blue-500" />
+                            )}
+                            {isPrivate && (
+                              <Lock size={12} className="text-zinc-400" />
+                            )}
+                            {ownerUsername && ownerName && (
+                              <span className="text-xs text-zinc-500">@{ownerUsername}</span>
+                            )}
+                          </div>
+                          
+                          {/* Texto do comentário */}
+                          <p className="mt-1 text-sm text-zinc-700 whitespace-pre-wrap break-words">
+                            {comment.text}
+                          </p>
+
+                          {/* Metadata */}
+                          <div className="mt-2 flex items-center gap-4 text-xs text-zinc-500">
+                            {timestamp && (
+                              <span className="flex items-center gap-1">
+                                <Clock size={12} />
+                                {timestamp}
+                              </span>
+                            )}
+                            {typeof comment.likesCount === "number" && (
+                              <span className="flex items-center gap-1">
+                                <Heart size={12} />
+                                {kFormat(comment.likesCount)}
+                              </span>
+                            )}
+                            {typeof comment.repliesCount === "number" && comment.repliesCount > 0 && (
+                              <span className="flex items-center gap-1">
+                                <ArrowBendUpLeft size={12} />
+                                {comment.repliesCount} {comment.repliesCount === 1 ? "resposta" : "respostas"}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Link para o comentário */}
+                      {comment.commentUrl && (
+                        <a
+                          href={comment.commentUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="mt-3 inline-flex items-center gap-1 text-xs text-blue-600 hover:text-blue-800 hover:underline"
+                        >
+                          <Link size={12} />
+                          Ver comentário no Instagram
+                        </a>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Instagram Profile layout */}
+          {!loading && !error && items.length > 0 && isInstagramProfile && (
             <div className="grid gap-6">
               {items.map((item, idx) => {
                 const profilePic = item.profilePicUrlHD || item.profilePicUrl;
@@ -343,6 +460,98 @@ export default function JobResultsModal({ jobId, jobTitle, isOpen, onClose }: Jo
                   </div>
                 );
               })}
+            </div>
+          )}
+
+          {/* Google Maps Layout */}
+          {!loading && !error && items.length > 0 && isGoogleMaps && (
+            <div className="grid gap-4 sm:grid-cols-2">
+              {items.map((item, idx) => (
+                <div
+                  key={item.url || idx}
+                  className="p-4 rounded-xl border border-zinc-200 hover:border-zinc-300 hover:shadow-sm transition-all bg-white"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <h3 className="font-semibold text-zinc-900 line-clamp-2">
+                      {item.title || "Sem nome"}
+                    </h3>
+                    {typeof item.totalScore === "number" && (
+                      <div className="flex items-center gap-1 flex-shrink-0">
+                        <Star size={16} weight="fill" className="text-yellow-500" />
+                        <span className="text-sm font-medium text-zinc-900">{item.totalScore}</span>
+                        {typeof item.reviewsCount === "number" && (
+                          <span className="text-xs text-zinc-500">({item.reviewsCount})</span>
+                        )}
+                      </div>
+                    )}
+                  </div>
+
+                  {item.categoryName && (
+                    <span className="inline-block mt-2 px-2 py-0.5 text-xs font-medium bg-blue-50 text-blue-700 rounded-full">
+                      {item.categoryName}
+                    </span>
+                  )}
+
+                  <div className="mt-3 space-y-1.5 text-sm text-zinc-600">
+                    {(item.street || item.city) && (
+                      <div className="flex items-start gap-2">
+                        <MapPin size={14} className="flex-shrink-0 mt-0.5" />
+                        <span className="line-clamp-2">
+                          {[item.street, item.city, item.state].filter(Boolean).join(", ")}
+                        </span>
+                      </div>
+                    )}
+                    {item.phone && (
+                      <div className="flex items-center gap-2">
+                        <Phone size={14} />
+                        <a href={`tel:${item.phone}`} className="hover:text-blue-600">
+                          {item.phone}
+                        </a>
+                      </div>
+                    )}
+                    {item.website && (
+                      <div className="flex items-center gap-2">
+                        <Globe size={14} />
+                        <a
+                          href={item.website}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-blue-600 hover:underline truncate max-w-[200px]"
+                        >
+                          {item.website.replace(/^https?:\/\//, "").slice(0, 30)}...
+                        </a>
+                      </div>
+                    )}
+                  </div>
+
+                  {item.url && (
+                    <a
+                      href={item.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-4 block w-full py-2 px-4 bg-blue-600 text-white text-center text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors"
+                    >
+                      Ver no Google Maps
+                    </a>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* Fallback genérico para outros tipos */}
+          {!loading && !error && items.length > 0 && !isYoutube && !isInstagramProfile && !isInstagramComments && !isGoogleMaps && (
+            <div className="space-y-4">
+              {items.map((item, idx) => (
+                <div
+                  key={idx}
+                  className="p-4 rounded-xl border border-zinc-200 bg-white"
+                >
+                  <pre className="text-xs overflow-auto max-h-64 whitespace-pre-wrap">
+                    {JSON.stringify(item, null, 2)}
+                  </pre>
+                </div>
+              ))}
             </div>
           )}
         </div>
