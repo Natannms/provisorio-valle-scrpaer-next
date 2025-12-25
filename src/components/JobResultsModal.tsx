@@ -2,7 +2,10 @@
 import { useEffect, useState } from "react";
 import { db } from "@/lib/firebase";
 import { collection, query, where, onSnapshot } from "firebase/firestore";
-import { X, Eye, Heart, Clock, Play, User, Link, CheckCircle, Image, Lock, ChatCircle, ArrowBendUpLeft, MapPin, Phone, Globe, Star } from "@phosphor-icons/react";
+import { X, Eye, Heart, Clock, Play, User, Link, CheckCircle, Image, Lock, ChatCircle, ArrowBendUpLeft, MapPin, Phone, Globe, Star, Robot } from "@phosphor-icons/react";
+import { generateInstagramAnalysis, getInstagramAnalysis } from "@/actions/ai/instagram";
+import AiAnalysisModal from "./AiAnalysisModal";
+import { toast } from "react-toastify";
 
 type JobResultsModalProps = {
   jobId: string;
@@ -10,6 +13,7 @@ type JobResultsModalProps = {
   isOpen: boolean;
   onClose: () => void;
 };
+
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type ResultItem = Record<string, any>;
@@ -36,6 +40,44 @@ export default function JobResultsModal({ jobId, jobTitle, isOpen, onClose }: Jo
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [resultDoc, setResultDoc] = useState<ResultDoc | null>(null);
+  
+  const [analyzing, setAnalyzing] = useState(false);
+  const [analysisContent, setAnalysisContent] = useState<string | null>(null);
+  const [showAnalysisModal, setShowAnalysisModal] = useState(false);
+
+  const handleGenerateAnalysis = async () => {
+    if (!jobId) return;
+    setAnalyzing(true);
+    try {
+      // First check if exists
+      const existing = await getInstagramAnalysis(jobId);
+      if (existing.success && existing.analysis) {
+        setAnalysisContent(existing.analysis.content);
+        setShowAnalysisModal(true);
+        setAnalyzing(false);
+        return;
+      }
+
+      // If not, generate
+      toast.info("Iniciando análise com IA (Isso pode levar alguns segundos)...");
+      const res = await generateInstagramAnalysis(jobId);
+      if (res.success) {
+        toast.success("Análise concluída com sucesso!");
+        // Fetch it
+        const final = await getInstagramAnalysis(jobId);
+        if (final.success && final.analysis) {
+          setAnalysisContent(final.analysis.content);
+          setShowAnalysisModal(true);
+        }
+      } else {
+        toast.error(`Erro ao gerar análise: ${res.error}`);
+      }
+    } catch (err: any) {
+      toast.error(`Erro: ${err.message}`);
+    } finally {
+      setAnalyzing(false);
+    }
+  };
 
   useEffect(() => {
     if (!isOpen || !jobId) return;
@@ -101,15 +143,37 @@ export default function JobResultsModal({ jobId, jobTitle, isOpen, onClose }: Jo
               {items.length} {items.length === 1 ? "item" : "itens"} encontrado{items.length !== 1 ? "s" : ""}
             </p>
           </div>
-          <button
-            onClick={onClose}
-            className="p-2 rounded-lg hover:bg-zinc-200 transition-colors"
-          >
-            <X size={20} className="text-zinc-600" />
-          </button>
+          <div className="flex items-center gap-2">
+            {!loading && !error && isInstagramProfile && (
+              <button
+                onClick={handleGenerateAnalysis}
+                disabled={analyzing}
+                className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-gradient-to-r from-purple-600 to-blue-600 text-white hover:opacity-90 transition-opacity text-sm font-medium disabled:opacity-50"
+              >
+                {analyzing ? (
+                  <>
+                    <div className="animate-spin rounded-full h-4 w-4 border-2 border-white/30 border-t-white"></div>
+                    Analisando...
+                  </>
+                ) : (
+                  <>
+                    <Robot size={18} />
+                    Análise Estratégica
+                  </>
+                )}
+              </button>
+            )}
+            <button
+              onClick={onClose}
+              className="p-2 rounded-lg hover:bg-zinc-200 transition-colors"
+            >
+              <X size={20} className="text-zinc-600" />
+            </button>
+          </div>
         </div>
 
         {/* Metadata */}
+
         {resultDoc && (
           <div className="px-6 py-3 bg-zinc-100 border-b border-zinc-200 flex flex-wrap gap-4 text-xs text-zinc-600">
             <span><strong>Status:</strong> {resultDoc.status || "—"}</span>
@@ -566,7 +630,14 @@ export default function JobResultsModal({ jobId, jobTitle, isOpen, onClose }: Jo
           </button>
         </div>
       </div>
+      <AiAnalysisModal
+        isOpen={showAnalysisModal}
+        onClose={() => setShowAnalysisModal(false)}
+        content={analysisContent || ""}
+        jobTitle={jobTitle}
+      />
     </div>
   );
 }
+
 

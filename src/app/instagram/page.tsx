@@ -1,12 +1,15 @@
 "use client";
 import Sidebar from "@/components/Sidebar";
 import { useEffect, useMemo, useState } from "react";
-import { MagnifyingGlass, Envelope, PlusCircle, Trash, Eye } from "@phosphor-icons/react";
+import { MagnifyingGlass, Envelope, PlusCircle, Trash, Eye, Robot } from "@phosphor-icons/react";
 import NotificationsBell from "@/components/NotificationsBell";
 import JobResultsModal from "@/components/JobResultsModal";
+import AiAnalysisModal from "@/components/AiAnalysisModal";
 import { useAuth } from "@/stores/auth";
 import { useJobs, JobItem } from "@/stores/jobs";
 import { createInstagramJob } from "@/actions/scrapers/instagram";
+import { checkInstagramAnalysis, getInstagramAnalysis } from "@/actions/ai/instagram";
+import { toast } from "react-toastify";
 
 export default function InstagramPage() {
   const userId = useAuth((s) => s.user_id);
@@ -39,6 +42,11 @@ export default function InstagramPage() {
   const [submitting, setSubmitting] = useState(false);
   const [submitResult, setSubmitResult] = useState<string | null>(null);
   const [selectedJob, setSelectedJob] = useState<{ id: string; title: string } | null>(null);
+  
+  // AI Analysis State
+  const [analysesMap, setAnalysesMap] = useState<Record<string, boolean>>({});
+  const [viewAnalysisJob, setViewAnalysisJob] = useState<{ id: string; title: string } | null>(null);
+  const [analysisContent, setAnalysisContent] = useState<string>("");
 
   const filteredJobs = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -56,7 +64,43 @@ export default function InstagramPage() {
 
   useEffect(() => { setPage(1); }, [instaJobs.length]);
 
+  // Check for analyses
+  useEffect(() => {
+    const checkAnalyses = async () => {
+      const ids = pageItems
+        .filter(j => j.status === "SUCCEEDED" && j.type === "PROFILE")
+        .map(j => j.id);
+      
+      if (ids.length === 0) return;
+
+      const results = await Promise.all(ids.map(id => checkInstagramAnalysis(id).then(r => ({ id, exists: r.success && r.exists }))));
+      
+      setAnalysesMap(prev => {
+        const next = { ...prev };
+        results.forEach(r => { next[r.id] = r.exists || false; });
+        return next;
+      });
+    };
+    
+    checkAnalyses();
+  }, [pageItems]);
+
+  const handleViewAnalysis = async (id: string, title?: string) => {
+    try {
+      const res = await getInstagramAnalysis(id);
+      if (res.success && res.analysis) {
+        setAnalysisContent(res.analysis.content);
+        setViewAnalysisJob({ id, title: title || "Análise" });
+      } else {
+        toast.error("Análise não encontrada.");
+      }
+    } catch (e: any) {
+      toast.error(`Erro ao abrir análise: ${e.message}`);
+    }
+  };
+
   return (
+
     <div className="min-h-screen bg-zinc-50">
       <div className="grid grid-cols-1 md:grid-cols-[256px_minmax(0,1fr)]">
         <Sidebar />
@@ -156,19 +200,32 @@ export default function InstagramPage() {
                         <td className="py-3 px-4"><span className={`inline-flex px-3 py-1 text-xs font-semibold rounded-full ${j.status === 'SUCCEEDED' ? 'bg-green-50 text-green-700' : j.status === 'FAILED' ? 'bg-red-50 text-red-700' : 'bg-blue-50 text-blue-700'}`}>{j.status}</span></td>
                         <td className="py-3 px-4 text-zinc-700">{j.createdAt ? new Date(j.createdAt).toLocaleString() : ""}</td>
                         <td className="py-3 px-4">
-                          <button
-                            onClick={() => setSelectedJob({ id: j.id, title: j.title || "Resultados" })}
-                            disabled={!canViewResults}
-                            className={`inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${
-                              canViewResults
-                                ? "bg-blue-600 text-white hover:bg-blue-700"
-                                : "bg-zinc-100 text-zinc-400 cursor-not-allowed"
-                            }`}
-                          >
-                            <Eye size={14} />
-                            Ver mais
-                          </button>
+                          <div className="flex items-center gap-2">
+                            <button
+                              onClick={() => setSelectedJob({ id: j.id, title: j.title || "Resultados" })}
+                              disabled={!canViewResults}
+                              className={`inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${
+                                canViewResults
+                                  ? "bg-blue-600 text-white hover:bg-blue-700"
+                                  : "bg-zinc-100 text-zinc-400 cursor-not-allowed"
+                              }`}
+                            >
+                              <Eye size={14} />
+                              Ver mais
+                            </button>
+                            {analysesMap[j.id] && (
+                              <button
+                                onClick={() => handleViewAnalysis(j.id, j.title)}
+                                className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors bg-purple-600 text-white hover:bg-purple-700"
+                                title="Ver Análise Estratégica"
+                              >
+                                <Robot size={14} />
+                                Análise
+                              </button>
+                            )}
+                          </div>
                         </td>
+
                       </tr>
                     );
                   })}
@@ -415,6 +472,13 @@ export default function InstagramPage() {
         isOpen={!!selectedJob}
         onClose={() => setSelectedJob(null)}
       />
+      <AiAnalysisModal
+        isOpen={!!viewAnalysisJob}
+        onClose={() => setViewAnalysisJob(null)}
+        content={analysisContent}
+        jobTitle={viewAnalysisJob?.title}
+      />
     </div>
   );
 }
+
