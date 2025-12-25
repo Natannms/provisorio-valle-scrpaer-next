@@ -11,6 +11,21 @@ import { createInstagramJob } from "@/actions/scrapers/instagram";
 import { checkInstagramAnalysis, getInstagramAnalysis } from "@/actions/ai/instagram";
 import { toast } from "react-toastify";
 
+// Helper to format date safely handling Firestore Timestamp or number/string
+function formatDate(date: any): string {
+  if (!date) return "";
+  try {
+    // If it's a Firestore Timestamp (has seconds)
+    if (typeof date === "object" && "seconds" in date) {
+      return new Date(date.seconds * 1000).toLocaleString();
+    }
+    // If it's a number or string
+    return new Date(date).toLocaleString();
+  } catch (e) {
+    return "Invalid Date";
+  }
+}
+
 export default function InstagramPage() {
   const userId = useAuth((s) => s.user_id);
   const instaJobs = useJobs((s) => s.items);
@@ -198,7 +213,7 @@ export default function InstagramPage() {
                         </td>
                         <td className="py-3 px-4 text-zinc-700">{j.type}</td>
                         <td className="py-3 px-4"><span className={`inline-flex px-3 py-1 text-xs font-semibold rounded-full ${j.status === 'SUCCEEDED' ? 'bg-green-50 text-green-700' : j.status === 'FAILED' ? 'bg-red-50 text-red-700' : 'bg-blue-50 text-blue-700'}`}>{j.status}</span></td>
-                        <td className="py-3 px-4 text-zinc-700">{j.createdAt ? new Date(j.createdAt).toLocaleString() : ""}</td>
+                        <td className="py-3 px-4 text-zinc-700">{formatDate(j.createdAt)}</td>
                         <td className="py-3 px-4">
                           <div className="flex items-center gap-2">
                             <button
