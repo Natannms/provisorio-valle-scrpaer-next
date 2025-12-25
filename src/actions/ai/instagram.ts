@@ -18,6 +18,20 @@ export async function generateInstagramAnalysis(jobId: string) {
   }
 }
 
+export async function generateInstagramCommentsAnalysis(jobId: string) {
+  try {
+    const aiRepo = new FirestoreAiAnalysisRepository();
+    const resultsRepo = new FirestoreScraperResultsRepository();
+    const service = new InstagramAiService(aiRepo, resultsRepo);
+
+    const analysisId = await service.analyzeCommentsJob(jobId);
+    return { success: true, analysisId };
+  } catch (error: any) {
+    console.error("Error generating comments analysis:", error);
+    return { success: false, error: error.message };
+  }
+}
+
 export async function getInstagramAnalysis(jobId: string) {
   try {
     const aiRepo = new FirestoreAiAnalysisRepository();

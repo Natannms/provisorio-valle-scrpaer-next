@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { db } from "@/lib/firebase";
 import { collection, query, where, onSnapshot } from "firebase/firestore";
 import { X, Eye, Heart, Clock, Play, User, Link, CheckCircle, Image, Lock, ChatCircle, ArrowBendUpLeft, MapPin, Phone, Globe, Star, Robot } from "@phosphor-icons/react";
-import { generateInstagramAnalysis, getInstagramAnalysis } from "@/actions/ai/instagram";
+import { generateInstagramAnalysis, generateInstagramCommentsAnalysis, getInstagramAnalysis } from "@/actions/ai/instagram";
 import AiAnalysisModal from "./AiAnalysisModal";
 import { toast } from "react-toastify";
 
@@ -60,7 +60,15 @@ export default function JobResultsModal({ jobId, jobTitle, isOpen, onClose }: Jo
 
       // If not, generate
       toast.info("Iniciando análise com IA (Isso pode levar alguns segundos)...");
-      const res = await generateInstagramAnalysis(jobId);
+      
+      let res;
+      // Decide which generation action to call
+      if (isInstagramComments) {
+        res = await generateInstagramCommentsAnalysis(jobId);
+      } else {
+        res = await generateInstagramAnalysis(jobId);
+      }
+
       if (res.success) {
         toast.success("Análise concluída com sucesso!");
         // Fetch it
@@ -144,11 +152,13 @@ export default function JobResultsModal({ jobId, jobTitle, isOpen, onClose }: Jo
             </p>
           </div>
           <div className="flex items-center gap-2">
-            {!loading && !error && isInstagramProfile && (
+            {!loading && !error && (isInstagramProfile || isInstagramComments) && (
               <button
                 onClick={handleGenerateAnalysis}
                 disabled={analyzing}
-                className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-gradient-to-r from-purple-600 to-blue-600 text-white hover:opacity-90 transition-opacity text-sm font-medium disabled:opacity-50"
+                className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg text-white hover:opacity-90 transition-opacity text-sm font-medium disabled:opacity-50 ${
+                  isInstagramComments ? "bg-gradient-to-r from-pink-600 to-rose-500" : "bg-gradient-to-r from-purple-600 to-blue-600"
+                }`}
               >
                 {analyzing ? (
                   <>
@@ -157,8 +167,8 @@ export default function JobResultsModal({ jobId, jobTitle, isOpen, onClose }: Jo
                   </>
                 ) : (
                   <>
-                    <Robot size={18} />
-                    Análise Estratégica
+                    {isInstagramComments ? <ChatCircle size={18} /> : <Robot size={18} />}
+                    {isInstagramComments ? "Análise de Sentimento" : "Análise Estratégica"}
                   </>
                 )}
               </button>
@@ -635,6 +645,7 @@ export default function JobResultsModal({ jobId, jobTitle, isOpen, onClose }: Jo
         onClose={() => setShowAnalysisModal(false)}
         content={analysisContent || ""}
         jobTitle={jobTitle}
+        analysisType={isInstagramComments ? "COMMENTS_SENTIMENT" : "PROFILE_SWOT"}
       />
     </div>
   );

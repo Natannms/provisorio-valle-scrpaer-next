@@ -60,7 +60,7 @@ export default function InstagramPage() {
   
   // AI Analysis State
   const [analysesMap, setAnalysesMap] = useState<Record<string, boolean>>({});
-  const [viewAnalysisJob, setViewAnalysisJob] = useState<{ id: string; title: string } | null>(null);
+  const [viewAnalysisJob, setViewAnalysisJob] = useState<{ id: string; title: string; type?: string } | null>(null);
   const [analysisContent, setAnalysisContent] = useState<string>("");
 
   const filteredJobs = useMemo(() => {
@@ -83,7 +83,7 @@ export default function InstagramPage() {
   useEffect(() => {
     const checkAnalyses = async () => {
       const ids = pageItems
-        .filter(j => j.status === "SUCCEEDED" && j.type === "PROFILE")
+        .filter(j => j.status === "SUCCEEDED" && (j.type === "PROFILE" || j.type === "COMMENTS"))
         .map(j => j.id);
       
       if (ids.length === 0) return;
@@ -100,12 +100,12 @@ export default function InstagramPage() {
     checkAnalyses();
   }, [pageItems]);
 
-  const handleViewAnalysis = async (id: string, title?: string) => {
+  const handleViewAnalysis = async (id: string, title?: string, type?: string) => {
     try {
       const res = await getInstagramAnalysis(id);
       if (res.success && res.analysis) {
         setAnalysisContent(res.analysis.content);
-        setViewAnalysisJob({ id, title: title || "Análise" });
+        setViewAnalysisJob({ id, title: title || "Análise", type: type || "PROFILE" });
       } else {
         toast.error("Análise não encontrada.");
       }
@@ -230,9 +230,11 @@ export default function InstagramPage() {
                             </button>
                             {analysesMap[j.id] && (
                               <button
-                                onClick={() => handleViewAnalysis(j.id, j.title)}
-                                className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors bg-purple-600 text-white hover:bg-purple-700"
-                                title="Ver Análise Estratégica"
+                                onClick={() => handleViewAnalysis(j.id, j.title, j.type)}
+                                className={`inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors text-white ${
+                                  j.type === "COMMENTS" ? "bg-pink-600 hover:bg-pink-700" : "bg-purple-600 hover:bg-purple-700"
+                                }`}
+                                title={j.type === "COMMENTS" ? "Ver Análise de Sentimento" : "Ver Análise Estratégica"}
                               >
                                 <Robot size={14} />
                                 Análise
@@ -492,6 +494,7 @@ export default function InstagramPage() {
         onClose={() => setViewAnalysisJob(null)}
         content={analysisContent}
         jobTitle={viewAnalysisJob?.title}
+        analysisType={viewAnalysisJob?.type === "COMMENTS" ? "COMMENTS_SENTIMENT" : "PROFILE_SWOT"}
       />
     </div>
   );

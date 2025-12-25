@@ -10,9 +10,10 @@ export type AiAnalysisModel = {
   id: string;
   jobId: string;
   createdAt: number;
-  content: string; // Markdown content from OpenAI
+  content: string; // Markdown content from OpenAI or JSON string
   model: string;
   prompt: string;
+  analysisType?: "PROFILE_SWOT" | "COMMENTS_SENTIMENT";
 };
 
 export class FirestoreAiAnalysisRepository implements IAiAnalysisRepository {
