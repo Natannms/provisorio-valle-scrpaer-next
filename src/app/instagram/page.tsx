@@ -215,7 +215,7 @@ export default function InstagramPage() {
                         </td>
                         <td className="py-3 px-4 text-zinc-700">{j.type}</td>
                         <td className="py-3 px-4"><span className={`inline-flex px-3 py-1 text-xs font-semibold rounded-full ${j.status === 'SUCCEEDED' ? 'bg-green-50 text-green-700' : j.status === 'FAILED' ? 'bg-red-50 text-red-700' : 'bg-blue-50 text-blue-700'}`}>{j.status}</span></td>
-                        <td className="py-3 px-4 text-zinc-700">{formatDate(j.createdAt)}</td>
+                        <td className="py-3 px-4 text-zinc-700">{j.createdAt ? new Date(j.createdAt).toLocaleString() : ""}</td>
                         <td className="py-3 px-4">
                           <div className="flex items-center gap-2">
                             <button

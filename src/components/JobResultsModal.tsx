@@ -243,7 +243,6 @@ export default function JobResultsModal({
             </div>
           )}
 
-          {/* YouTube Layout */}
           {!loading && !error && items.length > 0 && isYoutube && (
             <div className="grid gap-4">
               {items.map((item, idx) => (
