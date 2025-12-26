@@ -7,6 +7,16 @@ import JobResultsModal from "@/components/JobResultsModal";
 import { useAuth } from "@/stores/auth";
 import { useJobs, JobItem } from "@/stores/jobs";
 import { createInstagramJob } from "@/actions/scrapers/instagram";
+import { getJobResults } from "@/actions/scrapers/getResults";
+import { toast } from "react-toastify";
+
+const formatDate = (dateVal: string | number) => {
+  if (!dateVal) return "—";
+  const num = Number(dateVal);
+  // If it's a number (timestamp), use it. If NaN, assume ISO string.
+  const date = !isNaN(num) ? new Date(num) : new Date(dateVal);
+  return isNaN(date.getTime()) ? "Invalid Date" : date.toLocaleString();
+};
 
 export default function InstagramPage() {
   const userId = useAuth((s) => s.user_id);
@@ -40,6 +50,26 @@ export default function InstagramPage() {
   const [submitResult, setSubmitResult] = useState<string | null>(null);
   const [selectedJob, setSelectedJob] = useState<{ id: string; title: string } | null>(null);
 
+  // Results Modal State
+  const [selectedJob, setSelectedJob] = useState<JobItem | null>(null);
+  const [jobResults, setJobResults] = useState<any[]>([]);
+  const [loadingResults, setLoadingResults] = useState(false);
+
+  const handleOpenJob = async (job: JobItem) => {
+    setSelectedJob(job);
+    setJobResults([]);
+    setLoadingResults(true);
+    try {
+      const results = await getJobResults(job.id);
+      setJobResults(results || []);
+    } catch (error) {
+      console.error("Failed to fetch results:", error);
+      toast.error("Erro ao carregar resultados.");
+    } finally {
+      setLoadingResults(false);
+    }
+  };
+
   const filteredJobs = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return instaJobs;
@@ -53,6 +83,14 @@ export default function InstagramPage() {
 
   const totalPages = Math.max(1, Math.ceil(filteredJobs.length / pageSize));
   const pageItems = useMemo(() => filteredJobs.slice((page - 1) * pageSize, (page - 1) * pageSize + pageSize), [filteredJobs, page, pageSize]);
+
+  const formatDate = (dateVal: string | number) => {
+    if (!dateVal) return "—";
+    const num = Number(dateVal);
+    // If it's a number (timestamp), use it. If NaN, assume ISO string.
+    const date = !isNaN(num) ? new Date(num) : new Date(dateVal);
+    return isNaN(date.getTime()) ? "Invalid Date" : date.toLocaleString();
+  };
 
   useEffect(() => { setPage(1); }, [instaJobs.length]);
 
@@ -410,10 +448,19 @@ export default function InstagramPage() {
       </div>
     )}
       <JobResultsModal
-        jobId={selectedJob?.id || ""}
-        jobTitle={selectedJob?.title}
         isOpen={!!selectedJob}
-        onClose={() => setSelectedJob(null)}
+        onClose={() => {
+          setSelectedJob(null);
+          setJobResults([]);
+        }}
+        jobTitle={selectedJob?.title || "Resultados"}
+        jobType="INSTAGRAM"
+        results={jobResults.length > 0 && jobResults[0]?.result ? jobResults[0].result : jobResults}
+        loading={loadingResults}
+        metadata={{
+          status: selectedJob?.status,
+          type: "INSTAGRAM_PROFILE",
+        }}
       />
     </div>
   );
