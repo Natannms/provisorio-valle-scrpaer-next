@@ -1,7 +1,8 @@
 "use client";
 import Sidebar from "@/components/Sidebar";
 import { useEffect, useMemo, useState } from "react";
-import { MagnifyingGlass, Envelope, PlusCircle } from "@phosphor-icons/react";
+import Link from "next/link";
+import { MagnifyingGlass, Envelope, PlusCircle, Eye } from "@phosphor-icons/react";
 import NotificationsBell from "@/components/NotificationsBell";
 import { useAuth } from "@/stores/auth";
 import { useYoutube } from "@/stores/youtube";
@@ -198,6 +199,7 @@ export default function YoutubePage() {
                     <th className="text-left py-3 px-4 text-xs font-semibold text-zinc-500 uppercase">Type</th>
                     <th className="text-left py-3 px-4 text-xs font-semibold text-zinc-500 uppercase">Status</th>
                     <th className="text-left py-3 px-4 text-xs font-semibold text-zinc-500 uppercase">Created at</th>
+                    <th className="text-right py-3 px-4 text-xs font-semibold text-zinc-500 uppercase">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -218,6 +220,13 @@ export default function YoutubePage() {
                         <td className="py-3 px-4 text-zinc-700">{j.type}</td>
                         <td className="py-3 px-4"><span className="inline-flex px-3 py-1 bg-blue-50 text-blue-700 text-xs font-semibold rounded-full">{j.status}</span></td>
                         <td className="py-3 px-4 text-zinc-700">{j.createdAt ? new Date(j.createdAt).toLocaleString() : ""}</td>
+                        <td className="py-3 px-4 text-right">
+                          {j.status === "SUCCEEDED" && (
+                            <Link href={`/youtube/${j.id}`} className="inline-flex items-center justify-center p-2 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors" title="View Details">
+                              <Eye size={20} />
+                            </Link>
+                          )}
+                        </td>
                       </tr>
                     );
                   })}

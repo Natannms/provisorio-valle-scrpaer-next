@@ -2,6 +2,7 @@ import { IJobsRepository } from "@/repositories/jobs";
 import { IScraperResultsRepository } from "@/repositories/scraperResults";
 import { IApifyService } from "@/services/apify";
 import { CreateChannelJobRequest, CreateJobResponse } from "./youtube";
+import { v4 as uuidv4 } from "uuid";
 
 export interface IYouTubeChannelScraperService {
   execute(request: CreateChannelJobRequest): Promise<CreateJobResponse>;
@@ -39,6 +40,12 @@ export class YouTubeChannelScraperService implements IYouTubeChannelScraperServi
       // 2. Call Apify
       const apifyResult = await this.apifyService.runActor(this.ACTOR_ID, payload);
 
+      // 2.1 Inject Internal ID for each video to allow linking comments analysis later
+      const enrichedItems = apifyResult.items.map((item: any) => ({
+        ...item,
+        internalVideoId: uuidv4()
+      }));
+
       // 3. Save Result
       await this.resultsRepo.save({
         actorId: this.ACTOR_ID,
@@ -46,7 +53,7 @@ export class YouTubeChannelScraperService implements IYouTubeChannelScraperServi
         datasetId: apifyResult.datasetId,
         jobId: jobId,
         jobTitle: jobTitle,
-        result: apifyResult.items,
+        result: enrichedItems,
         runId: apifyResult.runId,
         status: "SUCCEEDED",
         type: "YOUTUBE_CHANNEL",
