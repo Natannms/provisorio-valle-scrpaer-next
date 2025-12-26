@@ -170,7 +170,7 @@ export default function JobResultsModal({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-      <div className="w-full max-w-5xl rounded-2xl bg-white shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+      <div className="w-full max-w-7xl rounded-2xl bg-white shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-200 bg-zinc-50">
           <div>
@@ -569,7 +569,7 @@ export default function JobResultsModal({
 
           {/* Google Maps Layout */}
           {!loading && !error && items.length > 0 && isGoogleMaps && (
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {items.map((item, idx) => (
                 <div
                   key={item.url || idx}
