@@ -334,6 +334,7 @@ export default function GoogleMapsPage() {
                           searchStringsArray: validTerms,
                           // Default values from requirements
                           maxImages: 0,
+                          maxReviews: 10, // Required for NPS Analysis
                           maximumLeadsEnrichmentRecords: 0,
                           scrapeContacts: false,
                           scrapeDirectories: false,

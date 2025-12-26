@@ -8,19 +8,29 @@ import dynamic from "next/dynamic";
 const PriceChart = dynamic(() => import("./market/PriceChart"), { ssr: false });
 
 type JobResultsModalProps = {
+  jobId?: string;
+  jobTitle?: string;
   isOpen: boolean;
   onClose: () => void;
-  jobTitle?: string;
+  // Optional: direct results injection (for Maps or others if preferred)
+  results?: any[];
   jobType?: string;
-  results: any[];
   loading?: boolean;
-  error?: string | null;
-  metadata?: {
-    status?: string;
-    runId?: string;
-    datasetId?: string;
-    type?: string;
-  };
+  metadata?: any;
+};
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type ResultItem = Record<string, any>;
+
+type ResultDoc = {
+  id: string;
+  jobId: string;
+  runId?: string;
+  datasetId?: string;
+  actorId?: string;
+  status?: string;
+  type?: string;
+  result?: ResultItem[];
 };
 
 function kFormat(n?: number) {
@@ -30,16 +40,122 @@ function kFormat(n?: number) {
   return String(v);
 }
 
-export default function JobResultsModal({
-  isOpen,
+export default function JobResultsModal({ 
+  jobId, 
+  jobTitle, 
+  isOpen, 
   onClose,
-  jobTitle,
-  jobType,
-  results,
-  loading,
-  error,
-  metadata,
+  results: propResults,
+  jobType: propJobType,
+  loading: propLoading
 }: JobResultsModalProps) {
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [resultDoc, setResultDoc] = useState<ResultDoc | null>(null);
+  
+  const [analyzing, setAnalyzing] = useState(false);
+  const [analysisContent, setAnalysisContent] = useState<string | null>(null);
+  const [showAnalysisModal, setShowAnalysisModal] = useState(false);
+
+  const handleGenerateAnalysis = async () => {
+    if (!jobId) return;
+    setAnalyzing(true);
+    try {
+      // First check if exists
+      const existing = await getInstagramAnalysis(jobId);
+      if (existing.success && existing.analysis) {
+        setAnalysisContent(existing.analysis.content);
+        setShowAnalysisModal(true);
+        setAnalyzing(false);
+        return;
+      }
+
+      // If not, generate
+      toast.info("Iniciando análise com IA (Isso pode levar alguns segundos)...");
+      
+      // Decide which generation action to call
+      // We need to know if it's comments or profile.
+      // We can check resultDoc.type or derived flags.
+      const isComments = resultDoc?.type?.includes("INSTAGRAM_COMMENTS") || propJobType?.includes("COMMENTS");
+      
+      let res;
+      if (isComments) {
+        res = await generateInstagramCommentsAnalysis(jobId);
+      } else {
+        res = await generateInstagramAnalysis(jobId);
+      }
+
+      if (res.success) {
+        toast.success("Análise concluída com sucesso!");
+        // Fetch it
+        const final = await getInstagramAnalysis(jobId);
+        if (final.success && final.analysis) {
+          setAnalysisContent(final.analysis.content);
+          setShowAnalysisModal(true);
+        }
+      } else {
+        toast.error(`Erro ao gerar análise: ${res.error}`);
+      }
+    } catch (err: any) {
+      toast.error(`Erro: ${err.message}`);
+    } finally {
+      setAnalyzing(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!isOpen) return;
+    
+    // If results are passed via props, use them and skip fetch
+    if (propResults) {
+      setLoading(!!propLoading);
+      return;
+    }
+
+    if (!jobId) {
+        setLoading(false);
+        return;
+    }
+
+    setLoading(true);
+    setError(null);
+
+    const q = query(
+      collection(db, "valle_scrapers_apify_results"),
+      where("jobId", "==", jobId)
+    );
+
+    const unsub = onSnapshot(
+      q,
+      (snap) => {
+        if (snap.empty) {
+          setResultDoc(null);
+          setLoading(false);
+          return;
+        }
+        const doc = snap.docs[0];
+        const data = doc.data() as any;
+        setResultDoc({
+          id: doc.id,
+          jobId: data.jobId,
+          runId: data.runId,
+          datasetId: data.datasetId,
+          actorId: data.actorId,
+          status: data.status,
+          type: data.type,
+          result: Array.isArray(data.result) ? data.result : [],
+        });
+        setLoading(false);
+      },
+      (err) => {
+        setError(String(err?.message ?? err));
+        setLoading(false);
+      }
+    );
+
+    return () => unsub();
+  }, [isOpen, jobId, propResults, propLoading]);
+
   if (!isOpen) return null;
 
   const items = results ?? [];
@@ -103,7 +219,7 @@ export default function JobResultsModal({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-      <div className="w-full max-w-5xl rounded-2xl bg-white shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+      <div className="w-full max-w-7xl rounded-2xl bg-white shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-200 bg-zinc-50">
           <div>
@@ -114,21 +230,44 @@ export default function JobResultsModal({
               {items.length} {items.length === 1 ? "item" : "itens"} encontrado{items.length !== 1 ? "s" : ""}
             </p>
           </div>
-          <button
-            onClick={onClose}
-            className="p-2 rounded-lg hover:bg-zinc-200 transition-colors"
-          >
-            <X size={20} className="text-zinc-600" />
-          </button>
+          <div className="flex items-center gap-2">
+            {!loading && !error && (isInstagramProfile || isInstagramComments) && jobId && (
+              <button
+                onClick={handleGenerateAnalysis}
+                disabled={analyzing}
+                className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg text-white hover:opacity-90 transition-opacity text-sm font-medium disabled:opacity-50 ${
+                  isInstagramComments ? "bg-gradient-to-r from-pink-600 to-rose-500" : "bg-gradient-to-r from-purple-600 to-blue-600"
+                }`}
+              >
+                {analyzing ? (
+                  <>
+                    <div className="animate-spin rounded-full h-4 w-4 border-2 border-white/30 border-t-white"></div>
+                    Analisando...
+                  </>
+                ) : (
+                  <>
+                    {isInstagramComments ? <ChatCircle size={18} /> : <Robot size={18} />}
+                    {isInstagramComments ? "Análise de Sentimento" : "Análise Estratégica"}
+                  </>
+                )}
+              </button>
+            )}
+            <button
+              onClick={onClose}
+              className="p-2 rounded-lg hover:bg-zinc-200 transition-colors"
+            >
+              <X size={20} className="text-zinc-600" />
+            </button>
+          </div>
         </div>
 
         {/* Metadata */}
-        {metadata && (
+        {(resultDoc || propJobType) && (
           <div className="px-6 py-3 bg-zinc-100 border-b border-zinc-200 flex flex-wrap gap-4 text-xs text-zinc-600">
-            <span><strong>Status:</strong> {metadata.status || "—"}</span>
-            <span><strong>Tipo:</strong> {metadata.type || jobType || "—"}</span>
-            {metadata.runId && <span><strong>Run ID:</strong> {metadata.runId}</span>}
-            {metadata.datasetId && <span><strong>Dataset:</strong> {metadata.datasetId}</span>}
+            <span><strong>Status:</strong> {resultDoc?.status || "—"}</span>
+            <span><strong>Tipo:</strong> {resultType || "—"}</span>
+            {resultDoc?.runId && <span><strong>Run ID:</strong> {resultDoc.runId}</span>}
+            {resultDoc?.datasetId && <span><strong>Dataset:</strong> {resultDoc.datasetId}</span>}
           </div>
         )}
 
@@ -153,7 +292,6 @@ export default function JobResultsModal({
             </div>
           )}
 
-          {/* YouTube Layout */}
           {!loading && !error && items.length > 0 && isYoutube && (
             <div className="grid gap-4">
               {items.map((item, idx) => (
@@ -161,6 +299,7 @@ export default function JobResultsModal({
                   key={item.id || idx}
                   className="flex gap-4 p-4 rounded-xl border border-zinc-200 hover:border-zinc-300 hover:shadow-sm transition-all bg-white"
                 >
+                  {/* Thumbnail */}
                   {item.thumbnailUrl && (
                     <div className="flex-shrink-0 w-40 h-24 rounded-lg overflow-hidden bg-zinc-100">
                       <img
@@ -170,6 +309,8 @@ export default function JobResultsModal({
                       />
                     </div>
                   )}
+
+                  {/* Info */}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
@@ -190,6 +331,7 @@ export default function JobResultsModal({
                         </span>
                       )}
                     </div>
+
                     <div className="flex items-center gap-4 mt-2 text-sm text-zinc-600">
                       {typeof item.viewCount === "number" && (
                         <span className="flex items-center gap-1">
@@ -209,7 +351,13 @@ export default function JobResultsModal({
                           {item.duration}
                         </span>
                       )}
+                      {item.date && (
+                        <span className="text-zinc-400">
+                          {new Date(item.date).toLocaleDateString("pt-BR")}
+                        </span>
+                      )}
                     </div>
+
                     {item.url && (
                       <a
                         href={item.url}
@@ -227,8 +375,121 @@ export default function JobResultsModal({
             </div>
           )}
 
-          {/* Instagram Layout */}
-          {!loading && !error && items.length > 0 && isInstagram && (
+          {/* Instagram Comments Layout */}
+          {!loading && !error && items.length > 0 && isInstagramComments && (
+            <div className="space-y-4">
+              {/* Header com info do post */}
+              {items[0]?.postUrl && (
+                <div className="p-4 rounded-xl bg-gradient-to-r from-purple-500 via-pink-500 to-orange-400 text-white">
+                  <div className="flex items-center gap-2 text-sm">
+                    <ChatCircle size={18} weight="fill" />
+                    <span className="font-medium">{items.length} comentários</span>
+                  </div>
+                  <a
+                    href={items[0].postUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-2 text-xs text-white/80 hover:text-white hover:underline truncate block"
+                  >
+                    {items[0].postUrl}
+                  </a>
+                </div>
+              )}
+
+              {/* Lista de comentários */}
+              <div className="space-y-3">
+                {items.map((comment, idx) => {
+                  const ownerPic = comment.ownerProfilePicUrl || comment.owner?.profile_pic_url;
+                  const ownerName = comment.owner?.full_name || comment.ownerUsername;
+                  const ownerUsername = comment.ownerUsername || comment.owner?.username;
+                  const isVerified = comment.owner?.is_verified;
+                  const isPrivate = comment.owner?.is_private;
+                  const timestamp = comment.timestamp ? new Date(comment.timestamp).toLocaleString("pt-BR") : null;
+                  
+                  return (
+                    <div
+                      key={comment.id || idx}
+                      className="p-4 rounded-xl border border-zinc-200 hover:border-zinc-300 transition-all bg-white"
+                    >
+                      {/* Header do comentário */}
+                      <div className="flex items-start gap-3">
+                        {ownerPic ? (
+                          <img
+                            src={ownerPic}
+                            alt={ownerUsername || "User"}
+                            className="w-10 h-10 rounded-full object-cover flex-shrink-0"
+                          />
+                        ) : (
+                          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-400 to-pink-500 flex items-center justify-center flex-shrink-0">
+                            <User size={20} className="text-white" />
+                          </div>
+                        )}
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className="font-semibold text-zinc-900 text-sm">
+                              {ownerName || ownerUsername || "Usuário"}
+                            </span>
+                            {isVerified && (
+                              <CheckCircle size={14} weight="fill" className="text-blue-500" />
+                            )}
+                            {isPrivate && (
+                              <Lock size={12} className="text-zinc-400" />
+                            )}
+                            {ownerUsername && ownerName && (
+                              <span className="text-xs text-zinc-500">@{ownerUsername}</span>
+                            )}
+                          </div>
+                          
+                          {/* Texto do comentário */}
+                          <p className="mt-1 text-sm text-zinc-700 whitespace-pre-wrap break-words">
+                            {comment.text}
+                          </p>
+
+                          {/* Metadata */}
+                          <div className="mt-2 flex items-center gap-4 text-xs text-zinc-500">
+                            {timestamp && (
+                              <span className="flex items-center gap-1">
+                                <Clock size={12} />
+                                {timestamp}
+                              </span>
+                            )}
+                            {typeof comment.likesCount === "number" && (
+                              <span className="flex items-center gap-1">
+                                <Heart size={12} />
+                                {kFormat(comment.likesCount)}
+                              </span>
+                            )}
+                            {typeof comment.repliesCount === "number" && comment.repliesCount > 0 && (
+                              <span className="flex items-center gap-1">
+                                <ArrowBendUpLeft size={12} />
+                                {comment.repliesCount} {comment.repliesCount === 1 ? "resposta" : "respostas"}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Link para o comentário */}
+                      {comment.commentUrl && (
+                        <a
+                          href={comment.commentUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="mt-3 inline-flex items-center gap-1 text-xs text-blue-600 hover:text-blue-800 hover:underline"
+                        >
+                          <Link size={12} />
+                          Ver comentário no Instagram
+                        </a>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Instagram Profile layout */}
+          {!loading && !error && items.length > 0 && isInstagramProfile && (
             <div className="grid gap-6">
               {items.map((item, idx) => {
                 const profilePic = item.profilePicUrlHD || item.profilePicUrl;
@@ -240,6 +501,7 @@ export default function JobResultsModal({
                     key={item.id || item.username || idx}
                     className="rounded-xl border border-zinc-200 overflow-hidden bg-white"
                   >
+                    {/* Profile Header */}
                     <div className="p-6 bg-gradient-to-r from-purple-500 via-pink-500 to-orange-400">
                       <div className="flex items-center gap-4">
                         {profilePic ? (
@@ -270,6 +532,7 @@ export default function JobResultsModal({
                       </div>
                     </div>
 
+                    {/* Stats */}
                     {hasStats && (
                       <div className="grid grid-cols-3 divide-x divide-zinc-200 border-b border-zinc-200">
                         <div className="py-4 text-center">
@@ -287,10 +550,12 @@ export default function JobResultsModal({
                       </div>
                     )}
 
+                    {/* Biography */}
                     <div className="p-4">
                       {item.biography && (
                         <p className="text-sm text-zinc-700 whitespace-pre-line mb-3">{item.biography}</p>
                       )}
+                      
                       {item.externalUrl && (
                         <a
                           href={item.externalUrl}
@@ -304,6 +569,7 @@ export default function JobResultsModal({
                       )}
                     </div>
 
+                    {/* Latest Posts Preview */}
                     {latestPosts.length > 0 && (
                       <div className="border-t border-zinc-200 p-4">
                         <div className="flex items-center gap-2 mb-3 text-sm font-medium text-zinc-700">
@@ -332,6 +598,7 @@ export default function JobResultsModal({
                       </div>
                     )}
 
+                    {/* Profile Link */}
                     <div className="p-4 border-t border-zinc-200 bg-zinc-50">
                       <a
                         href={item.url || `https://instagram.com/${item.username}`}
@@ -349,8 +616,8 @@ export default function JobResultsModal({
           )}
 
           {/* Google Maps Layout */}
-          {!loading && !error && items.length > 0 && isMaps && (
-            <div className="grid gap-4 sm:grid-cols-2">
+          {!loading && !error && items.length > 0 && isGoogleMaps && (
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {items.map((item, idx) => (
                 <div
                   key={item.url || idx}
@@ -588,7 +855,7 @@ export default function JobResultsModal({
                   key={idx}
                   className="p-4 rounded-xl border border-zinc-200 bg-white"
                 >
-                  <pre className="text-xs overflow-auto max-h-48">
+                  <pre className="text-xs overflow-auto max-h-64 whitespace-pre-wrap">
                     {JSON.stringify(item, null, 2)}
                   </pre>
                 </div>
@@ -607,6 +874,13 @@ export default function JobResultsModal({
           </button>
         </div>
       </div>
+      <AiAnalysisModal
+        isOpen={showAnalysisModal}
+        onClose={() => setShowAnalysisModal(false)}
+        content={analysisContent || ""}
+        jobTitle={jobTitle}
+        analysisType={isInstagramComments ? "COMMENTS_SENTIMENT" : "PROFILE_SWOT"}
+      />
     </div>
   );
 }
