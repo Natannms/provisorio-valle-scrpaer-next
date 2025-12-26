@@ -1,11 +1,11 @@
 "use client";
+import { X, Eye, Heart, Star, Phone, Globe, MapPin, Clock, Play, User, Link, CheckCircle, Image, Lock, ChartLineUp, Robot } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
-import { db } from "@/lib/firebase";
-import { collection, query, where, onSnapshot } from "firebase/firestore";
-import { X, Eye, Heart, Clock, Play, User, Link, CheckCircle, Image, Lock, ChatCircle, ArrowBendUpLeft, MapPin, Phone, Globe, Star, Robot } from "@phosphor-icons/react";
-import { generateInstagramAnalysis, generateInstagramCommentsAnalysis, getInstagramAnalysis } from "@/actions/ai/instagram";
-import AiAnalysisModal from "./AiAnalysisModal";
-import { toast } from "react-toastify";
+import { getMarketSearch, getProductHistory } from "@/actions/market/analytics";
+import MarketMetrics from "./market/MarketMetrics";
+import dynamic from "next/dynamic";
+
+const PriceChart = dynamic(() => import("./market/PriceChart"), { ssr: false });
 
 type JobResultsModalProps = {
   jobId?: string;
@@ -158,15 +158,64 @@ export default function JobResultsModal({
 
   if (!isOpen) return null;
 
-  // Determine items and type
-  const items = propResults || resultDoc?.result || [];
-  const resultType = (propJobType || resultDoc?.type || "").toUpperCase();
-  
-  const isYoutube = resultType.includes("YOUTUBE");
-  const isInstagramComments = resultType.includes("INSTAGRAM_COMMENTS");
-  // If it is instagram but not comments, assume profile
-  const isInstagramProfile = resultType.includes("INSTAGRAM") && !isInstagramComments;
-  const isGoogleMaps = resultType.includes("GOOGLE_MAPS") || resultType.includes("MAPS");
+  const items = results ?? [];
+  const isYoutube = jobType?.toUpperCase().includes("YOUTUBE");
+  const isInstagram = jobType?.toUpperCase().includes("INSTAGRAM");
+  const isMaps = jobType?.toUpperCase().includes("GOOGLE_MAPS") || jobType?.toUpperCase().includes("MAPS");
+  const isShopping = jobType?.toUpperCase().includes("GOOGLE_SHOPPING") || jobType?.toUpperCase().includes("SHOPPING");
+
+  const [marketMetrics, setMarketMetrics] = useState<any>(null);
+  const [priceHistory, setPriceHistory] = useState<any[]>([]);
+  const [loadingMarket, setLoadingMarket] = useState(false);
+  const [showAllItems, setShowAllItems] = useState(false); // Toggle state
+
+  // Filter items based on toggle
+  const displayedItems = isShopping 
+    ? (showAllItems ? items : items.filter(i => !i.isOutlier))
+    : items;
+
+  // Calculate dynamic metrics if showing all items (or if default metrics are missing)
+  const currentMetrics = (() => {
+    if (!showAllItems && marketMetrics) return marketMetrics;
+
+    // On-the-fly calculation for the current view
+    if (displayedItems.length > 0 && isShopping) {
+       // Helper to parse if needed, but assuming parsedPrice might be there or we parse again
+       const prices = displayedItems
+         .map(i => i.parsedPrice || parseFloat(i.price?.replace(/[^\d,]/g, "").replace(",", ".") || "0"))
+         .filter(p => p > 0)
+         .sort((a, b) => a - b);
+       
+       if (prices.length > 0) {
+         const min = prices[0];
+         const max = prices[prices.length - 1];
+         const avg = prices.reduce((a, b) => a + b, 0) / prices.length;
+         const spread = max > 0 ? ((max - min) / min) * 100 : 0;
+         return { minPrice: min, avgPrice: avg, spread };
+       }
+    }
+    return marketMetrics || { minPrice: 0, avgPrice: 0, spread: 0 };
+  })();
+
+  useEffect(() => {
+    if (isOpen && isShopping && metadata?.runId) {
+      setLoadingMarket(true);
+      getMarketSearch(metadata.runId)
+        .then((data) => setMarketMetrics(data))
+        .catch(console.error)
+        .finally(() => setLoadingMarket(false));
+    }
+  }, [isOpen, isShopping, metadata?.runId]);
+
+  // Auto-load history for the first product to populate the chart initially
+  useEffect(() => {
+    if (isOpen && isShopping && displayedItems.length > 0) {
+      const firstProduct = displayedItems[0];
+      if (firstProduct?.productId) {
+        getProductHistory(firstProduct.productId).then(setPriceHistory).catch(console.error);
+      }
+    }
+  }, [isOpen, isShopping, displayedItems]);
 
   return (
     <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
@@ -675,8 +724,131 @@ export default function JobResultsModal({
             </div>
           )}
 
-          {/* Fallback genérico para outros tipos */}
-          {!loading && !error && items.length > 0 && !isYoutube && !isInstagramProfile && !isInstagramComments && !isGoogleMaps && (
+          {/* Market Intelligence Dashboard */}
+          {!loading && !error && isShopping && (marketMetrics || items.length > 0) && (
+            <div className="mb-8 space-y-6">
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-2">
+                  <ChartLineUp size={24} className="text-blue-600" />
+                  <h3 className="text-xl font-bold text-zinc-900">Análise de Mercado</h3>
+                </div>
+                
+                <div className="flex items-center gap-2 bg-zinc-100 p-1 rounded-lg">
+                   <button 
+                     onClick={() => setShowAllItems(false)}
+                     className={`px-3 py-1.5 text-xs font-medium rounded-md transition-all ${!showAllItems ? 'bg-white text-blue-600 shadow-sm' : 'text-zinc-500 hover:text-zinc-700'}`}
+                   >
+                     Produto Principal
+                   </button>
+                   <button 
+                     onClick={() => setShowAllItems(true)}
+                     className={`px-3 py-1.5 text-xs font-medium rounded-md transition-all ${showAllItems ? 'bg-white text-blue-600 shadow-sm' : 'text-zinc-500 hover:text-zinc-700'}`}
+                   >
+                     Ver Tudo (incl. Outliers)
+                   </button>
+                </div>
+              </div>
+              
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div className="lg:col-span-2">
+                   <MarketMetrics 
+                      minPrice={currentMetrics?.minPrice || 0}
+                      avgPrice={currentMetrics?.avgPrice || 0}
+                      spread={currentMetrics?.spread || 0}
+                      storeName={!showAllItems ? "Cluster Principal" : "Todos os Itens"}
+                   />
+                </div>
+                <div className="bg-white p-4 rounded-xl border border-zinc-200 shadow-sm h-[300px]">
+                  <h4 className="text-sm font-medium text-zinc-500 mb-4">Histórico de Preços</h4>
+                  <PriceChart data={priceHistory} />
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Google Shopping Layout */}
+          {!loading && !error && displayedItems.length > 0 && isShopping && (
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {displayedItems.map((item, idx) => (
+                <div
+                  key={item.productId || idx}
+                  onClick={() => {
+                     if (item.productId) {
+                        getProductHistory(item.productId).then(setPriceHistory).catch(console.error);
+                     }
+                  }}
+                  className={`p-4 rounded-xl border hover:shadow-sm transition-all bg-white flex flex-col cursor-pointer ring-offset-2 focus-within:ring-2 ${item.isOutlier ? 'border-orange-200 bg-orange-50/30' : 'border-zinc-200 hover:border-zinc-300'}`}
+                >
+                  <div className="relative aspect-square bg-zinc-100 rounded-lg overflow-hidden mb-4">
+                    {item.imageUrl ? (
+                      <img
+                        src={item.imageUrl}
+                        alt={item.title || "Product"}
+                        className="w-full h-full object-contain p-2"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-zinc-300">
+                        <Image size={48} />
+                      </div>
+                    )}
+                    {item.sponsored && (
+                      <div className="absolute top-2 left-2 px-2 py-0.5 bg-zinc-900/70 text-white text-[10px] uppercase font-bold rounded">
+                        Sponsored
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex-1">
+                    <h3 className="font-medium text-zinc-900 line-clamp-2 mb-2" title={item.title}>
+                      {item.title || "Sem título"}
+                    </h3>
+                    
+                    <div className="flex items-end gap-2 mb-1">
+                      <span className="text-xl font-bold text-zinc-900">
+                        {item.price}
+                      </span>
+                    </div>
+
+                    <div className="text-sm text-zinc-500 mb-3 flex items-center gap-1">
+                      <span>via</span>
+                      <span className="font-medium text-zinc-700 truncate">{item.source}</span>
+                    </div>
+
+                    {typeof item.rating === "number" && (
+                      <div className="flex items-center gap-1 mb-4">
+                        <div className="flex text-yellow-400">
+                          {[...Array(5)].map((_, i) => (
+                            <Star
+                              key={i}
+                              size={14}
+                              weight={i < Math.round(item.rating) ? "fill" : "regular"}
+                            />
+                          ))}
+                        </div>
+                        <span className="text-xs text-zinc-500">
+                          ({item.ratingCount || 0})
+                        </span>
+                      </div>
+                    )}
+                  </div>
+
+                  {item.link && (
+                    <a
+                      href={item.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-auto block w-full py-2.5 px-4 bg-blue-600 text-white text-center text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors"
+                    >
+                      Ver oferta
+                    </a>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* Generic Layout (fallback) */}
+          {!loading && !error && items.length > 0 && !isYoutube && !isInstagram && !isMaps && !isShopping && (
             <div className="space-y-4">
               {items.map((item, idx) => (
                 <div

@@ -24,6 +24,8 @@ export default function Sidebar() {
   useEffect(() => {
     if (pathname?.includes("/youtube")) setActiveMenu("youtube");
     else if (pathname?.includes("/instagram")) setActiveMenu("instagram");
+    else if (pathname?.includes("/google-maps")) setActiveMenu("maps");
+    else if (pathname?.includes("/google-shopping")) setActiveMenu("shopping");
     else if (pathname?.includes("/dashboard")) setActiveMenu("home");
     else setActiveMenu("home");
   }, [pathname]);
@@ -41,6 +43,7 @@ export default function Sidebar() {
     { id: "youtube", label: "Youtube", icon: YoutubeLogo },
     { id: "maps", label: "Google Maps", icon: GoogleLogo },
     { id: "instagram", label: "Instagram", icon: InstagramLogo },
+    { id: "shopping", label: "E-commerce", icon: ShoppingCart },
   ];
 
   return (
@@ -82,6 +85,7 @@ export default function Sidebar() {
                 if (item.id === "youtube") router.push("/youtube");
                 if (item.id === "instagram") router.push("/instagram");
                 if (item.id === "maps") router.push("/google-maps");
+                if (item.id === "shopping") router.push("/google-shopping");
               }}
               className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg mb-1 transition-colors ${
                 activeMenu === item.id ? "bg-blue-50 text-blue-600" : "text-gray-600 hover:bg-gray-50"
