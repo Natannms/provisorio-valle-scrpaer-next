@@ -2,6 +2,7 @@ import { IJobsRepository } from "@/repositories/jobs";
 import { IScraperResultsRepository } from "@/repositories/scraperResults";
 import { IApifyService } from "@/services/apify";
 import { INotificationsRepository } from "@/repositories/notifications";
+import { GoogleMapsAiService } from "@/services/ai/googleMapsAnalysis";
 
 export type CreateGoogleMapsJobRequest = {
   jobId: string;
@@ -15,13 +16,16 @@ export type CreateJobResponse = { id: string; status: string };
 
 export class GoogleMapsScraperService {
   private readonly ACTOR_ID = "nwua9Gu5YrADL7ZDj";
+  private aiService: GoogleMapsAiService;
 
   constructor(
     private jobsRepo: IJobsRepository,
     private resultsRepo: IScraperResultsRepository,
     private apifyService: IApifyService,
     private notificationsRepo: INotificationsRepository
-  ) {}
+  ) {
+    this.aiService = new GoogleMapsAiService();
+  }
 
   async execute(request: CreateGoogleMapsJobRequest): Promise<CreateJobResponse> {
     const { jobId, jobTitle, tenantId, userId, payload } = request;
@@ -46,6 +50,9 @@ export class GoogleMapsScraperService {
       // 2. Call Apify
       const apifyResult = await this.apifyService.runActor(this.ACTOR_ID, payload);
 
+      // 2.1 Enrich with AI NPS (Auto)
+      const enrichedItems = await this.aiService.enrichResultsWithNps(apifyResult.items);
+
       // 3. Save Result
       await this.resultsRepo.save({
         actorId: this.ACTOR_ID,
@@ -53,7 +60,7 @@ export class GoogleMapsScraperService {
         datasetId: apifyResult.datasetId,
         jobId: jobId,
         jobTitle: jobTitle || "Google Maps Scraper",
-        result: apifyResult.items,
+        result: enrichedItems,
         runId: apifyResult.runId,
         status: "SUCCEEDED",
         type: "GOOGLE_MAPS_SEARCH",

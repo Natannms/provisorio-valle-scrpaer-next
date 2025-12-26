@@ -7,8 +7,6 @@ import JobResultsModal from "@/components/JobResultsModal";
 import { useAuth } from "@/stores/auth";
 import { useYoutube } from "@/stores/youtube";
 import { useJobs, JobItem } from "@/stores/jobs";
-import { getJobResults } from "@/actions/scrapers/getResults";
-import { toast } from "react-toastify";
 
 function kFormat(n?: number) {
   const v = typeof n === "number" ? n : 0;
@@ -83,26 +81,7 @@ export default function YoutubePage() {
   const [jobError, setJobError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [submitResult, setSubmitResult] = useState<string | null>(null);
-
-  // Results Modal State
-  const [selectedJob, setSelectedJob] = useState<JobItem | null>(null);
-  const [jobResults, setJobResults] = useState<any[]>([]);
-  const [loadingResults, setLoadingResults] = useState(false);
-
-  const handleOpenJob = async (job: JobItem) => {
-    setSelectedJob(job);
-    setJobResults([]);
-    setLoadingResults(true);
-    try {
-      const results = await getJobResults(job.id);
-      setJobResults(results || []);
-    } catch (error) {
-      console.error("Failed to fetch results:", error);
-      toast.error("Erro ao carregar resultados.");
-    } finally {
-      setLoadingResults(false);
-    }
-  };
+  const [selectedJob, setSelectedJob] = useState<{ id: string; title: string } | null>(null);
 
   const filteredJobs = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -246,7 +225,7 @@ export default function YoutubePage() {
                         <td className="py-3 px-4 text-zinc-700">{j.createdAt ? new Date(j.createdAt).toLocaleString() : ""}</td>
                         <td className="py-3 px-4">
                           <button
-                            onClick={() => handleOpenJob(j)}
+                            onClick={() => setSelectedJob({ id: j.id, title: j.title || "Resultados" })}
                             disabled={!canViewResults}
                             className={`inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${
                               canViewResults
@@ -453,19 +432,10 @@ export default function YoutubePage() {
       </div>
     )}
       <JobResultsModal
+        jobId={selectedJob?.id || ""}
+        jobTitle={selectedJob?.title}
         isOpen={!!selectedJob}
-        onClose={() => {
-          setSelectedJob(null);
-          setJobResults([]);
-        }}
-        jobTitle={selectedJob?.title || "Resultados"}
-        jobType="YOUTUBE"
-        results={jobResults.length > 0 && jobResults[0]?.result ? jobResults[0].result : jobResults}
-        loading={loadingResults}
-        metadata={{
-          status: selectedJob?.status,
-          type: "YOUTUBE_CHANNEL",
-        }}
+        onClose={() => setSelectedJob(null)}
       />
     </div>
   );

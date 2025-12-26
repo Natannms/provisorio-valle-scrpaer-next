@@ -1,22 +1,30 @@
 "use client";
 import Sidebar from "@/components/Sidebar";
 import { useEffect, useMemo, useState } from "react";
-import { MagnifyingGlass, Envelope, PlusCircle, Trash, Eye } from "@phosphor-icons/react";
+import { MagnifyingGlass, Envelope, PlusCircle, Trash, Eye, Robot } from "@phosphor-icons/react";
 import NotificationsBell from "@/components/NotificationsBell";
 import JobResultsModal from "@/components/JobResultsModal";
+import AiAnalysisModal from "@/components/AiAnalysisModal";
 import { useAuth } from "@/stores/auth";
 import { useJobs, JobItem } from "@/stores/jobs";
 import { createInstagramJob } from "@/actions/scrapers/instagram";
-import { getJobResults } from "@/actions/scrapers/getResults";
+import { checkInstagramAnalysis, getInstagramAnalysis } from "@/actions/ai/instagram";
 import { toast } from "react-toastify";
 
-const formatDate = (dateVal: string | number) => {
-  if (!dateVal) return "—";
-  const num = Number(dateVal);
-  // If it's a number (timestamp), use it. If NaN, assume ISO string.
-  const date = !isNaN(num) ? new Date(num) : new Date(dateVal);
-  return isNaN(date.getTime()) ? "Invalid Date" : date.toLocaleString();
-};
+// Helper to format date safely handling Firestore Timestamp or number/string
+function formatDate(date: any): string {
+  if (!date) return "";
+  try {
+    // If it's a Firestore Timestamp (has seconds)
+    if (typeof date === "object" && "seconds" in date) {
+      return new Date(date.seconds * 1000).toLocaleString();
+    }
+    // If it's a number or string
+    return new Date(date).toLocaleString();
+  } catch (e) {
+    return "Invalid Date";
+  }
+}
 
 export default function InstagramPage() {
   const userId = useAuth((s) => s.user_id);
@@ -48,27 +56,14 @@ export default function InstagramPage() {
   const [jobError, setJobError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [submitResult, setSubmitResult] = useState<string | null>(null);
-  const [selectedJob, setSelectedJob] = useState<{ id: string; title: string } | null>(null);
+  
+  // AI Analysis State
+  const [analysesMap, setAnalysesMap] = useState<Record<string, boolean>>({});
+  const [viewAnalysisJob, setViewAnalysisJob] = useState<{ id: string; title: string; type?: string } | null>(null);
+  const [analysisContent, setAnalysisContent] = useState<string>("");
 
   // Results Modal State
-  const [selectedJob, setSelectedJob] = useState<JobItem | null>(null);
-  const [jobResults, setJobResults] = useState<any[]>([]);
-  const [loadingResults, setLoadingResults] = useState(false);
-
-  const handleOpenJob = async (job: JobItem) => {
-    setSelectedJob(job);
-    setJobResults([]);
-    setLoadingResults(true);
-    try {
-      const results = await getJobResults(job.id);
-      setJobResults(results || []);
-    } catch (error) {
-      console.error("Failed to fetch results:", error);
-      toast.error("Erro ao carregar resultados.");
-    } finally {
-      setLoadingResults(false);
-    }
-  };
+  const [selectedJob, setSelectedJob] = useState<{ id: string; title: string } | null>(null);
 
   const filteredJobs = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -84,17 +79,45 @@ export default function InstagramPage() {
   const totalPages = Math.max(1, Math.ceil(filteredJobs.length / pageSize));
   const pageItems = useMemo(() => filteredJobs.slice((page - 1) * pageSize, (page - 1) * pageSize + pageSize), [filteredJobs, page, pageSize]);
 
-  const formatDate = (dateVal: string | number) => {
-    if (!dateVal) return "—";
-    const num = Number(dateVal);
-    // If it's a number (timestamp), use it. If NaN, assume ISO string.
-    const date = !isNaN(num) ? new Date(num) : new Date(dateVal);
-    return isNaN(date.getTime()) ? "Invalid Date" : date.toLocaleString();
-  };
-
   useEffect(() => { setPage(1); }, [instaJobs.length]);
 
+  // Check for analyses
+  useEffect(() => {
+    const checkAnalyses = async () => {
+      const ids = pageItems
+        .filter(j => j.status === "SUCCEEDED" && (j.type === "PROFILE" || j.type === "COMMENTS"))
+        .map(j => j.id);
+      
+      if (ids.length === 0) return;
+
+      const results = await Promise.all(ids.map(id => checkInstagramAnalysis(id).then(r => ({ id, exists: r.success && r.exists }))));
+      
+      setAnalysesMap(prev => {
+        const next = { ...prev };
+        results.forEach(r => { next[r.id] = r.exists || false; });
+        return next;
+      });
+    };
+    
+    checkAnalyses();
+  }, [pageItems]);
+
+  const handleViewAnalysis = async (id: string, title?: string, type?: string) => {
+    try {
+      const res = await getInstagramAnalysis(id);
+      if (res.success && res.analysis) {
+        setAnalysisContent(res.analysis.content);
+        setViewAnalysisJob({ id, title: title || "Análise", type: type || "PROFILE" });
+      } else {
+        toast.error("Análise não encontrada.");
+      }
+    } catch (e: any) {
+      toast.error(`Erro ao abrir análise: ${e.message}`);
+    }
+  };
+
   return (
+
     <div className="min-h-screen bg-zinc-50">
       <div className="grid grid-cols-1 md:grid-cols-[256px_minmax(0,1fr)]">
         <Sidebar />
@@ -194,19 +217,34 @@ export default function InstagramPage() {
                         <td className="py-3 px-4"><span className={`inline-flex px-3 py-1 text-xs font-semibold rounded-full ${j.status === 'SUCCEEDED' ? 'bg-green-50 text-green-700' : j.status === 'FAILED' ? 'bg-red-50 text-red-700' : 'bg-blue-50 text-blue-700'}`}>{j.status}</span></td>
                         <td className="py-3 px-4 text-zinc-700">{j.createdAt ? new Date(j.createdAt).toLocaleString() : ""}</td>
                         <td className="py-3 px-4">
-                          <button
-                            onClick={() => setSelectedJob({ id: j.id, title: j.title || "Resultados" })}
-                            disabled={!canViewResults}
-                            className={`inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${
-                              canViewResults
-                                ? "bg-blue-600 text-white hover:bg-blue-700"
-                                : "bg-zinc-100 text-zinc-400 cursor-not-allowed"
-                            }`}
-                          >
-                            <Eye size={14} />
-                            Ver mais
-                          </button>
+                          <div className="flex items-center gap-2">
+                            <button
+                              onClick={() => setSelectedJob({ id: j.id, title: j.title || "Resultados" })}
+                              disabled={!canViewResults}
+                              className={`inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${
+                                canViewResults
+                                  ? "bg-blue-600 text-white hover:bg-blue-700"
+                                  : "bg-zinc-100 text-zinc-400 cursor-not-allowed"
+                              }`}
+                            >
+                              <Eye size={14} />
+                              Ver mais
+                            </button>
+                            {analysesMap[j.id] && (
+                              <button
+                                onClick={() => handleViewAnalysis(j.id, j.title, j.type)}
+                                className={`inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors text-white ${
+                                  j.type === "COMMENTS" ? "bg-pink-600 hover:bg-pink-700" : "bg-purple-600 hover:bg-purple-700"
+                                }`}
+                                title={j.type === "COMMENTS" ? "Ver Análise de Sentimento" : "Ver Análise Estratégica"}
+                              >
+                                <Robot size={14} />
+                                Análise
+                              </button>
+                            )}
+                          </div>
                         </td>
+
                       </tr>
                     );
                   })}
@@ -448,19 +486,17 @@ export default function InstagramPage() {
       </div>
     )}
       <JobResultsModal
+        jobId={selectedJob?.id || ""}
+        jobTitle={selectedJob?.title}
         isOpen={!!selectedJob}
-        onClose={() => {
-          setSelectedJob(null);
-          setJobResults([]);
-        }}
-        jobTitle={selectedJob?.title || "Resultados"}
-        jobType="INSTAGRAM"
-        results={jobResults.length > 0 && jobResults[0]?.result ? jobResults[0].result : jobResults}
-        loading={loadingResults}
-        metadata={{
-          status: selectedJob?.status,
-          type: "INSTAGRAM_PROFILE",
-        }}
+        onClose={() => setSelectedJob(null)}
+      />
+      <AiAnalysisModal
+        isOpen={!!viewAnalysisJob}
+        onClose={() => setViewAnalysisJob(null)}
+        content={analysisContent}
+        jobTitle={viewAnalysisJob?.title}
+        analysisType={viewAnalysisJob?.type === "COMMENTS" ? "COMMENTS_SENTIMENT" : "PROFILE_SWOT"}
       />
     </div>
   );
