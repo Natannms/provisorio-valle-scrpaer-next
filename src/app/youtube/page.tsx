@@ -6,7 +6,7 @@ import NotificationsBell from "@/components/NotificationsBell";
 import JobResultsModal from "@/components/JobResultsModal";
 import { useAuth } from "@/stores/auth";
 import { useYoutube } from "@/stores/youtube";
-import { useJobs } from "@/stores/jobs";
+import { useJobs, JobItem } from "@/stores/jobs";
 
 function kFormat(n?: number) {
   const v = typeof n === "number" ? n : 0;
@@ -82,6 +82,7 @@ export default function YoutubePage() {
   const [submitting, setSubmitting] = useState(false);
   const [submitResult, setSubmitResult] = useState<string | null>(null);
   const [selectedJob, setSelectedJob] = useState<{ id: string; title: string } | null>(null);
+
   const filteredJobs = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return ytJobs;

@@ -8,12 +8,16 @@ import AiAnalysisModal from "./AiAnalysisModal";
 import { toast } from "react-toastify";
 
 type JobResultsModalProps = {
-  jobId: string;
+  jobId?: string;
   jobTitle?: string;
   isOpen: boolean;
   onClose: () => void;
+  // Optional: direct results injection (for Maps or others if preferred)
+  results?: any[];
+  jobType?: string;
+  loading?: boolean;
+  metadata?: any;
 };
-
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type ResultItem = Record<string, any>;
@@ -36,7 +40,15 @@ function kFormat(n?: number) {
   return String(v);
 }
 
-export default function JobResultsModal({ jobId, jobTitle, isOpen, onClose }: JobResultsModalProps) {
+export default function JobResultsModal({ 
+  jobId, 
+  jobTitle, 
+  isOpen, 
+  onClose,
+  results: propResults,
+  jobType: propJobType,
+  loading: propLoading
+}: JobResultsModalProps) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [resultDoc, setResultDoc] = useState<ResultDoc | null>(null);
@@ -61,9 +73,13 @@ export default function JobResultsModal({ jobId, jobTitle, isOpen, onClose }: Jo
       // If not, generate
       toast.info("Iniciando análise com IA (Isso pode levar alguns segundos)...");
       
-      let res;
       // Decide which generation action to call
-      if (isInstagramComments) {
+      // We need to know if it's comments or profile.
+      // We can check resultDoc.type or derived flags.
+      const isComments = resultDoc?.type?.includes("INSTAGRAM_COMMENTS") || propJobType?.includes("COMMENTS");
+      
+      let res;
+      if (isComments) {
         res = await generateInstagramCommentsAnalysis(jobId);
       } else {
         res = await generateInstagramAnalysis(jobId);
@@ -88,7 +104,18 @@ export default function JobResultsModal({ jobId, jobTitle, isOpen, onClose }: Jo
   };
 
   useEffect(() => {
-    if (!isOpen || !jobId) return;
+    if (!isOpen) return;
+    
+    // If results are passed via props, use them and skip fetch
+    if (propResults) {
+      setLoading(!!propLoading);
+      return;
+    }
+
+    if (!jobId) {
+        setLoading(false);
+        return;
+    }
 
     setLoading(true);
     setError(null);
@@ -127,15 +154,18 @@ export default function JobResultsModal({ jobId, jobTitle, isOpen, onClose }: Jo
     );
 
     return () => unsub();
-  }, [isOpen, jobId]);
+  }, [isOpen, jobId, propResults, propLoading]);
 
   if (!isOpen) return null;
 
-  const items = resultDoc?.result ?? [];
-  const resultType = resultDoc?.type?.toUpperCase() || "";
+  // Determine items and type
+  const items = propResults || resultDoc?.result || [];
+  const resultType = (propJobType || resultDoc?.type || "").toUpperCase();
+  
   const isYoutube = resultType.includes("YOUTUBE");
   const isInstagramComments = resultType.includes("INSTAGRAM_COMMENTS");
-  const isInstagramProfile = resultType.includes("INSTAGRAM_PROFILE");
+  // If it is instagram but not comments, assume profile
+  const isInstagramProfile = resultType.includes("INSTAGRAM") && !isInstagramComments;
   const isGoogleMaps = resultType.includes("GOOGLE_MAPS") || resultType.includes("MAPS");
 
   return (
@@ -152,7 +182,7 @@ export default function JobResultsModal({ jobId, jobTitle, isOpen, onClose }: Jo
             </p>
           </div>
           <div className="flex items-center gap-2">
-            {!loading && !error && (isInstagramProfile || isInstagramComments) && (
+            {!loading && !error && (isInstagramProfile || isInstagramComments) && jobId && (
               <button
                 onClick={handleGenerateAnalysis}
                 disabled={analyzing}
@@ -183,13 +213,12 @@ export default function JobResultsModal({ jobId, jobTitle, isOpen, onClose }: Jo
         </div>
 
         {/* Metadata */}
-
-        {resultDoc && (
+        {(resultDoc || propJobType) && (
           <div className="px-6 py-3 bg-zinc-100 border-b border-zinc-200 flex flex-wrap gap-4 text-xs text-zinc-600">
-            <span><strong>Status:</strong> {resultDoc.status || "—"}</span>
-            <span><strong>Tipo:</strong> {resultDoc.type || "—"}</span>
-            {resultDoc.runId && <span><strong>Run ID:</strong> {resultDoc.runId}</span>}
-            {resultDoc.datasetId && <span><strong>Dataset:</strong> {resultDoc.datasetId}</span>}
+            <span><strong>Status:</strong> {resultDoc?.status || "—"}</span>
+            <span><strong>Tipo:</strong> {resultType || "—"}</span>
+            {resultDoc?.runId && <span><strong>Run ID:</strong> {resultDoc.runId}</span>}
+            {resultDoc?.datasetId && <span><strong>Dataset:</strong> {resultDoc.datasetId}</span>}
           </div>
         )}
 
@@ -214,6 +243,7 @@ export default function JobResultsModal({ jobId, jobTitle, isOpen, onClose }: Jo
             </div>
           )}
 
+          {/* YouTube Layout */}
           {!loading && !error && items.length > 0 && isYoutube && (
             <div className="grid gap-4">
               {items.map((item, idx) => (
@@ -650,5 +680,3 @@ export default function JobResultsModal({ jobId, jobTitle, isOpen, onClose }: Jo
     </div>
   );
 }
-
-

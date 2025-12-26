@@ -56,12 +56,14 @@ export default function InstagramPage() {
   const [jobError, setJobError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [submitResult, setSubmitResult] = useState<string | null>(null);
-  const [selectedJob, setSelectedJob] = useState<{ id: string; title: string } | null>(null);
   
   // AI Analysis State
   const [analysesMap, setAnalysesMap] = useState<Record<string, boolean>>({});
   const [viewAnalysisJob, setViewAnalysisJob] = useState<{ id: string; title: string; type?: string } | null>(null);
   const [analysisContent, setAnalysisContent] = useState<string>("");
+
+  // Results Modal State
+  const [selectedJob, setSelectedJob] = useState<{ id: string; title: string } | null>(null);
 
   const filteredJobs = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -499,4 +501,3 @@ export default function InstagramPage() {
     </div>
   );
 }
-

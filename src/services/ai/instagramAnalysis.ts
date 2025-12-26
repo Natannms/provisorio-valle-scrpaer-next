@@ -22,8 +22,13 @@ export class InstagramAiService {
     }
 
     // 2. Fetch scraper results
-    const scraperResult = await this.resultsRepo.getByJobId(jobId);
-    if (!scraperResult || !scraperResult.result || scraperResult.result.length === 0) {
+    const scraperResults = await this.resultsRepo.getByJobId(jobId);
+    if (!scraperResults || scraperResults.length === 0) {
+      throw new Error("No scraper results found for this job.");
+    }
+    const scraperResult = scraperResults[0];
+
+    if (!scraperResult.result || scraperResult.result.length === 0) {
       throw new Error("No scraper results found for this job.");
     }
 
@@ -73,8 +78,13 @@ Retorne em Markdown formatado.`;
     }
 
     // 2. Fetch scraper results
-    const scraperResult = await this.resultsRepo.getByJobId(jobId);
-    if (!scraperResult || !scraperResult.result || scraperResult.result.length === 0) {
+    const scraperResults = await this.resultsRepo.getByJobId(jobId);
+    if (!scraperResults || scraperResults.length === 0) {
+      throw new Error("No scraper results found for this job.");
+    }
+    const scraperResult = scraperResults[0];
+
+    if (!scraperResult.result || scraperResult.result.length === 0) {
       throw new Error("No scraper results found for this job.");
     }
 

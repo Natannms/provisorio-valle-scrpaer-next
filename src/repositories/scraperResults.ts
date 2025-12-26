@@ -2,7 +2,7 @@ import { adminDb } from "@/lib/firebaseAdmin";
 
 export interface IScraperResultsRepository {
   save(result: ScraperResultModel): Promise<void>;
-  getByJobId(jobId: string): Promise<ScraperResultModel | null>;
+  getByJobId(jobId: string): Promise<ScraperResultModel[]>;
 }
 
 export type ScraperResultModel = {
@@ -23,20 +23,16 @@ export class FirestoreScraperResultsRepository implements IScraperResultsReposit
     await adminDb.collection("valle_scrapers_apify_results").add(result);
   }
 
-  async getByJobId(jobId: string): Promise<ScraperResultModel | null> {
+  async getByJobId(jobId: string): Promise<ScraperResultModel[]> {
     const snapshot = await adminDb
       .collection("valle_scrapers_apify_results")
       .where("jobId", "==", jobId)
-      .limit(1)
       .get();
 
     if (snapshot.empty) {
-      return null;
+      return [];
     }
 
-    const doc = snapshot.docs[0];
-    return {
-      ...doc.data(),
-    } as ScraperResultModel;
+    return snapshot.docs.map((doc) => doc.data() as ScraperResultModel);
   }
 }

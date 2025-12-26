@@ -81,6 +81,7 @@ export default function Sidebar() {
                 setActiveMenu(item.id);
                 if (item.id === "youtube") router.push("/youtube");
                 if (item.id === "instagram") router.push("/instagram");
+                if (item.id === "maps") router.push("/google-maps");
               }}
               className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg mb-1 transition-colors ${
                 activeMenu === item.id ? "bg-blue-50 text-blue-600" : "text-gray-600 hover:bg-gray-50"

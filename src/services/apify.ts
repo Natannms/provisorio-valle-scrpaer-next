@@ -1,4 +1,6 @@
 import { ApifyClient } from "apify-client";
+import fs from "fs";
+import path from "path";
 
 export type ApifyRunResult = {
   runId: string;
@@ -15,7 +17,24 @@ export class ApifyService implements IApifyService {
   private client: ApifyClient;
 
   constructor(token?: string) {
-    const t = token || process.env.APIFY_TOKEN;
+    let t = token || process.env.APIFY_TOKEN;
+    
+    // Fallback: try reading from credentials.json
+    if (!t) {
+      try {
+        const credentialsPath = path.resolve(process.cwd(), "credentials.json");
+        if (fs.existsSync(credentialsPath)) {
+          const fileContent = fs.readFileSync(credentialsPath, "utf-8");
+          const credentials = JSON.parse(fileContent);
+          if (credentials.APIFY_API_TOKEN) {
+            t = credentials.APIFY_API_TOKEN;
+          }
+        }
+      } catch (err) {
+        console.warn("[ApifyService] Failed to read credentials.json:", err);
+      }
+    }
+
     if (!t) {
       console.warn("[ApifyService] APIFY_TOKEN is not defined.");
     }
