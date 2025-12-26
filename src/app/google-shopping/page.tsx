@@ -12,7 +12,23 @@ import dynamic from "next/dynamic";
 
 const JobResultsModal = dynamic(() => import("@/components/JobResultsModal"), { ssr: false });
 
-export default function GoogleShoppingPage() {
+  // Constants
+  const RESULT_OPTIONS = ["10", "20", "30", "40", "50", "100"];
+  const COUNTRY_CODES = [
+    "af", "al", "dz", "as", "ad", "ao", "ai", "aq", "ag", "ar", "am", "aw", "au", "at", "az", "bs", "bh", "bd", "bb", "by", "be", "bz", "bj", "bm", "bt", "bo", "ba", "bw", "bv", "br", "io", "bn", "bg", "bf", "bi", "kh", "cm", "ca", "cv", "ky", "cf", "td", "cl", "cn", "cx", "cc", "co", "km", "cg", "cd", "ck", "cr", "ci", "hr", "cu", "cy", "cz", "dk", "dj", "dm", "do", "ec", "eg", "sv", "gq", "er", "ee", "et", "fk", "fo", "fj", "fi", "fr", "gf", "pf", "tf", "ga", "gm", "ge", "de", "gh", "gi", "gr", "gl", "gd", "gp", "gu", "gt", "gn", "gw", "gy", "ht", "hm", "va", "hn", "hk", "hu", "is", "in", "id", "ir", "iq", "ie", "il", "it", "jm", "jp", "jo", "kz", "ke", "ki", "kp", "kr", "kw", "kg", "la", "lv", "lb", "ls", "lr", "ly", "li", "lt", "lu", "mo", "mk", "mg", "mw", "my", "mv", "ml", "mt", "mh", "mq", "mr", "mu", "yt", "mx", "fm", "md", "mc", "mn", "ms", "ma", "mz", "mm", "na", "nr", "np", "nl", "an", "nc", "nz", "ni", "ne", "ng", "nu", "nf", "mp", "no", "om", "pk", "pw", "ps", "pa", "pg", "py", "pe", "ph", "pn", "pl", "pt", "pr", "qa", "re", "ro", "ru", "rw", "sh", "kn", "lc", "pm", "vc", "ws", "sm", "st", "sa", "sn", "rs", "sc", "sl", "sg", "sk", "si", "sb", "so", "za", "gs", "es", "lk", "sd", "sr", "sj", "sz", "se", "ch", "sy", "tw", "tj", "tz", "th", "tl", "tg", "tk", "to", "tt", "tn", "tr", "tm", "tc", "tv", "ug", "ua", "ae", "gb", "us", "um", "uy", "uz", "vu", "ve", "vn", "vg", "vi", "wf", "eh", "ye", "zm", "zw"
+  ];
+
+  // Helper to get country name
+  const getCountryName = (code: string) => {
+    try {
+      const regionNames = new Intl.DisplayNames(['pt-BR'], { type: 'region' });
+      return regionNames.of(code.toUpperCase()) || code;
+    } catch (e) {
+      return code;
+    }
+  };
+
+  export default function GoogleShoppingPage() {
   const userId = useAuth((s) => s.user_id);
   const jobs = useJobs((s) => s.items);
   const subscribeJobsByScraper = useJobs((s) => s.subscribeByScraper);
@@ -235,7 +251,7 @@ export default function GoogleShoppingPage() {
             </div>
 
             <div>
-              <label className="text-xs font-medium text-zinc-700">Query (Produto)</label>
+              <label className="text-xs font-medium text-zinc-700">Termo de Busca (Produto)</label>
               <input
                 value={payload.query}
                 onChange={(e) => setPayload(p => ({ ...p, query: e.target.value }))}
@@ -246,34 +262,50 @@ export default function GoogleShoppingPage() {
 
             <div className="grid grid-cols-2 gap-4">
                <div>
-                  <label className="text-xs font-medium text-zinc-700">Country</label>
-                  <input
+                  <label className="text-xs font-medium text-zinc-700">País</label>
+                  <select
                     value={payload.country}
                     onChange={(e) => setPayload(p => ({ ...p, country: e.target.value }))}
                     className="mt-1 w-full rounded-md border px-3 py-2 bg-white text-zinc-900"
-                  />
+                  >
+                    {COUNTRY_CODES.map((code) => (
+                      <option key={code} value={code}>
+                        {getCountryName(code)} ({code})
+                      </option>
+                    ))}
+                  </select>
                </div>
                <div>
-                  <label className="text-xs font-medium text-zinc-700">Language</label>
-                  <input
+                  <label className="text-xs font-medium text-zinc-700">Idioma</label>
+                  <select
                     value={payload.language}
                     onChange={(e) => setPayload(p => ({ ...p, language: e.target.value }))}
                     className="mt-1 w-full rounded-md border px-3 py-2 bg-white text-zinc-900"
-                  />
+                  >
+                    {COUNTRY_CODES.map((code) => (
+                      <option key={code} value={code}>
+                        {getCountryName(code)} ({code})
+                      </option>
+                    ))}
+                  </select>
                </div>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
                <div>
-                  <label className="text-xs font-medium text-zinc-700">Num Results</label>
-                  <input
+                  <label className="text-xs font-medium text-zinc-700">Resultados por Página</label>
+                  <select
                     value={payload.num}
                     onChange={(e) => setPayload(p => ({ ...p, num: e.target.value }))}
                     className="mt-1 w-full rounded-md border px-3 py-2 bg-white text-zinc-900"
-                  />
+                  >
+                    {RESULT_OPTIONS.map((opt) => (
+                      <option key={opt} value={opt}>{opt}</option>
+                    ))}
+                  </select>
                </div>
                <div>
-                  <label className="text-xs font-medium text-zinc-700">Max Pages</label>
+                  <label className="text-xs font-medium text-zinc-700">Máximo de Páginas</label>
                   <input
                     type="number"
                     value={payload.max_pages}
@@ -290,7 +322,7 @@ export default function GoogleShoppingPage() {
                       checked={payload.sponsored}
                       onChange={(e) => setPayload(p => ({ ...p, sponsored: e.target.checked }))}
                     />
-                    Include Sponsored Results
+                    Incluir Resultados Patrocinados
                 </label>
             </div>
 
