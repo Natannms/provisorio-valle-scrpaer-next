@@ -628,6 +628,39 @@ export default function JobResultsModal({
                     )}
                   </div>
 
+                  {item.npsData && (
+                    <div className="mt-4 p-3 rounded-lg bg-zinc-50 border border-zinc-200">
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-xs font-semibold text-zinc-900 flex items-center gap-1">
+                          <Robot size={14} className="text-blue-600" />
+                          Análise de NPS (IA)
+                        </span>
+                        <div className={`px-2 py-0.5 rounded text-xs font-bold ${
+                          item.npsData.nps_score >= 50 ? "bg-green-100 text-green-700" :
+                          item.npsData.nps_score >= 0 ? "bg-yellow-100 text-yellow-700" :
+                          "bg-red-100 text-red-700"
+                        }`}>
+                          NPS: {item.npsData.nps_score}
+                        </div>
+                      </div>
+                      
+                      <div className="flex gap-1 h-2 rounded-full overflow-hidden bg-zinc-200 mb-3">
+                        <div style={{ width: `${(item.npsData.promoters_count / (item.npsData.promoters_count + item.npsData.passives_count + item.npsData.detractors_count || 1)) * 100}%` }} className="bg-green-500" title="Promotores" />
+                        <div style={{ width: `${(item.npsData.passives_count / (item.npsData.promoters_count + item.npsData.passives_count + item.npsData.detractors_count || 1)) * 100}%` }} className="bg-yellow-400" title="Neutros" />
+                        <div style={{ width: `${(item.npsData.detractors_count / (item.npsData.promoters_count + item.npsData.passives_count + item.npsData.detractors_count || 1)) * 100}%` }} className="bg-red-500" title="Detratores" />
+                      </div>
+
+                      <div className="space-y-1">
+                        {item.npsData.insights?.slice(0, 3).map((insight: string, i: number) => (
+                          <div key={i} className="flex items-start gap-1.5 text-xs text-zinc-600">
+                            <div className="w-1 h-1 rounded-full bg-blue-400 mt-1.5 flex-shrink-0" />
+                            <span>{insight}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
                   {item.url && (
                     <a
                       href={item.url}
