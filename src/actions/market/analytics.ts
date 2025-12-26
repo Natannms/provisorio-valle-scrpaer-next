@@ -7,12 +7,9 @@ export async function getMarketSearch(jobId: string) {
   return repo.getSearch(jobId);
 }
 
-export async function getProductHistory(title: string, productId?: string) {
+export async function getProductHistory(productId: string) {
   const repo = new FirestoreMarketRepository();
-  // If productId is not provided (or empty), hash the title
-  const id = productId || crypto.createHash("md5").update(title).digest("hex");
-  
-  // Try to get by ID first
-  const history = await repo.getProductHistory(id);
+  // productId is already the unique identifier (either original ID or hash of title)
+  const history = await repo.getProductHistory(productId);
   return history;
 }

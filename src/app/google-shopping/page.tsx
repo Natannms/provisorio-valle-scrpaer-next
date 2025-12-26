@@ -3,12 +3,14 @@ import Sidebar from "@/components/Sidebar";
 import { useEffect, useMemo, useState } from "react";
 import { MagnifyingGlass, Envelope, PlusCircle, Trash, Eye } from "@phosphor-icons/react";
 import NotificationsBell from "@/components/NotificationsBell";
-import JobResultsModal from "@/components/JobResultsModal";
 import { useAuth } from "@/stores/auth";
 import { useJobs, JobItem } from "@/stores/jobs";
 import { createGoogleShoppingJob } from "@/actions/scrapers/googleShopping";
 import { getJobResults } from "@/actions/scrapers/getResults";
 import { toast } from "react-toastify";
+import dynamic from "next/dynamic";
+
+const JobResultsModal = dynamic(() => import("@/components/JobResultsModal"), { ssr: false });
 
 export default function GoogleShoppingPage() {
   const userId = useAuth((s) => s.user_id);

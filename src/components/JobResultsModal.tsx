@@ -3,7 +3,9 @@ import { X, Eye, Heart, Star, Phone, Globe, MapPin, Clock, Play, User, Link, Che
 import { useEffect, useState } from "react";
 import { getMarketSearch, getProductHistory } from "@/actions/market/analytics";
 import MarketMetrics from "./market/MarketMetrics";
-import PriceChart from "./market/PriceChart";
+import dynamic from "next/dynamic";
+
+const PriceChart = dynamic(() => import("./market/PriceChart"), { ssr: false });
 
 type JobResultsModalProps = {
   isOpen: boolean;
