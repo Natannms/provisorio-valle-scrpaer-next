@@ -1,4 +1,4 @@
-# Visão geral
+# Visão geral da SPRINT 2
 
 [ ] Criar a pagina da Lading page completa, ficaremos aguardando somente a decisão de precificação do guilherme.  (templates prontos NATAN). 3h
 [ ] Melhorar pagina de login (pegar no site da dribble um exemplo de login moderno). 2h
