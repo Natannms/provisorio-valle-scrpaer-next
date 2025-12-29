@@ -158,11 +158,18 @@ export default function JobResultsModal({
 
   if (!isOpen) return null;
 
-  const items = results ?? [];
-  const isYoutube = jobType?.toUpperCase().includes("YOUTUBE");
-  const isInstagram = jobType?.toUpperCase().includes("INSTAGRAM");
-  const isMaps = jobType?.toUpperCase().includes("GOOGLE_MAPS") || jobType?.toUpperCase().includes("MAPS");
-  const isShopping = jobType?.toUpperCase().includes("GOOGLE_SHOPPING") || jobType?.toUpperCase().includes("SHOPPING");
+  // Use results from props OR fetched doc result OR empty array
+  // Priority: propResults > resultDoc.result > []
+  const items = propResults || resultDoc?.result || [];
+  const resultType = propJobType || resultDoc?.type;
+  
+  const isYoutube = resultType?.toUpperCase().includes("YOUTUBE");
+  const isInstagram = resultType?.toUpperCase().includes("INSTAGRAM");
+  const isInstagramProfile = resultType?.toUpperCase().includes("PROFILE") || resultType === "INSTAGRAM";
+  const isInstagramComments = resultType?.toUpperCase().includes("COMMENTS");
+  const isGoogleMaps = resultType?.toUpperCase().includes("GOOGLE_MAPS") || resultType?.toUpperCase().includes("MAPS");
+  const isShopping = resultType?.toUpperCase().includes("GOOGLE_SHOPPING") || resultType?.toUpperCase().includes("SHOPPING");
+  const isMaps = isGoogleMaps; // Alias for cleaner code below
 
   const [marketMetrics, setMarketMetrics] = useState<any>(null);
   const [priceHistory, setPriceHistory] = useState<any[]>([]);
