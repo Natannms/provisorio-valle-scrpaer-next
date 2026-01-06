@@ -1,7 +1,7 @@
 # Visão geral da SPRINT 2
 
 [ ] Criar a pagina da Lading page completa, ficaremos aguardando somente a decisão de precificação do guilherme.  (templates prontos NATAN). 3h
-[ ] Melhorar pagina de login (pegar no site da dribble um exemplo de login moderno). 2h
+[x] Melhorar pagina de login (pegar no site da dribble um exemplo de login moderno). 2h
 [ ] Na pagina de register retirar o campo Tenant ID que não pé mais obrigatório. 1h
 [ ] Melhorar pagina de register (pegar no site da dribble um exemplo de login moderno). 2h
 [ ] Ajuste do nome do usuario na dashboard no canto superio direito que está mockado, trazendo o nome do usuario logado. 2h
@@ -25,7 +25,7 @@
 # Bugs
 [ ] Modal do youtube ao ver resultado de um item na tabela 3h
 [ ] visualização do modal do youtube ao visualizar um item da tabela deve ser identico ao da branch youtube_integra_direto. NATAN 3h
-[ ] para ecommerce verificar criação de jobs e verificar se ele é listado na tabela, que esta listando aparentemente do instagram. Criar snapshot para ficar escutando o conteudo correto. 2h
+[x] para ecommerce verificar criação de jobs e verificar se ele é listado na tabela, que esta listando aparentemente do instagram. Criar snapshot para ficar escutando o conteudo correto. 2h
 
 
 # Planejamento
