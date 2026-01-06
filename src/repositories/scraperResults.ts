@@ -16,6 +16,11 @@ export type ScraperResultModel = {
   status: string;
   type: string;
   userId: string;
+  pricingInfo?: {
+    computeUnits?: number;
+    requestCost?: number;
+    createdAt: number;
+  };
 };
 
 export class FirestoreScraperResultsRepository implements IScraperResultsRepository {

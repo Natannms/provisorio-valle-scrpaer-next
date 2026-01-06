@@ -113,6 +113,13 @@ export class InstagramScraperService {
       // 2. Call Apify com o payload transformado
       const apifyResult = await this.apifyService.runActor(this.ACTOR_ID, apifyPayload);
 
+      // 2.1 Calculate pricing info from Apify real usage
+      const pricingInfo = apifyResult.usage?.computeUnits ? {
+        computeUnits: apifyResult.usage.computeUnits,
+        requestCost: apifyResult.usage.computeUnits, // Custo real em compute units
+        createdAt: Date.now()
+      } : undefined;
+
       // 3. Save Result
       await this.resultsRepo.save({
         actorId: this.ACTOR_ID,
@@ -125,6 +132,7 @@ export class InstagramScraperService {
         status: "SUCCEEDED",
         type: resultType,
         userId: userId,
+        pricingInfo,
       });
 
       // 4. Update Job Status (SUCCEEDED)

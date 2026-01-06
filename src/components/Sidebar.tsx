@@ -1,11 +1,8 @@
 "use client";
 import {
   House,
-  Users,
+  Wallet,
   ShoppingCart,
-  File,
-  ChartLine,
-  Package,
   Gear,
   SignOut,
   YoutubeLogo,
@@ -29,17 +26,14 @@ export default function Sidebar() {
     else if (pathname?.includes("/instagram")) setActiveMenu("instagram");
     else if (pathname?.includes("/google-maps")) setActiveMenu("maps");
     else if (pathname?.includes("/google-shopping")) setActiveMenu("shopping");
+    else if (pathname?.includes("/wallet")) setActiveMenu("wallet");
     else if (pathname?.includes("/dashboard")) setActiveMenu("home");
     else setActiveMenu("home");
   }, [pathname]);
 
   const menuItems = [
     { id: "home", label: "Home", icon: House },
-    { id: "customers", label: "Customers", icon: Users },
-    { id: "orders", label: "Orders", icon: ShoppingCart, badge: 12 },
-    { id: "documents", label: "Documents", icon: File },
-    { id: "analytics", label: "Analytics", icon: ChartLine },
-    { id: "products", label: "Products", icon: Package },
+    { id: "wallet", label: "Wallet", icon: Wallet },
   ];
 
   const salesItems = [
@@ -136,6 +130,7 @@ export default function Sidebar() {
               onClick={() => {
                 setActiveMenu(item.id);
                 if (item.id === "home") router.push("/dashboard");
+                if (item.id === "wallet") router.push("/wallet");
               }}
               className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg mb-1 transition-colors ${
                 activeMenu === item.id 

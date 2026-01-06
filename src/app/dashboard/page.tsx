@@ -8,6 +8,7 @@ import { useJobs } from "@/stores/jobs";
 import { useAuth } from "@/stores/auth";
 import { useSubscription } from "@/stores/subscription";
 import { useTheme } from "@/hooks/useTheme";
+import { useScraperPricing } from "@/stores/scraperPricing";
 
 type TopProduct = { name: string; sold: number; price: number; image: string; color: string };
 type Order = { id: number; product: string; date: string; status: string; price: number; customer: string; color: string };
@@ -37,13 +38,6 @@ export default function Dashboard() {
 
   const totalValue = productsSold.reduce((sum, s) => sum + s.value, 0);
 
-  const scraperSpend: ScraperSpend[] = [
-    { id: "yt", label: "YouTube", icon: YoutubeLogo, jobs: 32, spent: 1250.75 },
-    { id: "ig", label: "Instagram", icon: InstagramLogo, jobs: 18, spent: 740.2 },
-    { id: "gm", label: "Google Maps", icon: GoogleLogo, jobs: 26, spent: 980.0 },
-    { id: "gs", label: "Google Shopping", icon: ShoppingCart, jobs: 15, spent: 550.5 },
-  ];
-
   const jobs = useJobs((s) => s.items);
   const subscribeJobs = useJobs((s) => s.subscribe);
   const loading = useJobs((s) => s.loading);
@@ -56,6 +50,10 @@ export default function Dashboard() {
   const [showSubModal, setShowSubModal] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [subError, setSubError] = useState<string | null>(null);
+  
+  // Scraper Pricing Store
+  const pricingData = useScraperPricing((s) => s.data);
+  const subscribePricing = useScraperPricing((s) => s.subscribeForUser);
 
   const [showFilters, setShowFilters] = useState(false);
   const [filterType, setFilterType] = useState<string>("");
@@ -99,6 +97,45 @@ export default function Dashboard() {
     return () => unsub?.();
   }, [userId, subSubscribe]);
   useEffect(() => {
+    if (!userId) return;
+    const unsub = subscribePricing(userId);
+    return () => unsub?.();
+  }, [userId, subscribePricing]);
+
+  // Map real pricing data to scraper spend format
+  const scraperSpend: ScraperSpend[] = useMemo(() => {
+    return [
+      {
+        id: "yt",
+        label: "YouTube",
+        icon: YoutubeLogo,
+        jobs: pricingData.find(d => d.scraper === 'YOUTUBE')?.jobCount || 0,
+        spent: pricingData.find(d => d.scraper === 'YOUTUBE')?.totalCost || 0,
+      },
+      {
+        id: "ig",
+        label: "Instagram",
+        icon: InstagramLogo,
+        jobs: pricingData.find(d => d.scraper === 'INSTAGRAM')?.jobCount || 0,
+        spent: pricingData.find(d => d.scraper === 'INSTAGRAM')?.totalCost || 0,
+      },
+      {
+        id: "gm",
+        label: "Google Maps",
+        icon: GoogleLogo,
+        jobs: pricingData.find(d => d.scraper === 'GOOGLE_MAPS')?.jobCount || 0,
+        spent: pricingData.find(d => d.scraper === 'GOOGLE_MAPS')?.totalCost || 0,
+      },
+      {
+        id: "gs",
+        label: "Google Shopping",
+        icon: ShoppingCart,
+        jobs: pricingData.find(d => d.scraper === 'GOOGLE_SHOPPING')?.jobCount || 0,
+        spent: pricingData.find(d => d.scraper === 'GOOGLE_SHOPPING')?.totalCost || 0,
+      },
+    ];
+  }, [pricingData]);
+  useEffect(() => {
     if (!subItem) return;
     const active = String(subItem.status || "").toUpperCase() === "ACTIVE";
     setShowSubModal(!active);
@@ -109,21 +146,7 @@ export default function Dashboard() {
       <Sidebar />
       <div className="flex-1 overflow-auto">
         {/* Header */}
-        <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-8 py-4 flex items-center justify-between sticky top-0 z-10">
-          <div className="flex items-center gap-4 flex-1 max-w-2xl">
-            <div className="relative flex-1">
-              <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500" size={20} />
-              <input 
-                type="text" 
-                placeholder="Search" 
-                className="w-full pl-10 pr-4 py-2.5 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100" 
-              />
-            </div>
-            <button className="p-2.5 bg-[#3b82f6] text-white rounded-lg hover:bg-blue-600 transition-colors">
-              <MagnifyingGlass size={20} />
-            </button>
-          </div>
-
+        <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-8 py-4 flex items-center justify-end sticky top-0 z-10">
           <div className="flex items-center gap-4">
             <button 
               onClick={toggleTheme}
@@ -277,14 +300,6 @@ export default function Dashboard() {
           <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-[0_4px_20px_rgba(0,0,0,0.08)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)]">
               <div className="flex items-center justify-between mb-6">
                 <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">Jobs</h2>
-                <div className="flex items-center gap-3">
-                  <button className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg transition-colors">
-                    + New Scrape
-                  </button>
-                  <button className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg transition-colors">
-                    + New Order
-                  </button>
-                </div>
               </div>
               
               {showFilters && (
