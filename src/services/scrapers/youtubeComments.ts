@@ -47,6 +47,7 @@ export class YouTubeCommentsScraperService implements IYouTubeCommentsScraperSer
       });
 
       // 3. Generate Analysis (IA)
+      console.log(`[YouTubeComments] Apify returned ${apifyResult.items?.length || 0} comments for video ${videoId}`);
       console.log(`[YouTubeComments] Generating AI Analysis for video ${videoId}`);
       // Pass videoUrl AND videoId to save/lookup correctly
       // Note: We use the composite key logic inside the repo, but here we pass metadata

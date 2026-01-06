@@ -43,7 +43,8 @@ export const useCommentsAnalyses = create<CommentsAnalysesState>((set, get) => (
           // OR better: we can map by both if we have them.
           
           if (data.videoUrl) {
-            newMap[data.videoUrl] = data.analysis;
+            // Map by videoUrl as the primary key for UI lookups
+            newMap[data.videoUrl] = { ...data.analysis, _docId: doc.id };
           }
           // If we start saving internalVideoId in the analysis document, we can map by that too.
         });

@@ -28,19 +28,35 @@ export class CommentsAnalysisService {
 
     // 2. Normalize comments for IA
     const normalizedComments = this.normalizeComments(comments);
+    
+    // Check if there are no comments to analyze BEFORE calling AI
     if (normalizedComments.length === 0) {
-       // Save empty result to avoid re-processing
-       const emptyResult = { status: "NO_COMMENTS", dataQuality: { notes: "No comments provided." } };
+       console.log(`[CommentsAnalysis] No comments found for ${videoUrl || jobId}. Saving empty result.`);
+       // Save empty result to avoid re-processing and cost
+       const emptyResult = { 
+           status: "NO_COMMENTS", 
+           npsLike: { score: 0, confidence: "none" },
+           sentiment: { positive: 0, neutral: 0, negative: 0 },
+           themes: [],
+           topInsights: [],
+           recommendations: [],
+           dataQuality: { notes: "No comments provided." } 
+       };
+       
        await this.analysesRepo.save({
          jobId,
          videoUrl,
          analysis: emptyResult,
          status: "NO_COMMENTS",
          createdAt: Date.now(),
-         model: "gpt-4o"
+         model: "system-check"
        });
        return emptyResult;
     }
+
+    /* REMOVED INSUFFICIENT_DATA CHECK AS REQUESTED
+    if (normalizedComments.length < 10) { ... }
+    */
 
     // 3. Call OpenAI
     console.log(`[CommentsAnalysis] Analyzing ${normalizedComments.length} comments...`);
@@ -87,11 +103,12 @@ export class CommentsAnalysisService {
 
   private normalizeComments(rawComments: any[]): any[] {
     return rawComments.map(c => ({
-      text: c.text,
-      author: c.authorName,
-      likes: c.likesCount || c.likes,
-      publishedAt: c.publishedAt || c.date,
-      replies: c.replyCount
-    })).slice(0, 200); // Limit to avoid token overflow if huge
+      text: c.text || c.comment, // Support both 'text' and 'comment' fields from scraper
+      author: c.authorName || c.author,
+      likes: c.likesCount || c.likes || 0,
+      publishedAt: c.publishedAt || c.publishedTimeText, // Use publishedTimeText as fallback
+      replies: c.replyCount || 0
+    })).filter(c => c.text && typeof c.text === 'string' && c.text.trim().length > 0) // Filter empty comments
+       .slice(0, 200); 
   }
 }
