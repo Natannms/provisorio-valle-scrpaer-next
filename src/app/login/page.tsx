@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { loginAndPersist } from "@/client/auth";
 import { Eye, EyeSlash } from "@phosphor-icons/react";
 import Link from "next/link";
+import { useAuth } from "@/stores/auth";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -20,6 +21,8 @@ export default function LoginPage() {
     setLoading(true);
     try {
       await loginAndPersist(email, password);
+      // Save user email for display
+      useAuth.getState().setUserInfo("", email);
       router.push("/dashboard");
     } catch (err: any) {
       setError(String(err?.message ?? err));

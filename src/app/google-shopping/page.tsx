@@ -1,14 +1,16 @@
 "use client";
 import Sidebar from "@/components/Sidebar";
 import { useEffect, useMemo, useState } from "react";
-import { MagnifyingGlass, Envelope, PlusCircle, Trash, Eye } from "@phosphor-icons/react";
+import { MagnifyingGlass, PlusCircle, Trash, Eye, Moon, Sun } from "@phosphor-icons/react";
 import NotificationsBell from "@/components/NotificationsBell";
+import UserAvatar from "@/components/UserAvatar";
 import { useAuth } from "@/stores/auth";
 import { useJobs, JobItem } from "@/stores/jobs";
 import { createGoogleShoppingJob } from "@/actions/scrapers/googleShopping";
 import { getJobResults } from "@/actions/scrapers/getResults";
 import { toast } from "react-toastify";
 import dynamic from "next/dynamic";
+import { useTheme } from "@/hooks/useTheme";
 
 const JobResultsModal = dynamic(() => import("@/components/JobResultsModal"), { ssr: false });
 
@@ -104,40 +106,51 @@ const JobResultsModal = dynamic(() => import("@/components/JobResultsModal"), { 
 
   useEffect(() => { setPage(1); }, [jobs.length]);
 
+  const { theme, toggleTheme } = useTheme();
+
   return (
-    <div className="min-h-screen bg-zinc-50">
+    <div className="min-h-screen bg-gray-100 dark:bg-gray-900">
       <div className="grid grid-cols-1 md:grid-cols-[256px_minmax(0,1fr)]">
         <Sidebar />
-        <div className="px-6 py-8">
-          <div className="max-w-6xl mx-auto">
-          <div className="bg-white border-b border-gray-200 px-6 py-4 mb-6 flex items-center justify-between rounded-2xl">
-            <div className="flex items-center gap-4 flex-1 max-w-2xl">
-              <div className="relative flex-1">
-                <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
-                <input type="text" placeholder="Search" className="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
-              </div>
-              <button className="p-2.5 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors">
-                <MagnifyingGlass size={20} />
-              </button>
-              <button onClick={() => setShowForm(true)} className="p-2.5 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors">
-                <PlusCircle size={20} />
-              </button>
+        <div>
+        <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-6 py-4 flex items-center justify-between">
+          <div className="flex items-center gap-4 flex-1 max-w-2xl">
+            <div className="relative flex-1">
+              <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
+              <input 
+                type="text" 
+                placeholder="Search" 
+                className="w-full pl-10 pr-4 py-2.5 border-0 bg-gray-100 dark:bg-gray-700 text-gray-900 dark:text-gray-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm" 
+              />
             </div>
-            <div className="flex items-center gap-4">
-              <button className="p-2 hover:bg-gray-100 rounded-lg transition-colors"><Envelope size={24} className="text-gray-600" /></button>
-              <NotificationsBell />
-              <div className="flex items-center gap-3 pl-4 border-l border-gray-200">
-                <div className="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center text-white font-semibold">MA</div>
-                <div>
-                  <p className="text-sm font-semibold text-gray-900">Michelle Arnold</p>
-                  <p className="text-xs text-gray-500">Sales manager</p>
-                </div>
-              </div>
-            </div>
+            <button className="p-2.5 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors shadow-sm">
+              <MagnifyingGlass size={20} />
+            </button>
+            <button onClick={() => setShowForm(true)} className="p-2.5 bg-green-500 hover:bg-green-600 text-white rounded-lg transition-colors shadow-sm">
+              <PlusCircle size={20} />
+            </button>
           </div>
-          <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-bold text-zinc-900">E-commerce Scraper</h1>
-            <span className="rounded-md border px-2 py-1 text-xs text-zinc-700 bg-white">User: {userId || ""}</span>
+          <div className="flex items-center gap-4">
+            <button 
+              onClick={toggleTheme}
+              className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
+              title={theme === "light" ? "Modo escuro" : "Modo claro"}
+            >
+              {theme === "light" ? (
+                <Moon size={24} className="text-gray-600 dark:text-gray-400" />
+              ) : (
+                <Sun size={24} className="text-gray-600 dark:text-gray-400" />
+              )}
+            </button>
+            <NotificationsBell />
+            <UserAvatar />
+          </div>
+        </div>
+
+        <div className="p-8">
+          <div className="flex items-center gap-3 mb-6">
+            <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">E-commerce Scraper</h1>
+            <span className="rounded-lg border-0 shadow-sm ring-1 ring-inset ring-gray-300 dark:ring-gray-600 px-2 py-1 text-xs text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700">User: {userId || ""}</span>
           </div>
 
           <div className="mt-6">
@@ -148,62 +161,62 @@ const JobResultsModal = dynamic(() => import("@/components/JobResultsModal"), { 
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Search jobs..."
-                  className="w-full pl-9 pr-4 py-2.5 border border-gray-200 rounded-lg bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="w-full pl-9 pr-4 py-2.5 border-0 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm"
                 />
               </div>
-              <button className="p-2.5 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors">
+              <button className="p-2.5 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors shadow-sm">
                 <MagnifyingGlass size={18} />
               </button>
-              <button onClick={() => setShowForm(true)} className="p-2.5 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors">
+              <button onClick={() => setShowForm(true)} className="p-2.5 bg-green-500 hover:bg-green-600 text-white rounded-lg transition-colors shadow-sm">
                 <PlusCircle size={18} />
               </button>
             </div>
           </div>
 
-          <div className="mt-6 rounded-2xl border bg-white p-6">
+          <div className="mt-6 rounded-2xl bg-white dark:bg-gray-800 p-6 shadow-[0_4px_20px_rgba(0,0,0,0.08)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)]">
             <div className="flex items-center justify-between">
               <div>
-                <div className="text-lg font-semibold text-zinc-900">Jobs Solicitados</div>
-                <div className="text-sm text-zinc-600">Histórico de jobs de E-commerce.</div>
+                <div className="text-lg font-semibold text-gray-900 dark:text-gray-100">Jobs Solicitados</div>
+                <div className="text-sm text-gray-600 dark:text-gray-400">Histórico de jobs de E-commerce.</div>
               </div>
             </div>
             {jobsError && (
-              <div className="mt-4 rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-700">{jobsError}</div>
+              <div className="mt-4 rounded-lg border-0 bg-red-50 dark:bg-red-900/20 p-3 text-sm text-red-700 dark:text-red-400 shadow-sm">{jobsError}</div>
             )}
-            <div className="mt-4 overflow-x-auto">
+            <div className="mt-4 overflow-x-auto -mx-6 px-6">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-zinc-200">
-                    <th className="text-left py-3 px-4 text-xs font-semibold text-zinc-500 uppercase">Título</th>
-                    <th className="text-left py-3 px-4 text-xs font-semibold text-zinc-500 uppercase">Query</th>
-                    <th className="text-left py-3 px-4 text-xs font-semibold text-zinc-500 uppercase">Status</th>
-                    <th className="text-left py-3 px-4 text-xs font-semibold text-zinc-500 uppercase">Created at</th>
-                    <th className="text-left py-3 px-4 text-xs font-semibold text-zinc-500 uppercase">Ações</th>
+                  <tr className="border-b border-gray-200 dark:border-gray-700">
+                    <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">Título</th>
+                    <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">Query</th>
+                    <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">Status</th>
+                    <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">Created at</th>
+                    <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">Ações</th>
                   </tr>
                 </thead>
                 <tbody>
                   {jobsLoading && (
-                    <tr><td className="py-3 px-4" colSpan={5}>Carregando...</td></tr>
+                    <tr><td className="py-3 px-4 text-gray-600 dark:text-gray-400" colSpan={5}>Carregando...</td></tr>
                   )}
                   {!jobsLoading && filteredJobs.length === 0 && (
-                    <tr><td className="py-3 px-4" colSpan={5}>Nenhum job encontrado.</td></tr>
+                    <tr><td className="py-3 px-4 text-gray-600 dark:text-gray-400" colSpan={5}>Nenhum job encontrado.</td></tr>
                   )}
                   {!jobsLoading && pageItems.map((j) => {
                     const canViewResults = j.status === "SUCCEEDED";
                     return (
-                      <tr key={j.id} className="border-b border-zinc-100">
-                        <td className="py-3 px-4 text-zinc-900">{j.title ? String(j.title) : "—"}</td>
-                        <td className="py-3 px-4 text-zinc-700">{j.payload?.query || "—"}</td>
-                        <td className="py-3 px-4"><span className={`inline-flex px-3 py-1 text-xs font-semibold rounded-full ${j.status === 'SUCCEEDED' ? 'bg-green-50 text-green-700' : j.status === 'FAILED' ? 'bg-red-50 text-red-700' : 'bg-blue-50 text-blue-700'}`}>{j.status}</span></td>
-                        <td className="py-3 px-4 text-zinc-700">{formatDate(j.createdAt)}</td>
+                      <tr key={j.id} className="border-b border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+                        <td className="py-3 px-4 text-gray-900 dark:text-gray-100">{j.title ? String(j.title) : "—"}</td>
+                        <td className="py-3 px-4 text-gray-700 dark:text-gray-300">{j.payload?.query || "—"}</td>
+                        <td className="py-3 px-4"><span className={`inline-flex px-3 py-1 text-xs font-semibold rounded-full ${j.status === 'SUCCEEDED' ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400' : j.status === 'FAILED' ? 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400' : 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400'}`}>{j.status}</span></td>
+                        <td className="py-3 px-4 text-gray-700 dark:text-gray-300">{formatDate(j.createdAt)}</td>
                         <td className="py-3 px-4">
                           <button
                             onClick={() => handleOpenJob(j)}
                             disabled={!canViewResults}
-                            className={`inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${
+                            className={`inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors shadow-sm ${
                               canViewResults
                                 ? "bg-blue-600 text-white hover:bg-blue-700"
-                                : "bg-zinc-100 text-zinc-400 cursor-not-allowed"
+                                : "bg-gray-100 dark:bg-gray-700 text-gray-400 dark:text-gray-500 cursor-not-allowed"
                             }`}
                           >
                             <Eye size={14} />
@@ -217,56 +230,56 @@ const JobResultsModal = dynamic(() => import("@/components/JobResultsModal"), { 
               </table>
             </div>
             <div className="mt-4 flex items-center justify-between">
-              <div className="text-sm text-zinc-600">Page {page} of {totalPages}</div>
+              <div className="text-sm text-gray-600 dark:text-gray-400">Page {page} of {totalPages}</div>
               <div className="flex items-center gap-2">
-                <button onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page <= 1} className="px-3 py-1 rounded-md border text-sm disabled:opacity-50">Prev</button>
-                <button onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={page >= totalPages} className="px-3 py-1 rounded-md border text-sm disabled:opacity-50">Next</button>
+                <button onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page <= 1} className="px-3 py-1 rounded-lg border-0 shadow-sm ring-1 ring-inset ring-gray-300 dark:ring-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 text-sm disabled:opacity-50 hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors">Prev</button>
+                <button onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={page >= totalPages} className="px-3 py-1 rounded-lg border-0 shadow-sm ring-1 ring-inset ring-gray-300 dark:ring-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 text-sm disabled:opacity-50 hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors">Next</button>
               </div>
             </div>
           </div>
-          </div>
+        </div>
         </div>
       </div>
     {showForm && (
       <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-        <div className="w-full max-w-2xl rounded-2xl bg-white p-6 shadow-lg overflow-y-auto max-h-[85vh]">
+        <div className="w-full max-w-2xl rounded-2xl bg-white dark:bg-gray-800 p-6 shadow-lg overflow-y-auto max-h-[85vh]">
           <div className="flex items-center justify-between">
             <div>
-              <div className="text-xl font-semibold text-zinc-900">Novo Job E-commerce</div>
-              <div className="text-sm text-zinc-600">Extração de dados do Google Shopping</div>
+              <div className="text-xl font-semibold text-gray-900 dark:text-gray-100">Novo Job E-commerce</div>
+              <div className="text-sm text-gray-600 dark:text-gray-400">Extração de dados do Google Shopping</div>
             </div>
-            <button onClick={() => setShowForm(false)} className="rounded-md border px-3 py-1 text-sm hover:bg-zinc-50">Fechar</button>
+            <button onClick={() => setShowForm(false)} className="rounded-lg border-0 shadow-sm ring-1 ring-inset ring-gray-300 dark:ring-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 px-3 py-1 text-sm hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors">Fechar</button>
           </div>
           <div className="mt-6 space-y-6">
             <div>
-              <label className="text-xs font-medium text-zinc-700">Título do Job</label>
+              <label className="text-xs font-medium text-gray-700 dark:text-gray-300">Título do Job</label>
               <input
                 value={jobTitle}
                 onChange={(e) => { setJobTitle(e.target.value); if (jobError) setJobError(""); }}
                 placeholder="Ex.: Monitoramento PS5"
-                className="mt-1 w-full rounded-md border px-3 py-2 bg-white text-zinc-900"
+                className="mt-1 w-full rounded-lg border-0 shadow-sm ring-1 ring-inset ring-gray-300 dark:ring-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 px-3 py-2 focus:ring-2 focus:ring-blue-500"
               />
-              <p className="mt-1 text-xs text-zinc-500">Identificação interna para este job</p>
-              {jobError && <p className="mt-1 text-xs text-red-600">{jobError}</p>}
+              <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">Identificação interna para este job</p>
+              {jobError && <p className="mt-1 text-xs text-red-600 dark:text-red-400">{jobError}</p>}
             </div>
 
             <div>
-              <label className="text-xs font-medium text-zinc-700">Termo de Busca (Produto)</label>
+              <label className="text-xs font-medium text-gray-700 dark:text-gray-300">Termo de Busca (Produto)</label>
               <input
                 value={payload.query}
                 onChange={(e) => setPayload(p => ({ ...p, query: e.target.value }))}
                 placeholder="Ex.: playstation 5"
-                className="mt-1 w-full rounded-md border px-3 py-2 bg-white text-zinc-900"
+                className="mt-1 w-full rounded-lg border-0 shadow-sm ring-1 ring-inset ring-gray-300 dark:ring-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 px-3 py-2 focus:ring-2 focus:ring-blue-500"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-4">
                <div>
-                  <label className="text-xs font-medium text-zinc-700">País</label>
+                  <label className="text-xs font-medium text-gray-700 dark:text-gray-300">País</label>
                   <select
                     value={payload.country}
                     onChange={(e) => setPayload(p => ({ ...p, country: e.target.value }))}
-                    className="mt-1 w-full rounded-md border px-3 py-2 bg-white text-zinc-900"
+                    className="mt-1 w-full rounded-lg border-0 shadow-sm ring-1 ring-inset ring-gray-300 dark:ring-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 px-3 py-2 focus:ring-2 focus:ring-blue-500"
                   >
                     {COUNTRY_CODES.map((code) => (
                       <option key={code} value={code}>
@@ -276,11 +289,11 @@ const JobResultsModal = dynamic(() => import("@/components/JobResultsModal"), { 
                   </select>
                </div>
                <div>
-                  <label className="text-xs font-medium text-zinc-700">Idioma</label>
+                  <label className="text-xs font-medium text-gray-700 dark:text-gray-300">Idioma</label>
                   <select
                     value={payload.language}
                     onChange={(e) => setPayload(p => ({ ...p, language: e.target.value }))}
-                    className="mt-1 w-full rounded-md border px-3 py-2 bg-white text-zinc-900"
+                    className="mt-1 w-full rounded-lg border-0 shadow-sm ring-1 ring-inset ring-gray-300 dark:ring-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 px-3 py-2 focus:ring-2 focus:ring-blue-500"
                   >
                     {COUNTRY_CODES.map((code) => (
                       <option key={code} value={code}>
@@ -293,11 +306,11 @@ const JobResultsModal = dynamic(() => import("@/components/JobResultsModal"), { 
 
             <div className="grid grid-cols-2 gap-4">
                <div>
-                  <label className="text-xs font-medium text-zinc-700">Resultados por Página</label>
+                  <label className="text-xs font-medium text-gray-700 dark:text-gray-300">Resultados por Página</label>
                   <select
                     value={payload.num}
                     onChange={(e) => setPayload(p => ({ ...p, num: e.target.value }))}
-                    className="mt-1 w-full rounded-md border px-3 py-2 bg-white text-zinc-900"
+                    className="mt-1 w-full rounded-lg border-0 shadow-sm ring-1 ring-inset ring-gray-300 dark:ring-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 px-3 py-2 focus:ring-2 focus:ring-blue-500"
                   >
                     {RESULT_OPTIONS.map((opt) => (
                       <option key={opt} value={opt}>{opt}</option>
@@ -305,32 +318,33 @@ const JobResultsModal = dynamic(() => import("@/components/JobResultsModal"), { 
                   </select>
                </div>
                <div>
-                  <label className="text-xs font-medium text-zinc-700">Máximo de Páginas</label>
+                  <label className="text-xs font-medium text-gray-700 dark:text-gray-300">Máximo de Páginas</label>
                   <input
                     type="number"
                     value={payload.max_pages}
                     onChange={(e) => setPayload(p => ({ ...p, max_pages: Number(e.target.value) }))}
-                    className="mt-1 w-full rounded-md border px-3 py-2 bg-white text-zinc-900"
+                    className="mt-1 w-full rounded-lg border-0 shadow-sm ring-1 ring-inset ring-gray-300 dark:ring-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 px-3 py-2 focus:ring-2 focus:ring-blue-500"
                   />
                </div>
             </div>
 
             <div>
-                <label className="inline-flex items-center gap-2 text-sm text-zinc-700">
+                <label className="inline-flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
                     <input
                       type="checkbox"
                       checked={payload.sponsored}
                       onChange={(e) => setPayload(p => ({ ...p, sponsored: e.target.checked }))}
+                      className="rounded"
                     />
                     Incluir Resultados Patrocinados
                 </label>
             </div>
 
-            <div className="flex items-center justify-between pt-4 border-t border-zinc-100">
-              <div className="text-xs text-zinc-600">A ação será enviada para processamento.</div>
+            <div className="flex items-center justify-between pt-4 border-t border-gray-200 dark:border-gray-700">
+              <div className="text-xs text-gray-600 dark:text-gray-400">A ação será enviada para processamento.</div>
               <button
                 disabled={submitting || !jobTitle || !payload.query}
-                className="rounded-md border px-4 py-2 text-sm bg-blue-600 text-white disabled:opacity-50 hover:bg-blue-700 transition-colors"
+                className="rounded-lg border-0 px-4 py-2 text-sm bg-blue-600 text-white disabled:opacity-50 hover:bg-blue-700 transition-colors shadow-sm"
                 onClick={async () => {
                   if (!jobTitle) { setJobError("Título é obrigatório"); return; }
                   if (!payload.query) { setJobError("Query é obrigatória"); return; }
@@ -374,7 +388,7 @@ const JobResultsModal = dynamic(() => import("@/components/JobResultsModal"), { 
               >{submitting ? "Processando..." : "Criar Job"}</button>
             </div>
             
-            <pre className="mt-2 max-h-32 overflow-auto rounded-md bg-zinc-50 p-3 text-xs border border-zinc-100">{JSON.stringify(payload, null, 2)}</pre>
+            <pre className="mt-2 max-h-32 overflow-auto rounded-lg bg-gray-100 dark:bg-gray-700 p-3 text-xs border-0 shadow-sm ring-1 ring-inset ring-gray-300 dark:ring-gray-600 text-gray-900 dark:text-gray-100">{JSON.stringify(payload, null, 2)}</pre>
           </div>
         </div>
       </div>

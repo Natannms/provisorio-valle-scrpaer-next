@@ -1,8 +1,9 @@
 "use client";
 import Sidebar from "@/components/Sidebar";
 import { useEffect, useMemo, useState } from "react";
-import { MagnifyingGlass, Envelope, PlusCircle, Trash, Eye, Robot } from "@phosphor-icons/react";
+import { MagnifyingGlass, PlusCircle, Trash, Eye, Robot, Sun, Moon } from "@phosphor-icons/react";
 import NotificationsBell from "@/components/NotificationsBell";
+import UserAvatar from "@/components/UserAvatar";
 import JobResultsModal from "@/components/JobResultsModal";
 import AiAnalysisModal from "@/components/AiAnalysisModal";
 import { useAuth } from "@/stores/auth";
@@ -10,6 +11,7 @@ import { useJobs, JobItem } from "@/stores/jobs";
 import { createInstagramJob } from "@/actions/scrapers/instagram";
 import { checkInstagramAnalysis, getInstagramAnalysis } from "@/actions/ai/instagram";
 import { toast } from "react-toastify";
+import { useTheme } from "@/hooks/useTheme";
 
 // Helper to format date safely handling Firestore Timestamp or number/string
 function formatDate(date: any): string {
@@ -32,6 +34,7 @@ export default function InstagramPage() {
   const subscribeJobsByScraper = useJobs((s) => s.subscribeByScraper);
   const jobsLoading = useJobs((s) => s.loading);
   const jobsError = useJobs((s) => s.error);
+  const { theme, toggleTheme } = useTheme();
 
   useEffect(() => {
     if (!userId) return;
@@ -117,40 +120,49 @@ export default function InstagramPage() {
   };
 
   return (
-
-    <div className="min-h-screen bg-zinc-50">
-      <div className="grid grid-cols-1 md:grid-cols-[256px_minmax(0,1fr)]">
-        <Sidebar />
-        <div className="px-6 py-8">
-          <div className="max-w-6xl mx-auto">
-          <div className="bg-white border-b border-gray-200 px-6 py-4 mb-6 flex items-center justify-between rounded-2xl">
-            <div className="flex items-center gap-4 flex-1 max-w-2xl">
-              <div className="relative flex-1">
-                <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
-                <input type="text" placeholder="Search" className="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
-              </div>
-              <button className="p-2.5 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors">
-                <MagnifyingGlass size={20} />
-              </button>
-              <button onClick={() => setShowForm(true)} className="p-2.5 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors">
-                <PlusCircle size={20} />
-              </button>
+    <div className="min-h-screen bg-gray-100 dark:bg-gray-900">
+      <div className="grid grid-cols-1 md:grid-cols-[auto_minmax(0,1fr)]">
+      <Sidebar />
+      <div>
+        {/* Header */}
+        <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-8 py-4 flex items-center justify-between">
+          <div className="flex items-center gap-4 flex-1 max-w-2xl">
+            <div className="relative flex-1">
+              <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
+              <input 
+                type="text" 
+                placeholder="Search" 
+                className="w-full pl-10 pr-4 py-2.5 border-0 bg-gray-100 dark:bg-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm text-gray-900 dark:text-gray-100" 
+              />
             </div>
-            <div className="flex items-center gap-4">
-              <button className="p-2 hover:bg-gray-100 rounded-lg transition-colors"><Envelope size={24} className="text-gray-600" /></button>
-              <NotificationsBell />
-              <div className="flex items-center gap-3 pl-4 border-l border-gray-200">
-                <div className="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center text-white font-semibold">MA</div>
-                <div>
-                  <p className="text-sm font-semibold text-gray-900">Michelle Arnold</p>
-                  <p className="text-xs text-gray-500">Sales manager</p>
-                </div>
-              </div>
-            </div>
+            <button className="p-2.5 bg-[#3b82f6] text-white rounded-lg hover:bg-blue-600 transition-colors shadow-sm">
+              <MagnifyingGlass size={20} />
+            </button>
+            <button onClick={() => setShowForm(true)} className="p-2.5 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors">
+              <PlusCircle size={20} />
+            </button>
           </div>
-          <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-bold text-zinc-900">Instagram Scraper</h1>
-            <span className="rounded-md border px-2 py-1 text-xs text-zinc-700 bg-white">User: {userId || ""}</span>
+          <div className="flex items-center gap-4">
+            <button 
+              onClick={toggleTheme}
+              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+              title={theme === "light" ? "Modo escuro" : "Modo claro"}
+            >
+              {theme === "light" ? (
+                <Moon size={24} className="text-gray-600" />
+              ) : (
+                <Sun size={24} className="text-gray-600" />
+              )}
+            </button>
+            <NotificationsBell />
+            <UserAvatar />
+          </div>
+        </div>
+
+        <div className="p-8">
+          <div className="flex items-center gap-3 mb-6">
+            <h1 className="text-2xl font-bold text-gray-900">Instagram Scraper</h1>
+            <span className="rounded-md border px-2 py-1 text-xs text-gray-700 bg-white">User: {userId || ""}</span>
           </div>
 
           <div className="mt-6">
@@ -173,34 +185,34 @@ export default function InstagramPage() {
             </div>
           </div>
 
-          <div className="mt-6 rounded-2xl border bg-white p-6">
+          <div className="mt-6 rounded-2xl bg-white dark:bg-gray-800 p-6 shadow-[0_4px_20px_rgba(0,0,0,0.08)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)]">
             <div className="flex items-center justify-between">
               <div>
-                <div className="text-lg font-semibold text-zinc-900">Jobs Solicitados</div>
-                <div className="text-sm text-zinc-600">Histórico de jobs do Instagram.</div>
+                <div className="text-lg font-semibold text-gray-900 dark:text-gray-100">Jobs Solicitados</div>
+                <div className="text-sm text-gray-600 dark:text-gray-400">Histórico de jobs do Instagram.</div>
               </div>
             </div>
             {jobsError && (
-              <div className="mt-4 rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-700">{jobsError}</div>
+              <div className="mt-4 rounded-lg border-0 bg-red-50 dark:bg-red-900/20 p-3 text-sm text-red-700 dark:text-red-400 shadow-sm">{jobsError}</div>
             )}
-            <div className="mt-4 overflow-x-auto">
+            <div className="mt-4 overflow-x-auto -mx-6 px-6">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-zinc-200">
-                    <th className="text-left py-3 px-4 text-xs font-semibold text-zinc-500 uppercase">Título</th>
-                    <th className="text-left py-3 px-4 text-xs font-semibold text-zinc-500 uppercase">Alvos</th>
-                    <th className="text-left py-3 px-4 text-xs font-semibold text-zinc-500 uppercase">Type</th>
-                    <th className="text-left py-3 px-4 text-xs font-semibold text-zinc-500 uppercase">Status</th>
-                    <th className="text-left py-3 px-4 text-xs font-semibold text-zinc-500 uppercase">Created at</th>
-                    <th className="text-left py-3 px-4 text-xs font-semibold text-zinc-500 uppercase">Ações</th>
+                  <tr className="border-b border-gray-200 dark:border-gray-700">
+                    <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">Título</th>
+                    <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">Alvos</th>
+                    <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">Type</th>
+                    <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">Status</th>
+                    <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">Created at</th>
+                    <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">Ações</th>
                   </tr>
                 </thead>
                 <tbody>
                   {jobsLoading && (
-                    <tr><td className="py-3 px-4" colSpan={6}>Carregando...</td></tr>
+                    <tr><td className="py-3 px-4 text-gray-600 dark:text-gray-400" colSpan={6}>Carregando...</td></tr>
                   )}
                   {!jobsLoading && filteredJobs.length === 0 && (
-                    <tr><td className="py-3 px-4" colSpan={6}>Nenhum job encontrado.</td></tr>
+                    <tr><td className="py-3 px-4 text-gray-600 dark:text-gray-400" colSpan={6}>Nenhum job encontrado.</td></tr>
                   )}
                   {!jobsLoading && pageItems.map((j) => {
                     const usernames = j.payload?.usernames ? (j.payload.usernames as string[]).join(", ") : "";
@@ -208,23 +220,23 @@ export default function InstagramPage() {
                     const targets = usernames || directUrls;
                     const canViewResults = j.status === "SUCCEEDED";
                     return (
-                      <tr key={j.id} className="border-b border-zinc-100">
-                        <td className="py-3 px-4 text-zinc-900">{j.title ? String(j.title) : "—"}</td>
-                        <td className="py-3 px-4 text-zinc-700 truncate max-w-xs" title={targets}>
+                      <tr key={j.id} className="border-b border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+                        <td className="py-3 px-4 text-gray-900 dark:text-gray-100">{j.title ? String(j.title) : "—"}</td>
+                        <td className="py-3 px-4 text-gray-700 dark:text-gray-300 truncate max-w-xs" title={targets}>
                           {targets || "—"}
                         </td>
-                        <td className="py-3 px-4 text-zinc-700">{j.type}</td>
-                        <td className="py-3 px-4"><span className={`inline-flex px-3 py-1 text-xs font-semibold rounded-full ${j.status === 'SUCCEEDED' ? 'bg-green-50 text-green-700' : j.status === 'FAILED' ? 'bg-red-50 text-red-700' : 'bg-blue-50 text-blue-700'}`}>{j.status}</span></td>
-                        <td className="py-3 px-4 text-zinc-700">{j.createdAt ? new Date(j.createdAt).toLocaleString() : ""}</td>
+                        <td className="py-3 px-4 text-gray-700 dark:text-gray-300">{j.type}</td>
+                        <td className="py-3 px-4"><span className={`inline-flex px-3 py-1 text-xs font-semibold rounded-full ${j.status === 'SUCCEEDED' ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400' : j.status === 'FAILED' ? 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400' : 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400'}`}>{j.status}</span></td>
+                        <td className="py-3 px-4 text-gray-700 dark:text-gray-300">{j.createdAt ? new Date(j.createdAt).toLocaleString() : ""}</td>
                         <td className="py-3 px-4">
                           <div className="flex items-center gap-2">
                             <button
                               onClick={() => setSelectedJob({ id: j.id, title: j.title || "Resultados" })}
                               disabled={!canViewResults}
-                              className={`inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${
+                              className={`inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors shadow-sm ${
                                 canViewResults
                                   ? "bg-blue-600 text-white hover:bg-blue-700"
-                                  : "bg-zinc-100 text-zinc-400 cursor-not-allowed"
+                                  : "bg-gray-100 dark:bg-gray-700 text-gray-400 dark:text-gray-500 cursor-not-allowed"
                               }`}
                             >
                               <Eye size={14} />
@@ -259,10 +271,8 @@ export default function InstagramPage() {
               </div>
             </div>
           </div>
-          </div>
-        </div>
-      </div>
-    {showForm && (
+
+          {showForm && (
       <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
         <div className="w-full max-w-2xl rounded-2xl bg-white p-6 shadow-lg overflow-y-auto max-h-[85vh]">
           <div className="flex items-center justify-between">
@@ -485,6 +495,10 @@ export default function InstagramPage() {
         </div>
       </div>
     )}
+        </div>
+      </div>
+      </div>
+      
       <JobResultsModal
         jobId={selectedJob?.id || ""}
         jobTitle={selectedJob?.title}

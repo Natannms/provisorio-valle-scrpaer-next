@@ -1,12 +1,13 @@
 "use client";
-import { useState } from "react";
+import { useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { setAuth } from "@/lib/auth";
 import { registerAndSubscribe } from "@/actions/auth";
 import { Eye, EyeSlash } from "@phosphor-icons/react";
 import Link from "next/link";
+import { useAuth } from "@/stores/auth";
 
-export default function RegisterPage() {
+function RegisterForm() {
   const router = useRouter();
   const search = useSearchParams();
   const planParam = search.get("plan");
@@ -27,6 +28,8 @@ export default function RegisterPage() {
       const value = planParam ? parseFloat(planParam) : 49.9;
       const auth = await registerAndSubscribe({ tenantId, name, email, cpfCnpj, password, planValue: value });
       setAuth(auth.access_token, auth.refresh_token, auth.user_id, auth.tenant_id);
+      // Save user info for display
+      useAuth.getState().setUserInfo(name, email);
       router.push("/dashboard");
     } catch (err: any) {
       let msg = String(err?.message ?? err);
@@ -401,5 +404,13 @@ export default function RegisterPage() {
         }
       `}</style>
     </div>
+  );
+}
+
+export default function RegisterPage() {
+  return (
+    <Suspense fallback={<div className="flex items-center justify-center min-h-screen">Carregando...</div>}>
+      <RegisterForm />
+    </Suspense>
   );
 }

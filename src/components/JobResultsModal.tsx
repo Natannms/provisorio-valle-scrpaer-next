@@ -1,5 +1,5 @@
 "use client";
-import { X, Eye, Heart, Star, Phone, Globe, MapPin, Clock, Play, User, Link, CheckCircle, Image, Lock, ChartLineUp, Robot } from "@phosphor-icons/react";
+import { X, Eye, Heart, Star, Phone, Globe, MapPin, Clock, Play, User, Link, CheckCircle, Image, Lock, ChartLineUp, Robot, ChatCircle, ArrowBendUpLeft } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 import { getMarketSearch, getProductHistory } from "@/actions/market/analytics";
 import MarketMetrics from "./market/MarketMetrics";

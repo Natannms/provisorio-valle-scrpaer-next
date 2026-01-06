@@ -1,11 +1,13 @@
 "use client";
 import { useEffect, useState, useMemo } from "react";
 import Sidebar from "@/components/Sidebar";
-import { MagnifyingGlass, Envelope, DotsThree, TrendUp, Funnel, YoutubeLogo, GoogleLogo, InstagramLogo } from "@phosphor-icons/react";
+import { MagnifyingGlass, DotsThree, TrendUp, Funnel, YoutubeLogo, GoogleLogo, InstagramLogo, ShoppingCart, Sun, Moon } from "@phosphor-icons/react";
 import NotificationsBell from "@/components/NotificationsBell";
+import UserAvatar from "@/components/UserAvatar";
 import { useJobs } from "@/stores/jobs";
 import { useAuth } from "@/stores/auth";
 import { useSubscription } from "@/stores/subscription";
+import { useTheme } from "@/hooks/useTheme";
 
 type TopProduct = { name: string; sold: number; price: number; image: string; color: string };
 type Order = { id: number; product: string; date: string; status: string; price: number; customer: string; color: string };
@@ -39,6 +41,7 @@ export default function Dashboard() {
     { id: "yt", label: "YouTube", icon: YoutubeLogo, jobs: 32, spent: 1250.75 },
     { id: "ig", label: "Instagram", icon: InstagramLogo, jobs: 18, spent: 740.2 },
     { id: "gm", label: "Google Maps", icon: GoogleLogo, jobs: 26, spent: 980.0 },
+    { id: "gs", label: "Google Shopping", icon: ShoppingCart, jobs: 15, spent: 550.5 },
   ];
 
   const jobs = useJobs((s) => s.items);
@@ -49,6 +52,7 @@ export default function Dashboard() {
   const subItem = useSubscription((s) => s.item);
   const subLoading = useSubscription((s) => s.loading);
   const subSubscribe = useSubscription((s) => s.subscribeForUser);
+  const { theme, toggleTheme } = useTheme();
   const [showSubModal, setShowSubModal] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [subError, setSubError] = useState<string | null>(null);
@@ -101,30 +105,39 @@ export default function Dashboard() {
   }, [subItem]);
 
   return (
-    <div className="flex h-screen bg-gray-50">
+    <div className="flex h-screen bg-gray-100 dark:bg-gray-900">
       <Sidebar />
       <div className="flex-1 overflow-auto">
-        <div className="bg-white border-b border-gray-200 px-8 py-4 flex items-center justify-between sticky top-0 z-10">
+        {/* Header */}
+        <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-8 py-4 flex items-center justify-between sticky top-0 z-10">
           <div className="flex items-center gap-4 flex-1 max-w-2xl">
             <div className="relative flex-1">
-              <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
-              <input type="text" placeholder="Search" className="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
+              <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500" size={20} />
+              <input 
+                type="text" 
+                placeholder="Search" 
+                className="w-full pl-10 pr-4 py-2.5 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100" 
+              />
             </div>
-            <button className="p-2.5 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors">
+            <button className="p-2.5 bg-[#3b82f6] text-white rounded-lg hover:bg-blue-600 transition-colors">
               <MagnifyingGlass size={20} />
             </button>
           </div>
 
           <div className="flex items-center gap-4">
-            <button className="p-2 hover:bg-gray-100 rounded-lg transition-colors"><Envelope size={24} className="text-gray-600" /></button>
+            <button 
+              onClick={toggleTheme}
+              className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
+              title={theme === "light" ? "Modo escuro" : "Modo claro"}
+            >
+              {theme === "light" ? (
+                <Moon size={24} className="text-gray-600 dark:text-gray-300" />
+              ) : (
+                <Sun size={24} className="text-gray-600 dark:text-gray-300" />
+              )}
+            </button>
             <NotificationsBell />
-            <div className="flex items-center gap-3 pl-4 border-l border-gray-200">
-              <div className="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center text-white font-semibold">MA</div>
-              <div>
-                <p className="text-sm font-semibold text-gray-900">Michelle Arnold</p>
-                <p className="text-xs text-gray-500">Sales manager</p>
-              </div>
-            </div>
+            <UserAvatar />
           </div>
         </div>
 
@@ -164,107 +177,235 @@ export default function Dashboard() {
               </div>
             </div>
           )}
-          <div className="grid grid-cols-3 gap-6">
-            {scraperSpend.map((row) => (
-              <div key={row.id} className="bg-white rounded-2xl p-6 shadow-sm flex items-center gap-4">
-                <div className="w-12 h-12 bg-gray-100 rounded-xl flex items-center justify-center">
-                  <row.icon size={24} className="text-gray-700" />
+          
+          {/* Scraper Cards */}
+          <div className="grid grid-cols-4 gap-4 mb-8">
+            {/* YouTube Card */}
+            <div className="relative bg-gradient-to-br from-red-500 to-red-600 rounded-2xl p-5 text-white shadow-lg overflow-hidden">
+              <div className="relative z-10">
+                <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center mb-3">
+                  <YoutubeLogo size={24} weight="fill" className="text-white" />
                 </div>
-                <div className="flex-1">
-                  <p className="text-sm font-semibold text-gray-900">{row.label}</p>
-                  <div className="mt-1 flex items-center gap-4">
-                    <span className="text-xs text-gray-600">Jobs: <span className="font-medium text-gray-900">{row.jobs}</span></span>
-                    <span className="text-xs text-gray-600">Spent: <span className="font-medium text-gray-900">${row.spent.toFixed(2)}</span></span>
+                <h3 className="text-lg font-bold mb-1">YouTube</h3>
+                <p className="text-xs text-white/90 mb-2">Jobs: {scraperSpend[0].jobs}</p>
+                <p className="text-xs text-white/90">Spent: ${scraperSpend[0].spent.toFixed(2)}</p>
+              </div>
+              {/* Decorative line chart */}
+              <div className="absolute bottom-0 right-0 w-24 h-12 opacity-30">
+                <svg viewBox="0 0 100 50" className="w-full h-full">
+                  <polyline
+                    points="0,40 20,35 40,25 60,30 80,15 100,20"
+                    fill="none"
+                    stroke="white"
+                    strokeWidth="2"
+                  />
+                </svg>
+              </div>
+            </div>
+
+            {/* Instagram Card */}
+            <div className="relative bg-gradient-to-br from-pink-500 to-purple-600 rounded-2xl p-5 text-white shadow-lg overflow-hidden">
+              <div className="relative z-10">
+                <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center mb-3">
+                  <InstagramLogo size={24} weight="fill" className="text-white" />
+                </div>
+                <h3 className="text-lg font-bold mb-1">Instagram</h3>
+                <p className="text-xs text-white/90 mb-2">Jobs: {scraperSpend[1].jobs}</p>
+                <p className="text-xs text-white/90">Spent: ${scraperSpend[1].spent.toFixed(2)}</p>
+              </div>
+              {/* Decorative line chart */}
+              <div className="absolute bottom-0 right-0 w-24 h-12 opacity-30">
+                <svg viewBox="0 0 100 50" className="w-full h-full">
+                  <polyline
+                    points="0,35 20,30 40,20 60,25 80,10 100,15"
+                    fill="none"
+                    stroke="white"
+                    strokeWidth="2"
+                  />
+                </svg>
+              </div>
+            </div>
+
+            {/* Google Maps Card */}
+            <div className="relative bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl p-5 text-white shadow-lg overflow-hidden">
+              <div className="relative z-10">
+                <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center mb-3">
+                  <GoogleLogo size={24} weight="fill" className="text-white" />
+                </div>
+                <h3 className="text-lg font-bold mb-1">Google Maps</h3>
+                <p className="text-xs text-white/90 mb-2">Jobs: {scraperSpend[2].jobs}</p>
+                <p className="text-xs text-white/90">Spent: ${scraperSpend[2].spent.toFixed(2)}</p>
+              </div>
+              {/* Decorative line chart */}
+              <div className="absolute bottom-0 right-0 w-24 h-12 opacity-30">
+                <svg viewBox="0 0 100 50" className="w-full h-full">
+                  <polyline
+                    points="0,30 20,25 40,18 60,22 80,12 100,18"
+                    fill="none"
+                    stroke="white"
+                    strokeWidth="2"
+                  />
+                </svg>
+              </div>
+            </div>
+
+            {/* Google Shopping Card */}
+            <div className="relative bg-gradient-to-br from-yellow-500 to-orange-500 rounded-2xl p-5 text-white shadow-lg overflow-hidden">
+              <div className="relative z-10">
+                <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center mb-3">
+                  <ShoppingCart size={24} weight="fill" className="text-white" />
+                </div>
+                <h3 className="text-lg font-bold mb-1">Google Shopping</h3>
+                <p className="text-xs text-white/90 mb-2">Jobs: {scraperSpend[3].jobs}</p>
+                <p className="text-xs text-white/90">Spent: ${scraperSpend[3].spent.toFixed(2)}</p>
+              </div>
+              {/* Decorative line chart */}
+              <div className="absolute bottom-0 right-0 w-24 h-12 opacity-30">
+                <svg viewBox="0 0 100 50" className="w-full h-full">
+                  <polyline
+                    points="0,25 20,28 40,15 60,20 80,8 100,12"
+                    fill="none"
+                    stroke="white"
+                    strokeWidth="2"
+                  />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          {/* Jobs Table - Full Width */}
+          <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-[0_4px_20px_rgba(0,0,0,0.08)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)]">
+              <div className="flex items-center justify-between mb-6">
+                <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">Jobs</h2>
+                <div className="flex items-center gap-3">
+                  <button className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg transition-colors">
+                    + New Scrape
+                  </button>
+                  <button className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg transition-colors">
+                    + New Order
+                  </button>
+                </div>
+              </div>
+              
+              {showFilters && (
+                <div className="mb-4 grid grid-cols-4 gap-4">
+                  <div>
+                    <label className="block text-xs font-medium text-gray-600 dark:text-gray-400">Created from</label>
+                    <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className="mt-1 w-full rounded-lg border-0 bg-gray-50 dark:bg-gray-700 px-3 py-2 text-gray-900 dark:text-gray-100 shadow-sm ring-1 ring-inset ring-gray-300 dark:ring-gray-600 focus:ring-2 focus:ring-blue-500" />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-gray-600 dark:text-gray-400">Created to</label>
+                    <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className="mt-1 w-full rounded-lg border-0 bg-gray-50 dark:bg-gray-700 px-3 py-2 text-gray-900 dark:text-gray-100 shadow-sm ring-1 ring-inset ring-gray-300 dark:ring-gray-600 focus:ring-2 focus:ring-blue-500" />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-gray-600 dark:text-gray-400">Type</label>
+                    <select value={filterType} onChange={(e) => setFilterType(e.target.value)} className="mt-1 w-full rounded-lg border-0 bg-gray-50 dark:bg-gray-700 px-3 py-2 text-gray-900 dark:text-gray-100 shadow-sm ring-1 ring-inset ring-gray-300 dark:ring-gray-600 focus:ring-2 focus:ring-blue-500">
+                      <option value="">Any</option>
+                      <option value="YOUTUBE">YOUTUBE</option>
+                      <option value="INSTAGRAM">INSTAGRAM</option>
+                      <option value="GOOGLE_MAPS">GOOGLE_MAPS</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-gray-600 dark:text-gray-400">Status</label>
+                    <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className="mt-1 w-full rounded-lg border-0 bg-gray-50 dark:bg-gray-700 px-3 py-2 text-gray-900 dark:text-gray-100 shadow-sm ring-1 ring-inset ring-gray-300 dark:ring-gray-600 focus:ring-2 focus:ring-blue-500">
+                      <option value="">Any</option>
+                      <option value="WAITING">WAITING</option>
+                      <option value="QUEUED">QUEUED</option>
+                      <option value="RUNNING">RUNNING</option>
+                      <option value="FAILED">FAILED</option>
+                      <option value="DONE">DONE</option>
+                    </select>
                   </div>
                 </div>
+              )}
+              
+              {error && (
+                <div className="mb-4 rounded-lg border-0 bg-red-50 dark:bg-red-900/20 p-3 text-sm text-red-700 dark:text-red-400 shadow-sm">
+                  {error.includes("subscription_required") ? "Assinatura necessária." : error}
+                </div>
+              )}
+              
+              <div className="overflow-x-auto -mx-6 px-6">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b border-gray-200 dark:border-gray-700">
+                      <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">Type</th>
+                      <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">Created at</th>
+                      <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">Status ↓</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {loading && (
+                      <tr>
+                        <td className="py-3 px-4 text-gray-600 dark:text-gray-400" colSpan={3}>Carregando...</td>
+                      </tr>
+                    )}
+                    {!loading && filteredJobs.length === 0 && (
+                      <tr>
+                        <td className="py-3 px-4 text-gray-600 dark:text-gray-400" colSpan={3}>Nenhum job encontrado.</td>
+                      </tr>
+                    )}
+                    {!loading && pageItems.map((job) => {
+                      const statusColors: Record<string, string> = {
+                        FAILED: "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400",
+                        DONE: "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400",
+                        SUCCEEDED: "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400",
+                        RUNNING: "bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400",
+                        PENDING: "bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400",
+                        WAITING: "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300"
+                      };
+                      const statusColor = statusColors[job.status] || "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300";
+                      
+                      return (
+                        <tr key={job.id} className="border-b border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+                          <td className="py-3 px-4">
+                            <div className="flex items-center gap-2">
+                              {job.type === "PROFILE" && <InstagramLogo size={16} className="text-pink-600 dark:text-pink-400" />}
+                              {job.type === "SEARCH" && <MagnifyingGlass size={16} className="text-gray-600 dark:text-gray-400" />}
+                              <span className="text-gray-900 dark:text-gray-100 font-medium">{job.type}</span>
+                            </div>
+                          </td>
+                          <td className="py-3 px-4 text-gray-600 dark:text-gray-400">
+                            {new Date(job.createdAt).toLocaleDateString("en-US", { 
+                              month: "short", 
+                              day: "numeric",
+                              hour: "2-digit",
+                              minute: "2-digit"
+                            })}
+                          </td>
+                          <td className="py-3 px-4">
+                            <span className={`inline-flex px-3 py-1 text-xs font-semibold rounded-full uppercase ${statusColor}`}>
+                              {job.status}
+                            </span>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
               </div>
-            ))}
-          </div>
-
-          <div className="col-span-3 bg-white rounded-2xl p-6 shadow-sm mt-6">
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="text-lg font-semibold text-gray-900">Jobs</h2>
-            <button onClick={() => setShowFilters((v) => !v)} className="flex items-center gap-2 px-4 py-2 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
-              <Funnel size={18} className="text-gray-600" />
-              <span className="text-sm font-medium text-gray-700">Filter</span>
-            </button>
-          </div>
-          {showFilters && (
-            <div className="mb-4 grid grid-cols-4 gap-4">
-              <div>
-                <label className="block text-xs font-medium text-gray-600">Created from</label>
-                <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className="mt-1 w-full rounded-md border px-3 py-2 bg-white text-gray-900" />
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-gray-600">Created to</label>
-                <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className="mt-1 w-full rounded-md border px-3 py-2 bg-white text-gray-900" />
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-gray-600">Type</label>
-                <select value={filterType} onChange={(e) => setFilterType(e.target.value)} className="mt-1 w-full rounded-md border px-3 py-2 bg-white text-gray-900">
-                  <option value="">Any</option>
-                  <option value="YOUTUBE">YOUTUBE</option>
-                  <option value="INSTAGRAM">INSTAGRAM</option>
-                  <option value="GOOGLE_MAPS">GOOGLE_MAPS</option>
-                </select>
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-gray-600">Status</label>
-                <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className="mt-1 w-full rounded-md border px-3 py-2 bg-white text-gray-900">
-                  <option value="">Any</option>
-                  <option value="WAITING">WAITING</option>
-                  <option value="QUEUED">QUEUED</option>
-                  <option value="RUNNING">RUNNING</option>
-                  <option value="FAILED">FAILED</option>
-                  <option value="DONE">DONE</option>
-                </select>
+              
+              <div className="mt-4 flex items-center justify-between">
+                <div className="text-sm text-gray-600 dark:text-gray-400">Page {page} of {totalPages}</div>
+                <div className="flex items-center gap-2">
+                  <button 
+                    onClick={() => setPage((p) => Math.max(1, p - 1))} 
+                    disabled={page <= 1} 
+                    className="px-4 py-2 rounded-lg bg-white dark:bg-gray-700 text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-sm"
+                  >
+                    Prev
+                  </button>
+                  <button 
+                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))} 
+                    disabled={page >= totalPages} 
+                    className="px-4 py-2 rounded-lg bg-white dark:bg-gray-700 text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-sm"
+                  >
+                    Next
+                  </button>
+                </div>
               </div>
             </div>
-          )}
-            {error && (
-              <div className="mb-4 rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-700">
-                {error.includes("subscription_required") ? "Assinatura necessária." : error}
-              </div>
-            )}
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b border-gray-200">
-                    <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 uppercase">Type</th>
-                    <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 uppercase">Created at</th>
-                    <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 uppercase">Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {loading && (
-                    <tr>
-                      <td className="py-3 px-4 text-gray-600" colSpan={3}>Carregando...</td>
-                    </tr>
-                  )}
-                  {!loading && filteredJobs.length === 0 && (
-                    <tr>
-                      <td className="py-3 px-4 text-gray-600" colSpan={3}>Nenhum job encontrado.</td>
-                    </tr>
-                  )}
-                  {!loading && pageItems.map((job) => (
-                    <tr key={job.id} className="border-b border-gray-100 hover:bg-gray-50 transition-colors">
-                      <td className="py-3 px-4 text-gray-700">{job.type}</td>
-                      <td className="py-3 px-4 text-gray-600">{new Date(job.createdAt).toLocaleString()}</td>
-                      <td className="py-3 px-4"><span className="inline-flex px-3 py-1 bg-blue-50 text-blue-700 text-xs font-semibold rounded-full">{job.status}</span></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <div className="mt-4 flex items-center justify-between">
-              <div className="text-sm text-gray-600">Page {page} of {totalPages}</div>
-              <div className="flex items-center gap-2">
-                <button onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page <= 1} className="px-3 py-1 rounded-md border text-sm disabled:opacity-50">Prev</button>
-                <button onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={page >= totalPages} className="px-3 py-1 rounded-md border text-sm disabled:opacity-50">Next</button>
-              </div>
-            </div>
-          </div>
-
         </div>
       </div>
     </div>
