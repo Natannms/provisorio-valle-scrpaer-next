@@ -4,6 +4,11 @@ import { useEffect, useState } from "react";
 import { getMarketSearch, getProductHistory } from "@/actions/market/analytics";
 import MarketMetrics from "./market/MarketMetrics";
 import dynamic from "next/dynamic";
+import { toast } from "react-toastify";
+import { db } from "@/lib/firebase";
+import { collection, query, where, onSnapshot } from "firebase/firestore";
+import { getInstagramAnalysis, generateInstagramAnalysis, generateInstagramCommentsAnalysis } from "@/actions/ai/instagram";
+import AiAnalysisModal from "./AiAnalysisModal";
 
 const PriceChart = dynamic(() => import("./market/PriceChart"), { ssr: false });
 
@@ -47,7 +52,8 @@ export default function JobResultsModal({
   onClose,
   results: propResults,
   jobType: propJobType,
-  loading: propLoading
+  loading: propLoading,
+  metadata
 }: JobResultsModalProps) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -56,6 +62,12 @@ export default function JobResultsModal({
   const [analyzing, setAnalyzing] = useState(false);
   const [analysisContent, setAnalysisContent] = useState<string | null>(null);
   const [showAnalysisModal, setShowAnalysisModal] = useState(false);
+
+  // Market hooks - MUST be at top level before any conditional returns
+  const [marketMetrics, setMarketMetrics] = useState<any>(null);
+  const [priceHistory, setPriceHistory] = useState<any[]>([]);
+  const [loadingMarket, setLoadingMarket] = useState(false);
+  const [showAllItems, setShowAllItems] = useState(false);
 
   const handleGenerateAnalysis = async () => {
     if (!jobId) return;
@@ -156,6 +168,37 @@ export default function JobResultsModal({
     return () => unsub();
   }, [isOpen, jobId, propResults, propLoading]);
 
+  // Market metrics - MUST be at top level
+  useEffect(() => {
+    const resultType = propJobType || resultDoc?.type;
+    const isShopping = resultType?.toUpperCase().includes("GOOGLE_SHOPPING") || resultType?.toUpperCase().includes("SHOPPING");
+    
+    if (isOpen && isShopping && metadata?.runId) {
+      setLoadingMarket(true);
+      getMarketSearch(metadata.runId)
+        .then((data) => setMarketMetrics(data))
+        .catch(console.error)
+        .finally(() => setLoadingMarket(false));
+    }
+  }, [isOpen, metadata, propJobType, resultDoc?.type]);
+
+  // Price history - MUST be at top level
+  useEffect(() => {
+    const items = propResults || resultDoc?.result || [];
+    const resultType = propJobType || resultDoc?.type;
+    const isShopping = resultType?.toUpperCase().includes("GOOGLE_SHOPPING") || resultType?.toUpperCase().includes("SHOPPING");
+    const displayedItems = isShopping 
+      ? (showAllItems ? items : items.filter((i: any) => !i.isOutlier))
+      : items;
+    
+    if (isOpen && isShopping && displayedItems.length > 0) {
+      const firstProduct = displayedItems[0];
+      if (firstProduct?.productId) {
+        getProductHistory(firstProduct.productId).then(setPriceHistory).catch(console.error);
+      }
+    }
+  }, [isOpen, showAllItems, propResults, resultDoc?.result, propJobType, resultDoc?.type]);
+
   if (!isOpen) return null;
 
   // Use results from props OR fetched doc result OR empty array
@@ -170,11 +213,6 @@ export default function JobResultsModal({
   const isGoogleMaps = resultType?.toUpperCase().includes("GOOGLE_MAPS") || resultType?.toUpperCase().includes("MAPS");
   const isShopping = resultType?.toUpperCase().includes("GOOGLE_SHOPPING") || resultType?.toUpperCase().includes("SHOPPING");
   const isMaps = isGoogleMaps; // Alias for cleaner code below
-
-  const [marketMetrics, setMarketMetrics] = useState<any>(null);
-  const [priceHistory, setPriceHistory] = useState<any[]>([]);
-  const [loadingMarket, setLoadingMarket] = useState(false);
-  const [showAllItems, setShowAllItems] = useState(false); // Toggle state
 
   // Filter items based on toggle
   const displayedItems = isShopping 
@@ -203,26 +241,6 @@ export default function JobResultsModal({
     }
     return marketMetrics || { minPrice: 0, avgPrice: 0, spread: 0 };
   })();
-
-  useEffect(() => {
-    if (isOpen && isShopping && metadata?.runId) {
-      setLoadingMarket(true);
-      getMarketSearch(metadata.runId)
-        .then((data) => setMarketMetrics(data))
-        .catch(console.error)
-        .finally(() => setLoadingMarket(false));
-    }
-  }, [isOpen, isShopping, metadata?.runId]);
-
-  // Auto-load history for the first product to populate the chart initially
-  useEffect(() => {
-    if (isOpen && isShopping && displayedItems.length > 0) {
-      const firstProduct = displayedItems[0];
-      if (firstProduct?.productId) {
-        getProductHistory(firstProduct.productId).then(setPriceHistory).catch(console.error);
-      }
-    }
-  }, [isOpen, isShopping, displayedItems]);
 
   return (
     <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
