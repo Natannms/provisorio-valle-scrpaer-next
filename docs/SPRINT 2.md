@@ -4,18 +4,18 @@
 [x] Melhorar pagina de login (pegar no site da dribble um exemplo de login moderno). 2h
 [x] Na pagina de register retirar o campo Tenant ID que não pé mais obrigatório. 1h
 [x] Melhorar pagina de register (pegar no site da dribble um exemplo de login moderno). 2h
-[ ] Ajuste do nome do usuario na dashboard no canto superio direito que está mockado, trazendo o nome do usuario logado. 2h
-[ ] Alterar "Jobs" para "Tarefas", "solicitações". 1h
-[ ] Nos cards da tela principal da dashboard, calcular o custo por scraper (youtuybe, Instagram, Google maps) 4h
+[x] Ajuste do nome do usuario na dashboard no canto superio direito que está mockado, trazendo o nome do usuario logado. 2h
+[x] Alterar "Jobs" para "Tarefas", "solicitações". 1h
+[x] Nos cards da tela principal da dashboard, calcular o custo por scraper (youtuybe, Instagram, Google maps) 4h
 [ ] Ocultar notificações na dashboard no icone na barra supérior temporariamente (recomendo comentar o codigo) 1h
-[ ] retirar icone de email da barra superior 1h
-[ ] retirar search, botão de search e  botão verde da barra do topo que ficaram duplicados. 1h
+[x] retirar icone de email da barra superior 1h
+[x] retirar search, botão de search e  botão verde da barra do topo que ficaram duplicados. 1h
 [ ] Ajustar todos os toasts para exibir mensagem corretamente 2h
 [ ] Planejar estrutura de exibição das analises para uma melhor visualização, se possivel sem usar retorno obrigatorio em JSON por parte da IA (Ajuste no prompt da IA e no uso no frontend); 3h
 [ ] Adicionar todos os preview de todos os formularios visiceis somente quando existir uma variavel de ambiente em .env chamada AMBIENT com valor dev. 2h
 [ ] Adicionar todos os IDS de usuarios logados que ficam ao lado do titulo de cada scraper na dashboard somente quando existir uma variavel de ambiente em .env chamada AMBIENT com valor dev.2h
-[ ] Criar na primeira section do side menu, a opção Wallet que direciona para a pagina financeira do ususario. 3h
-[ ] retirar todos as outras opções da parte superior do side menu, mantendo Home, Wallet, e as services que são os scrapers. 2h
+[x] Criar na primeira section do side menu, a opção Wallet que direciona para a pagina financeira do ususario. 3h
+[x] retirar todos as outras opções da parte superior do side menu, mantendo Home, Wallet, e as services que são os scrapers. 2h
 
 [ ] Tela de finanças do ususario, com opção de verificar o saldo, e o historico de transações. Backend 4h
 [ ] Tela de finanças do ususario, com opção de verificar o saldo, e o historico de transações. Frontend 4h
