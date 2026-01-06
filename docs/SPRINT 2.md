@@ -3,7 +3,7 @@
 [ ] Criar a pagina da Lading page completa, ficaremos aguardando somente a decisão de precificação do guilherme.  (templates prontos NATAN). 3h
 [x] Melhorar pagina de login (pegar no site da dribble um exemplo de login moderno). 2h
 [x] Na pagina de register retirar o campo Tenant ID que não pé mais obrigatório. 1h
-[ ] Melhorar pagina de register (pegar no site da dribble um exemplo de login moderno). 2h
+[x] Melhorar pagina de register (pegar no site da dribble um exemplo de login moderno). 2h
 [ ] Ajuste do nome do usuario na dashboard no canto superio direito que está mockado, trazendo o nome do usuario logado. 2h
 [ ] Alterar "Jobs" para "Tarefas", "solicitações". 1h
 [ ] Nos cards da tela principal da dashboard, calcular o custo por scraper (youtuybe, Instagram, Google maps) 4h
