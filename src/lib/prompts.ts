@@ -27,12 +27,11 @@ Regras obrigatórias:
 - Não invente métricas que não existam.
 - Classifique comentários em promoters / passives / detractors e calcule NPS-like quando possível.
 - Se não houver comentários, status = "NO_COMMENTS" e explique em dataQuality.
-- Se houver poucos comentários (menos de 10), status = "INSUFFICIENT_DATA" e confidence = "low".
 - Escreva tudo em Português do Brasil.
 
 Estrutura de Saída Obrigatória (JSON):
 {
-  "status": "OK | NO_COMMENTS | INSUFFICIENT_DATA",
+  "status": "OK | NO_COMMENTS",
   "npsLike": {
     "score": 0,
     "promotersPct": 0,

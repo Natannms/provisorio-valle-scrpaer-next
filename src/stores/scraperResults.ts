@@ -40,11 +40,21 @@ export const useScraperResults = create<ScraperResultsState>((set) => ({
           set({ currentResult: null, loading: false });
           return;
         }
-        // Take the first match
-        const doc = snapshot.docs[0];
-        const data = doc.data();
+        // Take the main result doc (ignoring child results like comments)
+        // If there are multiple docs with same jobId, we prioritize the one that IS NOT a comments result
+        let targetDoc = snapshot.docs.find(d => {
+          const t = d.data().type;
+          return t !== "YOUTUBE_VIDEO_COMMENTS_RESULT";
+        });
+
+        // Fallback to first doc if specific filtering fails
+        if (!targetDoc) {
+          targetDoc = snapshot.docs[0];
+        }
+
+        const data = targetDoc.data();
         set({
-          currentResult: { id: doc.id, ...data } as ScraperResultItem,
+          currentResult: { id: targetDoc.id, ...data } as ScraperResultItem,
           loading: false,
         });
       },
