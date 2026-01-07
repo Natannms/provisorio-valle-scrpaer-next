@@ -31,7 +31,7 @@ export default function Sidebar() {
     else setActiveMenu("home");
   }, [pathname]);
 
-  const menuItems = [
+  const menuItems: Array<{ id: string; label: string; icon: any; badge?: number }> = [
     { id: "home", label: "Home", icon: House },
     { id: "wallet", label: "Wallet", icon: Wallet },
   ];

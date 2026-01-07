@@ -8,7 +8,7 @@ import { useAuth } from "@/stores/auth";
 import { useTheme } from "@/hooks/useTheme";
 import { useScraperPricing } from "@/stores/scraperPricing";
 import { db } from "@/lib/firebase";
-import { collection, query, where, onSnapshot, orderBy, limit } from "firebase/firestore";
+import { collection, query, where, onSnapshot } from "firebase/firestore";
 
 type JobTransaction = {
   id: string;
@@ -44,9 +44,7 @@ export default function WalletPage() {
     
     const q = query(
       collection(db, "valle_scrapers_apify_results"),
-      where("userId", "==", userId),
-      orderBy("createdAt", "desc"),
-      limit(100)
+      where("userId", "==", userId)
     );
     
     const unsub = onSnapshot(
@@ -78,6 +76,9 @@ export default function WalletPage() {
             status: d.status || "UNKNOWN",
           });
         });
+        
+        // Sort by date descending (most recent first)
+        txs.sort((a, b) => b.date - a.date);
         
         setTransactions(txs);
         setLoading(false);
@@ -330,4 +331,5 @@ export default function WalletPage() {
     </div>
   );
 }
+
 
