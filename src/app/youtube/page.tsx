@@ -9,6 +9,12 @@ import { useAuth } from "@/stores/auth";
 import { useYoutube } from "@/stores/youtube";
 import { useJobs, JobItem } from "@/stores/jobs";
 import { useTheme } from "@/hooks/useTheme";
+import Link from "next/link";
+import { MagnifyingGlass, Envelope, PlusCircle, Eye } from "@phosphor-icons/react";
+import NotificationsBell from "@/components/NotificationsBell";
+import { useAuth } from "@/stores/auth";
+import { useYoutube } from "@/stores/youtube";
+import { useJobs } from "@/stores/jobs";
 
 function kFormat(n?: number) {
   const v = typeof n === "number" ? n : 0;
@@ -84,8 +90,6 @@ export default function YoutubePage() {
   const [jobError, setJobError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [submitResult, setSubmitResult] = useState<string | null>(null);
-  const [selectedJob, setSelectedJob] = useState<{ id: string; title: string } | null>(null);
-
   const filteredJobs = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return ytJobs;
@@ -215,29 +219,21 @@ export default function YoutubePage() {
                   )}
                   {!jobsLoading && pageItems.map((j) => {
                     const url = j.payload?.startUrls?.[0]?.url ? String(j.payload.startUrls[0].url) : "";
-                    const canViewResults = j.status === "SUCCEEDED";
                     return (
                       <tr key={j.id} className="border-b border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
                         <td className="py-3 px-4 text-gray-900 dark:text-gray-100">{j.title ? String(j.title) : "—"}</td>
                         <td className="py-3 px-4">
                           {url ? <a href={url} target="_blank" rel="noreferrer" className="text-gray-900 dark:text-gray-100 font-medium hover:underline">{url}</a> : <span className="text-gray-700 dark:text-gray-400">—</span>}
                         </td>
-                        <td className="py-3 px-4 text-gray-700 dark:text-gray-300">{j.type}</td>
-                        <td className="py-3 px-4"><span className={`inline-flex px-3 py-1 text-xs font-semibold rounded-full ${j.status === 'SUCCEEDED' ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400' : j.status === 'FAILED' ? 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400' : 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400'}`}>{j.status}</span></td>
-                        <td className="py-3 px-4 text-gray-700 dark:text-gray-300">{j.createdAt ? new Date(j.createdAt).toLocaleString() : ""}</td>
-                        <td className="py-3 px-4">
-                          <button
-                            onClick={() => setSelectedJob({ id: j.id, title: j.title || "Resultados" })}
-                            disabled={!canViewResults}
-                            className={`inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${
-                              canViewResults
-                                ? "bg-blue-600 text-white hover:bg-blue-700"
-                                : "bg-zinc-100 text-zinc-400 cursor-not-allowed"
-                            }`}
-                          >
-                            <Eye size={14} />
-                            Ver mais
-                          </button>
+                        <td className="py-3 px-4 text-zinc-700">{j.type}</td>
+                        <td className="py-3 px-4"><span className="inline-flex px-3 py-1 bg-blue-50 text-blue-700 text-xs font-semibold rounded-full">{j.status}</span></td>
+                        <td className="py-3 px-4 text-zinc-700">{j.createdAt ? new Date(j.createdAt).toLocaleString() : ""}</td>
+                        <td className="py-3 px-4 text-right">
+                          {j.status === "SUCCEEDED" && (
+                            <Link href={`/youtube/${j.id}`} className="inline-flex items-center justify-center p-2 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors" title="View Details">
+                              <Eye size={20} />
+                            </Link>
+                          )}
                         </td>
                       </tr>
                     );
@@ -431,15 +427,6 @@ export default function YoutubePage() {
         </div>
       </div>
     )}
-      
-      <JobResultsModal
-        jobId={selectedJob?.id || ""}
-        jobTitle={selectedJob?.title}
-        isOpen={!!selectedJob}
-        onClose={() => setSelectedJob(null)}
-      />
-        </div>
-      </div>
     </div>
   );
 }

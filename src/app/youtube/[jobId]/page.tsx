@@ -47,12 +47,15 @@ export default function JobDetailsPage({ params }: { params: Promise<{ jobId: st
     setIsCommentsAnalyzing(videoId);
     
     try {
+      // Use the videoUrl as the ID if internalVideoId is not reliable or consistent with backend expectations
+      // However, check if backend expects the actual YouTube Video ID (e.g., "Ks-_Mh1QhMc") or internal ID
+      // Based on typical Apify/Youtube logic, we usually need the actual Video ID or URL.
+      // If videoId passed here is internal index (0, 1, 2...), it might fail.
+      // Let's try to extract actual ID from URL if possible, or pass URL as ID if backend supports it.
+      
       const result = await analyzeVideoCommentsAction(jobId, videoId, videoUrl);
       if (result.success) {
         // No job ID created, just success
-        // alert(`Análise de comentários iniciada! Job ID: ${result.jobId}\nAguarde, o botão mudará para "Ver Análise" assim que estiver pronto.`);
-        // Just silent success or small toast? For now simple alert or nothing as store will update button
-        // Let's remove alert to be cleaner or just say "Processing started"
       } else {
         alert(`Erro ao iniciar análise: ${result.error}`);
       }
@@ -194,7 +197,7 @@ export default function JobDetailsPage({ params }: { params: Promise<{ jobId: st
               <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
                 <div className="w-full max-w-5xl max-h-[90vh] overflow-hidden rounded-2xl bg-white dark:bg-gray-800 shadow-2xl flex flex-col">
                   {/* Header Roxo com Gradiente */}
-                  <div className="bg-gradient-to-r from-purple-600 to-blue-600 px-6 py-4 flex items-center justify-between shrink-0">
+                  <div className="bg-linear-to-r from-purple-600 to-blue-600 px-6 py-4 flex items-center justify-between shrink-0">
                     <div className="flex items-center gap-3 text-white">
                       <div className="bg-white/20 p-2 rounded-lg backdrop-blur-md">
                         <ChatCircleText size={24} weight="fill" />
@@ -284,7 +287,20 @@ export default function JobDetailsPage({ params }: { params: Promise<{ jobId: st
                           </td>
                           <td className="py-3 px-4 text-right">
                             <button 
-                              onClick={() => handleAnalyzeComments(video.url, video.internalVideoId || video.id || idx.toString())}
+                              onClick={() => {
+                                // Extract video ID from URL if internalVideoId is missing or looks like an index
+                                // URL format: https://www.youtube.com/watch?v=VIDEO_ID
+                                let effectiveId = video.internalVideoId || video.id;
+                                if (!effectiveId || effectiveId.length < 5) {
+                                   try {
+                                     const urlObj = new URL(video.url);
+                                     effectiveId = urlObj.searchParams.get("v") || video.url;
+                                   } catch (e) {
+                                     effectiveId = idx.toString();
+                                   }
+                                }
+                                handleAnalyzeComments(video.url, effectiveId);
+                              }}
                               disabled={isCommentsAnalyzing === (video.internalVideoId || video.id || idx.toString())}
                               className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg transition-colors text-xs font-medium border-0 shadow-sm ${
                                 analysesMap[video.url] 
