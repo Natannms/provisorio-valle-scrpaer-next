@@ -43,14 +43,33 @@ export class InstagramAiService {
 ${jsonString}
 
 Aja como um estrategista de marketing digital sênior.
-1. Crie uma análise SWOT detalhada.
-2. Identifique 3 oportunidades de crescimento rápido.
-3. Sugira uma linha editorial de conteúdo para os próximos 30 dias com base no que já engaja.
-Retorne em Markdown formatado.`;
+Realize uma análise profunda e retorne EXCLUSIVAMENTE um objeto JSON com a seguinte estrutura:
+
+{
+  "swot": {
+    "strengths": ["string"],
+    "weaknesses": ["string"],
+    "opportunities": ["string"],
+    "threats": ["string"]
+  },
+  "growth_opportunities": [
+    { "title": "string", "description": "string", "impact": "High/Medium" }
+  ],
+  "content_strategy": [
+    { "week": 1, "focus": "string", "ideas": ["string"] }
+  ],
+  "key_insights": ["string"]
+}
+
+Constraints:
+- Seja específico e acionável.
+- Use português do Brasil.
+- Content Strategy deve cobrir 4 semanas.`;
 
     const completion = await this.openai.chat.completions.create({
       messages: [{ role: "user", content: prompt }],
-      model: "gpt-4o", // Using GPT-4o as requested (closest to GPT-5 capabilities available)
+      model: "gpt-4o",
+      response_format: { type: "json_object" },
     });
 
     const content = completion.choices[0].message.content || "";

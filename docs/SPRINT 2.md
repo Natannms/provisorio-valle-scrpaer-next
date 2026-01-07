@@ -17,11 +17,11 @@
 [ ] Nos cards da tela principal da dashboard, calcular o custo por scraper (youtuybe, Instagram, Google maps) 4h
 [ ] Ocultar notificações na dashboard no icone na barra supérior temporariamente (recomendo comentar o codigo) 1h
 
-[ ] Criar a pagina da Lading page completa, ficaremos aguardando somente a decisão de precificação do guilherme.  (templates prontos NATAN). 3h
-[ ] Ajustar todos os toasts para exibir mensagem corretamente 2h
-[ ] Planejar estrutura de exibição das analises para uma melhor visualização, se possivel sem usar retorno obrigatorio em JSON por parte da IA (Ajuste no prompt da IA e no uso no frontend); 3h
-[ ] Adicionar todos os preview de todos os formularios visiceis somente quando existir uma variavel de ambiente em .env chamada AMBIENT com valor dev. 2h
-[ ] Adicionar todos os IDS de usuarios logados que ficam ao lado do titulo de cada scraper na dashboard somente quando existir uma variavel de ambiente em .env chamada AMBIENT com valor dev.2h
+[x] Criar a pagina da Lading page completa, ficaremos aguardando somente a decisão de precificação do guilherme.  (templates prontos NATAN). 3h
+[x] Ajustar todos os toasts para exibir mensagem corretamente 2h
+[x] Planejar estrutura de exibição das analises para uma melhor visualização, se possivel sem usar retorno obrigatorio em JSON por parte da IA (Ajuste no prompt da IA e no uso no frontend); 3h
+[x] Adicionar todos os preview de todos os formularios visiceis somente quando existir uma variavel de ambiente em .env chamada AMBIENT com valor dev. 2h
+[x] Adicionar todos os IDS de usuarios logados que ficam ao lado do titulo de cada scraper na dashboard somente quando existir uma variavel de ambiente em .env chamada AMBIENT com valor dev.2h
 [ ] Tela de finanças do ususario, com opção de verificar o saldo, e o historico de transações. Backend 4h
 [ ] Tela de finanças do ususario, com opção de verificar o saldo, e o historico de transações. Data Base 4h
 [x] Criar na primeira section do side menu, a opção Wallet que direciona para a pagina financeira do ususario. 3h

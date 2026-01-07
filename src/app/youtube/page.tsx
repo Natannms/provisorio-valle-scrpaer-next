@@ -34,6 +34,7 @@ export default function YoutubePage() {
   const error = useYoutube((s) => s.error);
   const subscribeForUser = useYoutube((s) => s.subscribeForUser);
   const { theme, toggleTheme } = useTheme();
+  const isDev = process.env.NEXT_PUBLIC_AMBIENT?.includes("dev");
 
   useEffect(() => {
     if (!userId) return;
@@ -109,9 +110,11 @@ export default function YoutubePage() {
         <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-8 py-4 flex items-center justify-between sticky top-0 z-10">
           <div className="flex items-center gap-3">
             <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">YouTube Scraper</h1>
-            <span className="rounded-lg border-0 shadow-sm ring-1 ring-inset ring-gray-300 dark:ring-gray-600 px-3 py-1 text-xs text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700">
-              User: {userId || ""}
-            </span>
+            {isDev && (
+              <span className="rounded-lg border-0 shadow-sm ring-1 ring-inset ring-gray-300 dark:ring-gray-600 px-3 py-1 text-xs text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700">
+                User: {userId || ""}
+              </span>
+            )}
           </div>
           <div className="flex items-center gap-4">
             <button 
@@ -133,7 +136,7 @@ export default function YoutubePage() {
         <div className="p-8">
           <div className="flex items-center gap-3 mb-6">
             <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Analysis Result</h1>
-            <span className="rounded-lg border-0 shadow-sm ring-1 ring-inset ring-gray-300 dark:ring-gray-600 px-2 py-1 text-xs text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700">User: {userId || ""}</span>
+            {isDev && <span className="rounded-lg border-0 shadow-sm ring-1 ring-inset ring-gray-300 dark:ring-gray-600 px-2 py-1 text-xs text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700">User: {userId || ""}</span>}
           </div>
           <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-5">
             <div className="rounded-2xl bg-white dark:bg-gray-800 p-4 shadow-[0_2px_8px_rgba(0,0,0,0.08)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.3)]">
@@ -416,7 +419,7 @@ export default function YoutubePage() {
                 }}
               >{submitting ? "Enviando..." : "Analyze Channel"}</button>
             </div>
-            <pre className="mt-2 max-h-48 overflow-auto rounded-md bg-zinc-50 p-3 text-xs">{JSON.stringify(payload, null, 2)}</pre>
+            {isDev && <pre className="mt-2 max-h-48 overflow-auto rounded-md bg-zinc-50 p-3 text-xs">{JSON.stringify(payload, null, 2)}</pre>}
             {submitResult && <div className="mt-2 rounded-md border border-green-300 bg-green-50 p-3 text-sm text-green-700">{submitResult}</div>}
           </div>
         </div>

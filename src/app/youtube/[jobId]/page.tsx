@@ -10,6 +10,7 @@ import { analyzeVideoCommentsAction } from "@/actions/scrapers/comments";
 import { generateAnalysisAction } from "@/actions/analysis/generate";
 import { AnalysisReport } from "@/components/AnalysisReport";
 import { CommentsAnalysisReport } from "@/components/CommentsAnalysisReport";
+import { YoutubeAnalysisDashboard } from "@/components/YoutubeAnalysisDashboard";
 import { useAnalyses } from "@/stores/analyses";
 import { useCommentsAnalyses } from "@/stores/commentsAnalyses";
 import { useTheme } from "@/hooks/useTheme";
@@ -174,22 +175,10 @@ export default function JobDetailsPage({ params }: { params: Promise<{ jobId: st
 
             {/* Analysis Report Modal/Overlay */}
             {analysisReport && (
-              <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-                <div className="w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white dark:bg-gray-800 p-6 shadow-xl">
-                  <div className="mb-4 flex items-center justify-between border-b border-gray-200 dark:border-gray-700 pb-4">
-                    <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100">Relatório de Análise</h2>
-                    <button 
-                      onClick={() => setAnalysisReport(null)}
-                      className="rounded-lg bg-gray-100 dark:bg-gray-700 px-3 py-1.5 text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600"
-                    >
-                      Fechar
-                    </button>
-                  </div>
-                  <div className="prose prose-sm max-w-none text-gray-800 dark:text-gray-200 whitespace-pre-wrap">
-                    {analysisReport}
-                  </div>
-                </div>
-              </div>
+              <YoutubeAnalysisDashboard 
+                content={analysisReport} 
+                onClose={() => setAnalysisReport(null)} 
+              />
             )}
 
             {/* Comments Analysis Modal */}

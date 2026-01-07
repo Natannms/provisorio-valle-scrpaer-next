@@ -72,7 +72,7 @@ export class GoogleMapsScraperService {
         status: "SUCCEEDED",
         type: "GOOGLE_MAPS_SEARCH",
         userId: userId,
-        pricingInfo,
+        ...(pricingInfo ? { pricingInfo } : {}),
       });
 
       // 4. Update Job Status (SUCCEEDED)

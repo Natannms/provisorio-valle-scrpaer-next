@@ -87,7 +87,7 @@ export class GoogleShoppingScraperService {
         status: "SUCCEEDED",
         type: "GOOGLE_SHOPPING_SEARCH",
         userId: userId,
-        pricingInfo,
+        ...(pricingInfo ? { pricingInfo } : {}),
       });
 
       // 5. Update Job Status

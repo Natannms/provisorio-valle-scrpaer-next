@@ -1,7 +1,6 @@
 "use client";
 import { useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { setAuth } from "@/lib/auth";
 import { registerAndSubscribe } from "@/actions/auth";
 import { Eye, EyeSlash } from "@phosphor-icons/react";
 import Link from "next/link";
@@ -27,7 +26,13 @@ function RegisterForm() {
     try {
       const value = planParam ? parseFloat(planParam) : 49.9;
       const auth = await registerAndSubscribe({ tenantId, name, email, cpfCnpj, password, planValue: value });
-      setAuth(auth.access_token, auth.refresh_token, auth.user_id, auth.tenant_id);
+      // Update global store state
+      useAuth.getState().setAuth({
+        access_token: auth.access_token,
+        refresh_token: auth.refresh_token,
+        user_id: auth.user_id,
+        tenant_id: auth.tenant_id
+      });
       // Save user info for display
       useAuth.getState().setUserInfo(name, email);
       router.push("/dashboard");
