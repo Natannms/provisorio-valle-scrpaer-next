@@ -8,8 +8,6 @@ interface LoadingOverlayProps {
 }
 
 export default function LoadingOverlay({ isOpen, message = "Processando tarefa..." }: LoadingOverlayProps) {
-  console.log("LoadingOverlay render:", { isOpen, message });
-  
   if (!isOpen) return null;
 
   return (

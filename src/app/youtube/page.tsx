@@ -111,12 +111,9 @@ export default function YoutubePage() {
   useEffect(() => {
     if (!monitoringJobId) return;
     
-    console.log("useEffect monitorando tarefa:", monitoringJobId);
     const currentJob = ytJobs.find(j => j.id === monitoringJobId);
-    console.log("Status atual:", currentJob?.status || "não encontrado");
     
     if (currentJob && (currentJob.status === "SUCCEEDED" || currentJob.status === "FAILED")) {
-      console.log("Tarefa concluída! Desativando loading...");
       setIsLoadingTask(false);
       setMonitoringJobId(null);
       
@@ -439,7 +436,6 @@ export default function YoutubePage() {
                   
                   // ATIVA O LOADING IMEDIATAMENTE
                   setIsLoadingTask(true);
-                  console.log("Loading ativado ANTES da requisição");
                   
                   setSubmitting(true);
                   setSubmitResult(null);
@@ -489,14 +485,12 @@ export default function YoutubePage() {
                     
                     // Inicia o monitoramento (useEffect vai cuidar disso)
                     setMonitoringJobId(res.id);
-                    console.log("Iniciando monitoramento da tarefa:", res.id);
                     
                     // Timeout de segurança (5 minutos)
                     setTimeout(() => {
                       if (monitoringJobId === res.id) {
                         setIsLoadingTask(false);
                         setMonitoringJobId(null);
-                        console.log("Timeout atingido, loading desativado");
                         toast.info(`Tarefa ainda em processamento. Acompanhe na lista abaixo.`);
                       }
                     }, 300000);

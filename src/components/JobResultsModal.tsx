@@ -60,16 +60,6 @@ function InstagramPostImage({
   const [imageError, setImageError] = useState(false);
   const [useProxy, setUseProxy] = useState(false);
 
-  // Debug log
-  useEffect(() => {
-    console.log('📸 Instagram Post Image:', {
-      hasUrl: !!imageUrl,
-      url: imageUrl,
-      error: imageError,
-      useProxy
-    });
-  }, [imageUrl, imageError, useProxy]);
-
   // Determine which URL to use
   const finalImageUrl = imageUrl 
     ? (useProxy ? `/api/proxy-image?url=${encodeURIComponent(imageUrl)}` : imageUrl)
@@ -90,11 +80,9 @@ function InstagramPostImage({
           className="w-full h-full object-cover"
           loading="lazy"
           referrerPolicy="no-referrer"
-          onLoad={() => console.log('✅ Image loaded successfully:', finalImageUrl)}
+          crossOrigin="anonymous"
           onError={(e) => {
-            console.error('❌ Image failed to load:', finalImageUrl);
             if (!useProxy && imageUrl) {
-              console.log('🔄 Trying with proxy...');
               setUseProxy(true);
             } else {
               setImageError(true);
@@ -102,8 +90,9 @@ function InstagramPostImage({
           }}
         />
       ) : (
-        <div className="w-full h-full flex items-center justify-center bg-zinc-200 dark:bg-zinc-700">
-          <Image size={24} className="text-zinc-400 dark:text-zinc-500" />
+        <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-purple-100 to-pink-100 dark:from-purple-900/20 dark:to-pink-900/20">
+          <Image size={32} className="text-purple-400 dark:text-purple-500 mb-2" />
+          <span className="text-xs text-purple-600 dark:text-purple-400 text-center px-2">Ver no Instagram</span>
         </div>
       )}
       {likesCount && (
@@ -127,16 +116,6 @@ function InstagramProfilePic({
   const [imageError, setImageError] = useState(false);
   const [useProxy, setUseProxy] = useState(false);
 
-  // Debug log
-  useEffect(() => {
-    console.log('👤 Instagram Profile Pic:', {
-      hasUrl: !!imageUrl,
-      url: imageUrl,
-      error: imageError,
-      useProxy
-    });
-  }, [imageUrl, imageError, useProxy]);
-
   // Determine which URL to use
   const finalImageUrl = imageUrl 
     ? (useProxy ? `/api/proxy-image?url=${encodeURIComponent(imageUrl)}` : imageUrl)
@@ -149,11 +128,9 @@ function InstagramProfilePic({
         alt={username || "Profile"}
         className="w-20 h-20 rounded-full object-cover border-4 border-white shadow-lg"
         referrerPolicy="no-referrer"
-        onLoad={() => console.log('✅ Profile pic loaded successfully:', finalImageUrl)}
+        crossOrigin="anonymous"
         onError={(e) => {
-          console.error('❌ Profile pic failed to load:', finalImageUrl);
           if (!useProxy && imageUrl) {
-            console.log('🔄 Trying profile pic with proxy...');
             setUseProxy(true);
           } else {
             setImageError(true);
@@ -164,8 +141,8 @@ function InstagramProfilePic({
   }
 
   return (
-    <div className="w-20 h-20 rounded-full bg-white/20 backdrop-blur flex items-center justify-center border-4 border-white">
-      <User size={32} className="text-white" />
+    <div className="w-20 h-20 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center border-4 border-white shadow-lg">
+      <User size={32} className="text-white" weight="bold" />
     </div>
   );
 }
