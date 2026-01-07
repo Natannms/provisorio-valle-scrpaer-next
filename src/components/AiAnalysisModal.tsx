@@ -83,7 +83,7 @@ export default function AiAnalysisModal({ isOpen, onClose, content, jobTitle, an
                   </div>
                 </div>
       
-                <div className="flex-1 overflow-auto p-6 space-y-8">
+                <div className="flex-1 overflow-auto p-6 space-y-8 custom-scrollbar">
                   
                   {/* Key Insights */}
                   {key_insights && (
@@ -237,7 +237,7 @@ export default function AiAnalysisModal({ isOpen, onClose, content, jobTitle, an
                 </div>
               </div>
     
-              <div className="flex-1 overflow-auto p-6 space-y-6">
+              <div className="flex-1 overflow-auto p-6 space-y-6 custom-scrollbar">
                 
                 {/* Overview Cards */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -418,7 +418,7 @@ export default function AiAnalysisModal({ isOpen, onClose, content, jobTitle, an
         </div>
 
         {/* Content */}
-        <div className="flex-1 overflow-auto p-8 bg-zinc-50">
+        <div className="flex-1 overflow-auto p-8 bg-zinc-50 custom-scrollbar">
           <div className="prose prose-zinc max-w-none bg-white p-8 rounded-xl shadow-sm border border-zinc-200">
             <pre className="whitespace-pre-wrap font-sans text-zinc-700 text-base leading-relaxed">
               {content}

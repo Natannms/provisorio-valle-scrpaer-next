@@ -120,7 +120,7 @@ export default function Sidebar() {
         {isExpanded && <span className="text-xl font-semibold text-white">ScrapeMark</span>}
       </div>
 
-      <div className="flex-1 px-3 overflow-y-auto">
+      <div className="flex-1 px-3 overflow-y-auto custom-scrollbar">
         {/* MENU Section */}
         <div className="mb-6">
           {isExpanded && <p className="text-xs font-medium text-gray-500 uppercase px-3 mb-3">Menu</p>}

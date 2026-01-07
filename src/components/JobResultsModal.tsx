@@ -45,6 +45,131 @@ function kFormat(n?: number) {
   return String(v);
 }
 
+// Instagram Post Image Component with error handling
+function InstagramPostImage({ 
+  imageUrl, 
+  postUrl, 
+  caption, 
+  likesCount 
+}: { 
+  imageUrl: string | undefined; 
+  postUrl: string; 
+  caption?: string; 
+  likesCount?: number;
+}) {
+  const [imageError, setImageError] = useState(false);
+  const [useProxy, setUseProxy] = useState(false);
+
+  // Debug log
+  useEffect(() => {
+    console.log('📸 Instagram Post Image:', {
+      hasUrl: !!imageUrl,
+      url: imageUrl,
+      error: imageError,
+      useProxy
+    });
+  }, [imageUrl, imageError, useProxy]);
+
+  // Determine which URL to use
+  const finalImageUrl = imageUrl 
+    ? (useProxy ? `/api/proxy-image?url=${encodeURIComponent(imageUrl)}` : imageUrl)
+    : undefined;
+
+  return (
+    <a
+      href={postUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="aspect-square rounded-lg overflow-hidden bg-zinc-200 dark:bg-zinc-700 hover:opacity-80 transition-opacity relative group"
+      title={caption?.slice(0, 100) || "Instagram Post"}
+    >
+      {finalImageUrl && !imageError ? (
+        <img
+          src={finalImageUrl}
+          alt={caption?.slice(0, 30) || "Post"}
+          className="w-full h-full object-cover"
+          loading="lazy"
+          referrerPolicy="no-referrer"
+          onLoad={() => console.log('✅ Image loaded successfully:', finalImageUrl)}
+          onError={(e) => {
+            console.error('❌ Image failed to load:', finalImageUrl);
+            if (!useProxy && imageUrl) {
+              console.log('🔄 Trying with proxy...');
+              setUseProxy(true);
+            } else {
+              setImageError(true);
+            }
+          }}
+        />
+      ) : (
+        <div className="w-full h-full flex items-center justify-center bg-zinc-200 dark:bg-zinc-700">
+          <Image size={24} className="text-zinc-400 dark:text-zinc-500" />
+        </div>
+      )}
+      {likesCount && (
+        <div className="absolute bottom-0 left-0 right-0 bg-black/60 text-white text-xs p-1 flex items-center justify-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+          <Heart size={12} weight="fill" />
+          {typeof likesCount === 'number' ? kFormat(likesCount) : likesCount}
+        </div>
+      )}
+    </a>
+  );
+}
+
+// Instagram Profile Picture Component with error handling
+function InstagramProfilePic({ 
+  imageUrl, 
+  username 
+}: { 
+  imageUrl: string | undefined; 
+  username?: string;
+}) {
+  const [imageError, setImageError] = useState(false);
+  const [useProxy, setUseProxy] = useState(false);
+
+  // Debug log
+  useEffect(() => {
+    console.log('👤 Instagram Profile Pic:', {
+      hasUrl: !!imageUrl,
+      url: imageUrl,
+      error: imageError,
+      useProxy
+    });
+  }, [imageUrl, imageError, useProxy]);
+
+  // Determine which URL to use
+  const finalImageUrl = imageUrl 
+    ? (useProxy ? `/api/proxy-image?url=${encodeURIComponent(imageUrl)}` : imageUrl)
+    : undefined;
+
+  if (finalImageUrl && !imageError) {
+    return (
+      <img
+        src={finalImageUrl}
+        alt={username || "Profile"}
+        className="w-20 h-20 rounded-full object-cover border-4 border-white shadow-lg"
+        referrerPolicy="no-referrer"
+        onLoad={() => console.log('✅ Profile pic loaded successfully:', finalImageUrl)}
+        onError={(e) => {
+          console.error('❌ Profile pic failed to load:', finalImageUrl);
+          if (!useProxy && imageUrl) {
+            console.log('🔄 Trying profile pic with proxy...');
+            setUseProxy(true);
+          } else {
+            setImageError(true);
+          }
+        }}
+      />
+    );
+  }
+
+  return (
+    <div className="w-20 h-20 rounded-full bg-white/20 backdrop-blur flex items-center justify-center border-4 border-white">
+      <User size={32} className="text-white" />
+    </div>
+  );
+}
+
 export default function JobResultsModal({ 
   jobId, 
   jobTitle, 
@@ -287,17 +412,17 @@ export default function JobResultsModal({
         </div>
 
         {/* Metadata */}
-        {(resultDoc || propJobType) && (
-          <div className="px-6 py-3 bg-zinc-100 border-b border-zinc-200 flex flex-wrap gap-4 text-xs text-zinc-600">
-            <span><strong>Status:</strong> {resultDoc?.status || "—"}</span>
-            <span><strong>Tipo:</strong> {resultType || "—"}</span>
-            {resultDoc?.runId && <span><strong>Run ID:</strong> {resultDoc.runId}</span>}
-            {resultDoc?.datasetId && <span><strong>Dataset:</strong> {resultDoc.datasetId}</span>}
+        {(resultDoc || propJobType || metadata) && (
+          <div className="px-6 py-3 bg-gray-50 dark:bg-gray-700/50 border-b border-gray-200 dark:border-gray-700 flex flex-wrap gap-4 text-xs text-gray-600 dark:text-gray-400">
+            <span><strong className="text-gray-900 dark:text-gray-100">Status:</strong> {metadata?.status || resultDoc?.status || "—"}</span>
+            <span><strong className="text-gray-900 dark:text-gray-100">Tipo:</strong> {metadata?.type || resultType || "—"}</span>
+            {(metadata?.runId || resultDoc?.runId) && <span><strong className="text-gray-900 dark:text-gray-100">Run ID:</strong> {metadata?.runId || resultDoc?.runId}</span>}
+            {(metadata?.datasetId || resultDoc?.datasetId) && <span><strong className="text-gray-900 dark:text-gray-100">Dataset:</strong> {metadata?.datasetId || resultDoc?.datasetId}</span>}
           </div>
         )}
 
         {/* Content */}
-        <div className="flex-1 overflow-auto p-6">
+        <div className="flex-1 overflow-auto p-6 custom-scrollbar">
           {loading && (
             <div className="flex items-center justify-center py-12">
               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
@@ -529,17 +654,10 @@ export default function JobResultsModal({
                     {/* Profile Header */}
                     <div className="p-6 bg-gradient-to-r from-purple-500 via-pink-500 to-orange-400">
                       <div className="flex items-center gap-4">
-                        {profilePic ? (
-                          <img
-                            src={profilePic}
-                            alt={item.username || "Profile"}
-                            className="w-20 h-20 rounded-full object-cover border-4 border-white shadow-lg"
-                          />
-                        ) : (
-                          <div className="w-20 h-20 rounded-full bg-white/20 backdrop-blur flex items-center justify-center border-4 border-white">
-                            <User size={32} className="text-white" />
-                          </div>
-                        )}
+                        <InstagramProfilePic 
+                          imageUrl={profilePic} 
+                          username={item.username}
+                        />
                         <div className="text-white">
                           <div className="flex items-center gap-2">
                             <h3 className="text-xl font-bold">
@@ -596,29 +714,26 @@ export default function JobResultsModal({
 
                     {/* Latest Posts Preview */}
                     {latestPosts.length > 0 && (
-                      <div className="border-t border-zinc-200 p-4">
-                        <div className="flex items-center gap-2 mb-3 text-sm font-medium text-zinc-700">
+                      <div className="border-t border-zinc-200 dark:border-zinc-700 p-4 bg-zinc-50 dark:bg-zinc-800/50">
+                        <div className="flex items-center gap-2 mb-3 text-sm font-medium text-zinc-700 dark:text-zinc-300">
                           <Image size={16} />
-                          Últimos posts
+                          Últimos posts ({latestPosts.length})
                         </div>
                         <div className="grid grid-cols-3 gap-2">
-                          {latestPosts.map((post: any, postIdx: number) => (
-                            <a
-                              key={post.id || postIdx}
-                              href={post.url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="aspect-square rounded-lg overflow-hidden bg-zinc-100 hover:opacity-80 transition-opacity"
-                            >
-                              {post.displayUrl && (
-                                <img
-                                  src={post.displayUrl}
-                                  alt={post.caption?.slice(0, 30) || "Post"}
-                                  className="w-full h-full object-cover"
-                                />
-                              )}
-                            </a>
-                          ))}
+                          {latestPosts.map((post: any, postIdx: number) => {
+                            const imageUrl = post.displayUrl || post.thumbnailUrl || post.url;
+                            const postUrl = post.url || (post.shortCode ? `https://instagram.com/p/${post.shortCode}` : "#");
+                            
+                            return (
+                              <InstagramPostImage
+                                key={post.id || postIdx}
+                                imageUrl={imageUrl}
+                                postUrl={postUrl}
+                                caption={post.caption}
+                                likesCount={post.likesCount}
+                              />
+                            );
+                          })}
                         </div>
                       </div>
                     )}
@@ -646,54 +761,55 @@ export default function JobResultsModal({
               {items.map((item, idx) => (
                 <div
                   key={item.url || idx}
-                  className="p-4 rounded-xl border border-zinc-200 hover:border-zinc-300 hover:shadow-sm transition-all bg-white"
+                  className="flex flex-col p-5 rounded-2xl bg-white dark:bg-gray-800 shadow-[0_2px_12px_rgba(0,0,0,0.08)] dark:shadow-[0_2px_12px_rgba(0,0,0,0.3)] hover:shadow-[0_4px_20px_rgba(0,0,0,0.12)] dark:hover:shadow-[0_4px_20px_rgba(0,0,0,0.4)] transition-all"
                 >
-                  <div className="flex items-start justify-between gap-2">
-                    <h3 className="font-semibold text-zinc-900 line-clamp-2">
+                  <div className="flex items-start justify-between gap-2 mb-3">
+                    <h3 className="font-semibold text-gray-900 dark:text-gray-100 line-clamp-2 flex-1">
                       {item.title || "Sem nome"}
                     </h3>
                     {typeof item.totalScore === "number" && (
-                      <div className="flex items-center gap-1 flex-shrink-0">
-                        <Star size={16} weight="fill" className="text-yellow-500" />
-                        <span className="text-sm font-medium text-zinc-900">{item.totalScore}</span>
+                      <div className="flex items-center gap-1 flex-shrink-0 bg-yellow-50 dark:bg-yellow-900/20 px-2 py-1 rounded-lg">
+                        <Star size={14} weight="fill" className="text-yellow-500 dark:text-yellow-400" />
+                        <span className="text-sm font-bold text-gray-900 dark:text-gray-100">{item.totalScore}</span>
                         {typeof item.reviewsCount === "number" && (
-                          <span className="text-xs text-zinc-500">({item.reviewsCount})</span>
+                          <span className="text-xs text-gray-500 dark:text-gray-400">({item.reviewsCount})</span>
                         )}
                       </div>
                     )}
                   </div>
 
                   {item.categoryName && (
-                    <span className="inline-block mt-2 px-2 py-0.5 text-xs font-medium bg-blue-50 text-blue-700 rounded-full">
+                    <span className="inline-block mb-3 px-2.5 py-1 text-xs font-medium bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 rounded-full self-start">
                       {item.categoryName}
                     </span>
                   )}
 
-                  <div className="mt-3 space-y-1.5 text-sm text-zinc-600">
+                  <div className="flex-1 space-y-2 text-sm text-gray-600 dark:text-gray-400">
                     {(item.street || item.city) && (
                       <div className="flex items-start gap-2">
-                        <MapPin size={14} className="flex-shrink-0 mt-0.5" />
-                        <span className="line-clamp-2">
+                        <MapPin size={14} className="flex-shrink-0 mt-0.5 text-gray-500 dark:text-gray-400" />
+                        <span className="line-clamp-2 break-words">
                           {[item.street, item.city, item.state].filter(Boolean).join(", ")}
                         </span>
                       </div>
                     )}
                     {item.phone && (
                       <div className="flex items-center gap-2">
-                        <Phone size={14} />
-                        <a href={`tel:${item.phone}`} className="hover:text-blue-600">
+                        <Phone size={14} className="flex-shrink-0 text-gray-500 dark:text-gray-400" />
+                        <a href={`tel:${item.phone}`} className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
                           {item.phone}
                         </a>
                       </div>
                     )}
                     {item.website && (
                       <div className="flex items-center gap-2">
-                        <Globe size={14} />
+                        <Globe size={14} className="flex-shrink-0 text-gray-500 dark:text-gray-400" />
                         <a
                           href={item.website}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-blue-600 hover:underline truncate max-w-[200px]"
+                          className="text-blue-600 dark:text-blue-400 hover:underline truncate"
+                          title={item.website}
                         >
                           {item.website.replace(/^https?:\/\//, "").slice(0, 30)}...
                         </a>
@@ -702,32 +818,32 @@ export default function JobResultsModal({
                   </div>
 
                   {item.npsData && (
-                    <div className="mt-4 p-3 rounded-lg bg-zinc-50 border border-zinc-200">
+                    <div className="mt-4 p-3 rounded-lg bg-gray-50 dark:bg-gray-700/50 border border-gray-200 dark:border-gray-600">
                       <div className="flex items-center justify-between mb-2">
-                        <span className="text-xs font-semibold text-zinc-900 flex items-center gap-1">
-                          <Robot size={14} className="text-blue-600" />
+                        <span className="text-xs font-semibold text-gray-900 dark:text-gray-100 flex items-center gap-1">
+                          <Robot size={14} className="text-blue-600 dark:text-blue-400" />
                           Análise de NPS (IA)
                         </span>
                         <div className={`px-2 py-0.5 rounded text-xs font-bold ${
-                          item.npsData.nps_score >= 50 ? "bg-green-100 text-green-700" :
-                          item.npsData.nps_score >= 0 ? "bg-yellow-100 text-yellow-700" :
-                          "bg-red-100 text-red-700"
+                          item.npsData.nps_score >= 50 ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400" :
+                          item.npsData.nps_score >= 0 ? "bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400" :
+                          "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400"
                         }`}>
                           NPS: {item.npsData.nps_score}
                         </div>
                       </div>
                       
-                      <div className="flex gap-1 h-2 rounded-full overflow-hidden bg-zinc-200 mb-3">
-                        <div style={{ width: `${(item.npsData.promoters_count / (item.npsData.promoters_count + item.npsData.passives_count + item.npsData.detractors_count || 1)) * 100}%` }} className="bg-green-500" title="Promotores" />
-                        <div style={{ width: `${(item.npsData.passives_count / (item.npsData.promoters_count + item.npsData.passives_count + item.npsData.detractors_count || 1)) * 100}%` }} className="bg-yellow-400" title="Neutros" />
-                        <div style={{ width: `${(item.npsData.detractors_count / (item.npsData.promoters_count + item.npsData.passives_count + item.npsData.detractors_count || 1)) * 100}%` }} className="bg-red-500" title="Detratores" />
+                      <div className="flex gap-1 h-2 rounded-full overflow-hidden bg-gray-200 dark:bg-gray-600 mb-3">
+                        <div style={{ width: `${(item.npsData.promoters_count / (item.npsData.promoters_count + item.npsData.passives_count + item.npsData.detractors_count || 1)) * 100}%` }} className="bg-green-500 dark:bg-green-400" title="Promotores" />
+                        <div style={{ width: `${(item.npsData.passives_count / (item.npsData.promoters_count + item.npsData.passives_count + item.npsData.detractors_count || 1)) * 100}%` }} className="bg-yellow-400 dark:bg-yellow-500" title="Neutros" />
+                        <div style={{ width: `${(item.npsData.detractors_count / (item.npsData.promoters_count + item.npsData.passives_count + item.npsData.detractors_count || 1)) * 100}%` }} className="bg-red-500 dark:bg-red-400" title="Detratores" />
                       </div>
 
                       <div className="space-y-1">
                         {item.npsData.insights?.slice(0, 3).map((insight: string, i: number) => (
-                          <div key={i} className="flex items-start gap-1.5 text-xs text-zinc-600">
-                            <div className="w-1 h-1 rounded-full bg-blue-400 mt-1.5 flex-shrink-0" />
-                            <span>{insight}</span>
+                          <div key={i} className="flex items-start gap-1.5 text-xs text-gray-600 dark:text-gray-400">
+                            <div className="w-1 h-1 rounded-full bg-blue-400 dark:bg-blue-500 mt-1.5 flex-shrink-0" />
+                            <span className="break-words">{insight}</span>
                           </div>
                         ))}
                       </div>
@@ -739,7 +855,7 @@ export default function JobResultsModal({
                       href={item.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mt-4 block w-full py-2 px-4 bg-blue-600 text-white text-center text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors"
+                      className="mt-4 block w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 text-white text-center text-sm font-semibold rounded-lg transition-colors shadow-sm"
                     >
                       Ver no Google Maps
                     </a>
@@ -880,7 +996,7 @@ export default function JobResultsModal({
                   key={idx}
                   className="p-4 rounded-xl border border-zinc-200 bg-white"
                 >
-                  <pre className="text-xs overflow-auto max-h-64 whitespace-pre-wrap">
+                  <pre className="text-xs overflow-auto max-h-64 whitespace-pre-wrap custom-scrollbar">
                     {JSON.stringify(item, null, 2)}
                   </pre>
                 </div>

@@ -36,7 +36,7 @@ export function AnalysisReport({ content }: AnalysisReportProps) {
             ),
             
             // Tabelas
-            table: ({node, ...props}) => <div className="overflow-x-auto my-6"><table className="min-w-full divide-y divide-gray-200 border border-gray-200 rounded-lg" {...props} /></div>,
+            table: ({node, ...props}) => <div className="overflow-x-auto my-6 custom-scrollbar"><table className="min-w-full divide-y divide-gray-200 border border-gray-200 rounded-lg" {...props} /></div>,
             thead: ({node, ...props}) => <thead className="bg-gray-50" {...props} />,
             th: ({node, ...props}) => <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider" {...props} />,
             td: ({node, ...props}) => <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 border-t border-gray-100" {...props} />,

@@ -45,7 +45,7 @@ export function YoutubeAnalysisDashboard({ content, onClose }: YoutubeAnalysisDa
   if (!isJson || !data) {
     return (
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-        <div className="w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white dark:bg-gray-800 p-6 shadow-xl">
+        <div className="w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white dark:bg-gray-800 p-6 shadow-xl custom-scrollbar">
           <div className="mb-4 flex items-center justify-between border-b border-gray-200 dark:border-gray-700 pb-4">
             <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100">Relatório de Análise</h2>
             <button 
@@ -97,7 +97,7 @@ export function YoutubeAnalysisDashboard({ content, onClose }: YoutubeAnalysisDa
           </div>
         </div>
 
-        <div className="flex-1 overflow-auto p-6 space-y-6">
+        <div className="flex-1 overflow-auto p-6 space-y-6 custom-scrollbar">
           
           {/* KPI Cards */}
           {summary && (

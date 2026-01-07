@@ -124,7 +124,7 @@ export default function JobDetailsPage({ params }: { params: Promise<{ jobId: st
               <ArrowLeft size={24} className="text-gray-600 dark:text-gray-400" />
             </Link>
             <div>
-              <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Job Details</h1>
+              <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Detalhes da Tarefa</h1>
               <p className="text-sm text-gray-500 dark:text-gray-400">ID: {jobId}</p>
             </div>
           </div>
@@ -206,7 +206,7 @@ export default function JobDetailsPage({ params }: { params: Promise<{ jobId: st
                   </div>
                   
                   {/* Conteúdo com Scroll */}
-                  <div className="flex-1 overflow-y-auto bg-gray-50 p-6">
+                  <div className="flex-1 overflow-y-auto bg-gray-50 p-6 custom-scrollbar">
                     <CommentsAnalysisReport data={commentsReport} />
                   </div>
                 </div>
@@ -214,20 +214,20 @@ export default function JobDetailsPage({ params }: { params: Promise<{ jobId: st
             )}
 
             {/* Content */}
-            <div className="rounded-2xl border bg-white p-6 shadow-sm">
-              <h2 className="text-lg font-semibold text-zinc-900 mb-4">Results</h2>
+            <div className="rounded-2xl bg-white dark:bg-gray-800 p-6 shadow-[0_4px_20px_rgba(0,0,0,0.08)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)]">
+              <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">Results</h2>
               
-              {loading && <p className="text-gray-500">Loading results...</p>}
-              {error && <p className="text-red-500">Error: {error}</p>}
+              {loading && <p className="text-gray-500 dark:text-gray-400">Loading results...</p>}
+              {error && <p className="text-red-500 dark:text-red-400">Error: {error}</p>}
               
               {!loading && !error && items.length === 0 && (
-                <p className="text-gray-500">No results found for this job.</p>
+                <p className="text-gray-500 dark:text-gray-400">Nenhum resultado encontrado para esta tarefa.</p>
               )}
 
               {!loading && items.length > 0 && (
-                <div className="overflow-x-auto">
+                <div className="overflow-x-auto -mx-6 px-6 custom-scrollbar">
                   <table className="w-full text-sm text-left">
-                    <thead className="bg-gray-50 border-b border-gray-200">
+                    <thead className="bg-gray-50 dark:bg-gray-700/50 border-b border-gray-200 dark:border-gray-700">
                       <tr>
                         <th className="py-3 px-4 font-semibold text-gray-600 dark:text-gray-400 w-16">Image</th>
                         <th className="py-3 px-4 font-semibold text-gray-600 dark:text-gray-400">Title</th>

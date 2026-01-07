@@ -1,4 +1,5 @@
 "use client";
+import { formatDate } from "@/utils/dateFormatter";
 import { useEffect, useMemo, useState } from "react";
 import Sidebar from "@/components/Sidebar";
 import { Sun, Moon, TrendUp, Wallet as WalletIcon, Briefcase, ChartLine } from "@phosphor-icons/react";
@@ -118,18 +119,6 @@ export default function WalletPage() {
     [transactions, page, pageSize]
   );
 
-  const formatDate = (dateVal: number) => {
-    if (!dateVal) return "—";
-    const date = new Date(dateVal);
-    return isNaN(date.getTime()) ? "—" : date.toLocaleString('pt-BR', { 
-      day: '2-digit', 
-      month: '2-digit', 
-      year: 'numeric', 
-      hour: '2-digit', 
-      minute: '2-digit' 
-    });
-  };
-
   const formatCost = (cost: number) => {
     return cost.toFixed(4) + " CUs";
   };
@@ -188,9 +177,9 @@ export default function WalletPage() {
                     <Briefcase size={24} className="text-green-600 dark:text-green-400" weight="fill" />
                   </div>
                 </div>
-                <div className="text-sm text-gray-600 dark:text-gray-400 mb-1">Total de Jobs</div>
+                <div className="text-sm text-gray-600 dark:text-gray-400 mb-1">Total de Tarefas</div>
                 <div className="text-2xl font-bold text-gray-900 dark:text-gray-100">{totalJobs}</div>
-                <div className="text-xs text-gray-500 dark:text-gray-500 mt-2">Jobs executados</div>
+                <div className="text-xs text-gray-500 dark:text-gray-500 mt-2">Tarefas executadas</div>
               </div>
 
               {/* Average Cost per Job */}
@@ -202,7 +191,7 @@ export default function WalletPage() {
                 </div>
                 <div className="text-sm text-gray-600 dark:text-gray-400 mb-1">Custo Médio</div>
                 <div className="text-2xl font-bold text-gray-900 dark:text-gray-100">{avgCostPerJob.toFixed(4)} CUs</div>
-                <div className="text-xs text-gray-500 dark:text-gray-500 mt-2">Por job</div>
+                <div className="text-xs text-gray-500 dark:text-gray-500 mt-2">Por tarefa</div>
               </div>
 
               {/* Most Used Scraper */}
@@ -229,7 +218,7 @@ export default function WalletPage() {
                   <div key={item.scraper} className="p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
                     <div className="text-sm font-medium text-gray-900 dark:text-gray-100 mb-2">{item.scraper}</div>
                     <div className="text-xs text-gray-600 dark:text-gray-400 mb-1">
-                      Jobs: <span className="font-semibold text-gray-900 dark:text-gray-100">{item.jobCount}</span>
+                      Tarefas: <span className="font-semibold text-gray-900 dark:text-gray-100">{item.jobCount}</span>
                     </div>
                     <div className="text-xs text-gray-600 dark:text-gray-400">
                       Custo: <span className="font-semibold text-blue-600 dark:text-blue-400">{item.totalCost.toFixed(4)} CUs</span>
@@ -249,7 +238,7 @@ export default function WalletPage() {
               <div className="flex items-center justify-between mb-4">
                 <div>
                   <div className="text-lg font-semibold text-gray-900 dark:text-gray-100">Histórico de Transações</div>
-                  <div className="text-sm text-gray-600 dark:text-gray-400">Todos os jobs executados</div>
+                  <div className="text-sm text-gray-600 dark:text-gray-400">Todas as tarefas executadas</div>
                 </div>
               </div>
               
@@ -263,12 +252,12 @@ export default function WalletPage() {
               
               {!loading && transactions.length > 0 && (
                 <>
-                  <div className="overflow-x-auto -mx-6 px-6">
+                  <div className="overflow-x-auto -mx-6 px-6 custom-scrollbar">
                     <table className="w-full text-sm">
                       <thead>
                         <tr className="border-b border-gray-200 dark:border-gray-700">
                           <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">Scraper</th>
-                          <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">Job</th>
+                          <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">Tarefa</th>
                           <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">Data</th>
                           <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">Custo</th>
                           <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">Status</th>

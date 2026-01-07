@@ -1,10 +1,12 @@
 "use client";
+import { formatDate } from "@/utils/dateFormatter";
 import Sidebar from "@/components/Sidebar";
 import { useEffect, useMemo, useState } from "react";
 import { MagnifyingGlass, PlusCircle, Trash, Eye, Sun, Moon } from "@phosphor-icons/react";
 import NotificationsBell from "@/components/NotificationsBell";
 import UserAvatar from "@/components/UserAvatar";
 import JobResultsModal from "@/components/JobResultsModal";
+import LoadingOverlay from "@/components/LoadingOverlay";
 import { useAuth } from "@/stores/auth";
 import { useJobs, JobItem } from "@/stores/jobs";
 import { createGoogleMapsJob } from "@/actions/scrapers/googleMaps";
@@ -57,6 +59,7 @@ export default function GoogleMapsPage() {
   const [jobTitle, setJobTitle] = useState("");
   const [jobError, setJobError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [isLoadingTask, setIsLoadingTask] = useState(false);
   const [submitResult, setSubmitResult] = useState<string | null>(null);
 
   // Results Modal State
@@ -93,13 +96,6 @@ export default function GoogleMapsPage() {
   const totalPages = Math.max(1, Math.ceil(filteredJobs.length / pageSize));
   const pageItems = useMemo(() => filteredJobs.slice((page - 1) * pageSize, (page - 1) * pageSize + pageSize), [filteredJobs, page, pageSize]);
 
-  const formatDate = (dateVal: string | number) => {
-    if (!dateVal) return "—";
-    const num = Number(dateVal);
-    // If it's a number (timestamp), use it. If NaN, assume ISO string.
-    const date = !isNaN(num) ? new Date(num) : new Date(dateVal);
-    return isNaN(date.getTime()) ? "Invalid Date" : date.toLocaleString();
-  };
 
   useEffect(() => { setPage(1); }, [mapsJobs.length]);
 
@@ -141,7 +137,7 @@ export default function GoogleMapsPage() {
                 <input
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search jobs..."
+                  placeholder="Buscar tarefas..."
                   className="w-full pl-9 pr-4 py-2.5 border border-gray-200 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder:text-gray-500 dark:placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 />
               </div>
@@ -157,14 +153,14 @@ export default function GoogleMapsPage() {
           <div className="mt-6 rounded-2xl bg-white dark:bg-gray-800 p-6 shadow-[0_4px_20px_rgba(0,0,0,0.08)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)]">
             <div className="flex items-center justify-between">
               <div>
-                <div className="text-lg font-semibold text-gray-900 dark:text-gray-100">Jobs Solicitados</div>
-                <div className="text-sm text-gray-600 dark:text-gray-400">Histórico de jobs do Google Maps.</div>
+                <div className="text-lg font-semibold text-gray-900 dark:text-gray-100">Tarefas Solicitadas</div>
+                <div className="text-sm text-gray-600 dark:text-gray-400">Histórico de tarefas do Google Maps.</div>
               </div>
             </div>
             {jobsError && (
               <div className="mt-4 rounded-lg border-0 bg-red-50 dark:bg-red-900/20 p-3 text-sm text-red-700 dark:text-red-400 shadow-sm">{jobsError}</div>
             )}
-            <div className="mt-4 overflow-x-auto -mx-6 px-6">
+            <div className="mt-4 overflow-x-auto -mx-6 px-6 custom-scrollbar">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-gray-200 dark:border-gray-700">
@@ -181,7 +177,7 @@ export default function GoogleMapsPage() {
                     <tr><td className="py-3 px-4 text-gray-600 dark:text-gray-400" colSpan={6}>Carregando...</td></tr>
                   )}
                   {!jobsLoading && filteredJobs.length === 0 && (
-                    <tr><td className="py-3 px-4 text-gray-600 dark:text-gray-400" colSpan={6}>Nenhum job encontrado.</td></tr>
+                    <tr><td className="py-3 px-4 text-gray-600 dark:text-gray-400" colSpan={6}>Nenhuma tarefa encontrada.</td></tr>
                   )}
                   {!jobsLoading && pageItems.map((j) => {
                     const terms = j.payload?.searchStringsArray ? (j.payload.searchStringsArray as string[]).join(", ") : "";
@@ -227,10 +223,10 @@ export default function GoogleMapsPage() {
 
           {showForm && (
       <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-        <div className="w-full max-w-2xl rounded-2xl bg-white dark:bg-gray-800 p-8 shadow-2xl overflow-y-auto max-h-[90vh] border border-gray-200 dark:border-gray-700">
+        <div className="w-full max-w-2xl rounded-2xl bg-white dark:bg-gray-800 p-8 shadow-2xl overflow-y-auto max-h-[90vh] border border-gray-200 dark:border-gray-700 custom-scrollbar">
           <div className="flex items-center justify-between mb-6">
             <div>
-              <div className="text-2xl font-bold text-gray-900 dark:text-gray-100">Novo Job Google Maps</div>
+              <div className="text-2xl font-bold text-gray-900 dark:text-gray-100">Nova Tarefa Google Maps</div>
               <div className="text-sm text-gray-600 dark:text-gray-400 mt-1">Configure a busca de locais</div>
             </div>
             <button 
@@ -242,14 +238,14 @@ export default function GoogleMapsPage() {
           </div>
           <div className="space-y-6">
             <div>
-              <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Título do Job</label>
+              <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Título da Tarefa</label>
               <input
                 value={jobTitle}
                 onChange={(e) => { setJobTitle(e.target.value); if (jobError) setJobError(""); }}
                 placeholder="Ex.: Restaurantes em BH"
                 className="w-full rounded-lg border border-gray-300 dark:border-gray-600 px-4 py-3 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder:text-gray-500 dark:placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
               />
-              <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">Identificação interna para este job</p>
+              <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">Identificação interna para esta tarefa</p>
               {jobError && <p className="mt-2 text-xs text-red-600 dark:text-red-400 font-medium">{jobError}</p>}
             </div>
 
@@ -500,15 +496,15 @@ export default function GoogleMapsPage() {
                   } catch (err: any) {
                     const errMsg = String(err?.message ?? err);
                     setJobError(errMsg);
-                    toast.error(`Erro ao criar job: ${errMsg}`);
+                    toast.error(`Erro ao criar tarefa: ${errMsg}`);
                   } finally { setSubmitting(false); }
                 }}
-              >{submitting ? "Processando..." : "Criar Job"}</button>
+              >{submitting ? "Processando..." : "Criar Tarefa"}</button>
             </div>
             
             <div className="mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
               <div className="text-xs font-semibold text-gray-700 dark:text-gray-300 mb-3">Preview da Configuração:</div>
-              <pre className="max-h-40 overflow-auto rounded-lg bg-gray-50 dark:bg-gray-900 p-4 text-xs text-gray-800 dark:text-gray-300 border border-gray-200 dark:border-gray-700 font-mono">{JSON.stringify(payload, null, 2)}</pre>
+              <pre className="max-h-40 overflow-auto rounded-lg bg-gray-50 dark:bg-gray-900 p-4 text-xs text-gray-800 dark:text-gray-300 border border-gray-200 dark:border-gray-700 font-mono custom-scrollbar">{JSON.stringify(payload, null, 2)}</pre>
             </div>
             {submitResult && <div className="mt-4 rounded-lg border border-green-300 dark:border-green-700 bg-green-50 dark:bg-green-900/20 p-4 text-sm text-green-700 dark:text-green-400 font-medium">{submitResult}</div>}
           </div>
@@ -532,6 +528,9 @@ export default function GoogleMapsPage() {
           datasetId: jobResults[0]?.datasetId,
         }}
       />
+      
+      {/* Loading Overlay */}
+      <LoadingOverlay isOpen={isLoadingTask} message="Processando tarefa do Google Maps..." />
         </div>
       </div>
       </div>
