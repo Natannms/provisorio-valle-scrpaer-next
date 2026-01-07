@@ -346,14 +346,14 @@ export default function JobResultsModal({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-      <div className="w-full max-w-7xl rounded-2xl bg-white shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+      <div className="w-full max-w-7xl rounded-2xl bg-white dark:bg-gray-800 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-200 bg-zinc-50">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-200 dark:border-gray-700 bg-zinc-50 dark:bg-gray-800">
           <div>
-            <h2 className="text-lg font-semibold text-zinc-900">
+            <h2 className="text-lg font-semibold text-zinc-900 dark:text-gray-100">
               {jobTitle || "Resultados do Job"}
             </h2>
-            <p className="text-sm text-zinc-500">
+            <p className="text-sm text-zinc-500 dark:text-gray-400">
               {items.length} {items.length === 1 ? "item" : "itens"} encontrado{items.length !== 1 ? "s" : ""}
             </p>
           </div>
@@ -381,9 +381,9 @@ export default function JobResultsModal({
             )}
             <button
               onClick={onClose}
-              className="p-2 rounded-lg hover:bg-zinc-200 transition-colors"
+              className="p-2 rounded-lg hover:bg-zinc-200 dark:hover:bg-gray-700 transition-colors"
             >
-              <X size={20} className="text-zinc-600" />
+              <X size={20} className="text-zinc-600 dark:text-gray-400" />
             </button>
           </div>
         </div>
@@ -399,22 +399,22 @@ export default function JobResultsModal({
         )}
 
         {/* Content */}
-        <div className="flex-1 overflow-auto p-6 custom-scrollbar">
+        <div className="flex-1 overflow-auto p-6 custom-scrollbar bg-white dark:bg-gray-800">
           {loading && (
             <div className="flex items-center justify-center py-12">
               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-              <span className="ml-3 text-zinc-600">Carregando resultados...</span>
+              <span className="ml-3 text-zinc-600 dark:text-gray-400">Carregando resultados...</span>
             </div>
           )}
 
           {error && (
-            <div className="rounded-md border border-red-300 bg-red-50 p-4 text-sm text-red-700">
+            <div className="rounded-md border border-red-300 dark:border-red-700 bg-red-50 dark:bg-red-900/20 p-4 text-sm text-red-700 dark:text-red-400">
               {error}
             </div>
           )}
 
           {!loading && !error && items.length === 0 && (
-            <div className="text-center py-12 text-zinc-500">
+            <div className="text-center py-12 text-zinc-500 dark:text-gray-400">
               Nenhum resultado encontrado para este job.
             </div>
           )}
@@ -536,7 +536,7 @@ export default function JobResultsModal({
                   return (
                     <div
                       key={comment.id || idx}
-                      className="p-4 rounded-xl border border-zinc-200 hover:border-zinc-300 transition-all bg-white"
+                      className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-700 hover:border-zinc-300 dark:hover:border-zinc-600 transition-all bg-white dark:bg-gray-800"
                     >
                       {/* Header do comentário */}
                       <div className="flex items-start gap-3">
@@ -553,27 +553,27 @@ export default function JobResultsModal({
                         )}
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="font-semibold text-zinc-900 text-sm">
+                            <span className="font-semibold text-zinc-900 dark:text-gray-100 text-sm">
                               {ownerName || ownerUsername || "Usuário"}
                             </span>
                             {isVerified && (
                               <CheckCircle size={14} weight="fill" className="text-blue-500" />
                             )}
                             {isPrivate && (
-                              <Lock size={12} className="text-zinc-400" />
+                              <Lock size={12} className="text-zinc-400 dark:text-zinc-500" />
                             )}
                             {ownerUsername && ownerName && (
-                              <span className="text-xs text-zinc-500">@{ownerUsername}</span>
+                              <span className="text-xs text-zinc-500 dark:text-gray-400">@{ownerUsername}</span>
                             )}
                           </div>
                           
                           {/* Texto do comentário */}
-                          <p className="mt-1 text-sm text-zinc-700 whitespace-pre-wrap break-words">
+                          <p className="mt-1 text-sm text-zinc-700 dark:text-gray-300 whitespace-pre-wrap break-words">
                             {comment.text}
                           </p>
 
                           {/* Metadata */}
-                          <div className="mt-2 flex items-center gap-4 text-xs text-zinc-500">
+                          <div className="mt-2 flex items-center gap-4 text-xs text-zinc-500 dark:text-gray-400">
                             {timestamp && (
                               <span className="flex items-center gap-1">
                                 <Clock size={12} />
@@ -602,7 +602,7 @@ export default function JobResultsModal({
                           href={comment.commentUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="mt-3 inline-flex items-center gap-1 text-xs text-blue-600 hover:text-blue-800 hover:underline"
+                          className="mt-3 inline-flex items-center gap-1 text-xs text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 hover:underline"
                         >
                           <Link size={12} />
                           Ver comentário no Instagram
@@ -626,7 +626,7 @@ export default function JobResultsModal({
                 return (
                   <div
                     key={item.id || item.username || idx}
-                    className="rounded-xl border border-zinc-200 overflow-hidden bg-white"
+                    className="rounded-xl border border-zinc-200 dark:border-zinc-700 overflow-hidden bg-white dark:bg-gray-800"
                   >
                     {/* Profile Header */}
                     <div className="p-6 bg-gradient-to-r from-purple-500 via-pink-500 to-orange-400">
@@ -654,26 +654,26 @@ export default function JobResultsModal({
 
                     {/* Stats */}
                     {hasStats && (
-                      <div className="grid grid-cols-3 divide-x divide-zinc-200 border-b border-zinc-200">
+                      <div className="grid grid-cols-3 divide-x divide-zinc-200 dark:divide-zinc-700 border-b border-zinc-200 dark:border-zinc-700 bg-white dark:bg-gray-800">
                         <div className="py-4 text-center">
-                          <div className="text-xl font-bold text-zinc-900">{kFormat(item.postsCount)}</div>
-                          <div className="text-xs text-zinc-500">posts</div>
+                          <div className="text-xl font-bold text-zinc-900 dark:text-gray-100">{kFormat(item.postsCount)}</div>
+                          <div className="text-xs text-zinc-500 dark:text-gray-400">posts</div>
                         </div>
                         <div className="py-4 text-center">
-                          <div className="text-xl font-bold text-zinc-900">{kFormat(item.followersCount)}</div>
-                          <div className="text-xs text-zinc-500">seguidores</div>
+                          <div className="text-xl font-bold text-zinc-900 dark:text-gray-100">{kFormat(item.followersCount)}</div>
+                          <div className="text-xs text-zinc-500 dark:text-gray-400">seguidores</div>
                         </div>
                         <div className="py-4 text-center">
-                          <div className="text-xl font-bold text-zinc-900">{kFormat(item.followsCount)}</div>
-                          <div className="text-xs text-zinc-500">seguindo</div>
+                          <div className="text-xl font-bold text-zinc-900 dark:text-gray-100">{kFormat(item.followsCount)}</div>
+                          <div className="text-xs text-zinc-500 dark:text-gray-400">seguindo</div>
                         </div>
                       </div>
                     )}
 
                     {/* Biography */}
-                    <div className="p-4">
+                    <div className="p-4 bg-white dark:bg-gray-800">
                       {item.biography && (
-                        <p className="text-sm text-zinc-700 whitespace-pre-line mb-3">{item.biography}</p>
+                        <p className="text-sm text-zinc-700 dark:text-gray-300 whitespace-pre-line mb-3">{item.biography}</p>
                       )}
                       
                       {item.externalUrl && (
@@ -681,7 +681,7 @@ export default function JobResultsModal({
                           href={item.externalUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-sm text-blue-600 hover:underline"
+                          className="inline-flex items-center gap-1 text-sm text-blue-600 dark:text-blue-400 hover:underline"
                         >
                           <Link size={14} />
                           {item.externalUrl.replace(/^https?:\/\//, "").slice(0, 40)}
@@ -980,16 +980,6 @@ export default function JobResultsModal({
               ))}
             </div>
           )}
-        </div>
-
-        {/* Footer */}
-        <div className="px-6 py-4 border-t border-zinc-200 bg-zinc-50 flex justify-end">
-          <button
-            onClick={onClose}
-            className="px-4 py-2 rounded-lg border border-zinc-300 text-sm font-medium text-zinc-700 hover:bg-zinc-100 transition-colors"
-          >
-            Fechar
-          </button>
         </div>
       </div>
       <AiAnalysisModal
