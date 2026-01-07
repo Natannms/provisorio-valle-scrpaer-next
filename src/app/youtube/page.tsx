@@ -1,7 +1,7 @@
 "use client";
 import Sidebar from "@/components/Sidebar";
 import { useEffect, useMemo, useState } from "react";
-import { MagnifyingGlass, PlusCircle, Eye, Sun, Moon } from "@phosphor-icons/react";
+import { MagnifyingGlass, PlusCircle, Eye, Sun, Moon, Envelope } from "@phosphor-icons/react";
 import NotificationsBell from "@/components/NotificationsBell";
 import UserAvatar from "@/components/UserAvatar";
 import JobResultsModal from "@/components/JobResultsModal";
@@ -10,11 +10,6 @@ import { useYoutube } from "@/stores/youtube";
 import { useJobs, JobItem } from "@/stores/jobs";
 import { useTheme } from "@/hooks/useTheme";
 import Link from "next/link";
-import { MagnifyingGlass, Envelope, PlusCircle, Eye } from "@phosphor-icons/react";
-import NotificationsBell from "@/components/NotificationsBell";
-import { useAuth } from "@/stores/auth";
-import { useYoutube } from "@/stores/youtube";
-import { useJobs } from "@/stores/jobs";
 
 function kFormat(n?: number) {
   const v = typeof n === "number" ? n : 0;
@@ -427,6 +422,8 @@ export default function YoutubePage() {
         </div>
       </div>
     )}
+    </div>
+    </div>
     </div>
   );
 }
