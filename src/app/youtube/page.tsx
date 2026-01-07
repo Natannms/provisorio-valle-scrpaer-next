@@ -131,53 +131,49 @@ export default function YoutubePage() {
         </div>
 
         <div className="p-8">
-          <div className="flex items-center gap-3 mb-6">
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Analysis Result</h1>
-            <span className="rounded-lg border-0 shadow-sm ring-1 ring-inset ring-gray-300 dark:ring-gray-600 px-2 py-1 text-xs text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700">User: {userId || ""}</span>
-          </div>
-          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-5">
-            <div className="rounded-2xl bg-white dark:bg-gray-800 p-4 shadow-[0_2px_8px_rgba(0,0,0,0.08)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.3)]">
-              <div className="text-sm text-gray-600 dark:text-gray-400">Total Videos</div>
-              <div className="mt-1 text-2xl font-bold text-gray-900 dark:text-gray-100">{totalVideos}</div>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+            <div className="rounded-2xl bg-white dark:bg-gray-800 p-6 shadow-[0_2px_8px_rgba(0,0,0,0.08)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.3)]">
+              <div className="text-sm text-gray-600 dark:text-gray-400 mb-2">Total Videos</div>
+              <div className="text-3xl font-bold text-gray-900 dark:text-gray-100 mb-1">{totalVideos}</div>
               <div className="text-xs text-gray-500 dark:text-gray-500">Total videos analyzed</div>
             </div>
-            <div className="rounded-2xl bg-white dark:bg-gray-800 p-4 shadow-[0_2px_8px_rgba(0,0,0,0.08)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.3)]">
-              <div className="text-sm text-gray-600 dark:text-gray-400">Total Views</div>
-              <div className="mt-1 text-2xl font-bold text-gray-900 dark:text-gray-100">{kFormat(totalViews)}</div>
+            <div className="rounded-2xl bg-white dark:bg-gray-800 p-6 shadow-[0_2px_8px_rgba(0,0,0,0.08)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.3)]">
+              <div className="text-sm text-gray-600 dark:text-gray-400 mb-2">Total Views</div>
+              <div className="text-3xl font-bold text-gray-900 dark:text-gray-100 mb-1">{kFormat(totalViews)}</div>
               <div className="text-xs text-gray-500 dark:text-gray-500">Across all videos</div>
             </div>
-            <div className="rounded-2xl bg-white dark:bg-gray-800 p-4 shadow-[0_2px_8px_rgba(0,0,0,0.08)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.3)]">
-              <div className="text-sm text-gray-600 dark:text-gray-400">Total Likes</div>
-              <div className="mt-1 text-2xl font-bold text-gray-900 dark:text-gray-100">{kFormat(totalLikes)}</div>
+            <div className="rounded-2xl bg-white dark:bg-gray-800 p-6 shadow-[0_2px_8px_rgba(0,0,0,0.08)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.3)]">
+              <div className="text-sm text-gray-600 dark:text-gray-400 mb-2">Total Likes</div>
+              <div className="text-3xl font-bold text-gray-900 dark:text-gray-100 mb-1">{kFormat(totalLikes)}</div>
               <div className="text-xs text-gray-500 dark:text-gray-500">Across all videos</div>
             </div>
-            <div className="rounded-2xl bg-white dark:bg-gray-800 p-4 shadow-[0_2px_8px_rgba(0,0,0,0.08)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.3)]">
-              <div className="text-sm text-gray-600 dark:text-gray-400">Average Views</div>
-              <div className="mt-1 text-2xl font-bold text-gray-900 dark:text-gray-100">{kFormat(avgViews)}</div>
+            <div className="rounded-2xl bg-white dark:bg-gray-800 p-6 shadow-[0_2px_8px_rgba(0,0,0,0.08)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.3)]">
+              <div className="text-sm text-gray-600 dark:text-gray-400 mb-2">Average Views</div>
+              <div className="text-3xl font-bold text-gray-900 dark:text-gray-100 mb-1">{kFormat(avgViews)}</div>
               <div className="text-xs text-gray-500 dark:text-gray-500">Per video in this set</div>
             </div>
-            <div className="rounded-2xl bg-white dark:bg-gray-800 p-4 shadow-[0_2px_8px_rgba(0,0,0,0.08)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.3)]">
-              <div className="text-sm text-gray-600 dark:text-gray-400">Request Cost</div>
-              <div className="mt-1 text-2xl font-bold text-gray-900 dark:text-gray-100">{brl(requestCost)}</div>
+            <div className="rounded-2xl bg-white dark:bg-gray-800 p-6 shadow-[0_2px_8px_rgba(0,0,0,0.08)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.3)]">
+              <div className="text-sm text-gray-600 dark:text-gray-400 mb-2">Request Cost</div>
+              <div className="text-3xl font-bold text-gray-900 dark:text-gray-100 mb-1">{brl(requestCost)}</div>
               <div className="text-xs text-gray-500 dark:text-gray-500">Sum of recorded costs</div>
             </div>
           </div>
 
-          <div>
+          <div className="mt-6">
             <div className="flex items-center gap-4">
-              <div className="relative flex-1">
-                <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+              <div className="relative flex-1 min-w-0">
+                <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500" size={18} />
                 <input
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Search"
-                  className="w-full pl-9 pr-4 py-2.5 border border-gray-200 rounded-lg bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="w-full pl-9 pr-4 py-2.5 border border-gray-200 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder:text-gray-500 dark:placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 />
               </div>
-              <button className="p-2.5 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors">
+              <button className="p-2.5 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors flex-shrink-0">
                 <MagnifyingGlass size={18} />
               </button>
-              <button onClick={() => setShowForm(true)} className="p-2.5 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors">
+              <button onClick={() => setShowForm(true)} className="p-2.5 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors flex-shrink-0">
                 <PlusCircle size={18} />
               </button>
             </div>
