@@ -49,7 +49,7 @@ export default function PriceChart({ data }: PriceChartProps) {
           <Tooltip 
             contentStyle={{ backgroundColor: "#fff", borderRadius: "8px", border: "1px solid #e5e7eb", fontSize: "12px" }}
             labelFormatter={(label, payload) => payload[0]?.payload.fullDate}
-            formatter={(value: number) => [`R$ ${value.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`, "Preço"]}
+            formatter={(value: number | undefined) => [`R$ ${(value || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`, "Preço"]}
           />
           <Area 
             type="monotone" 

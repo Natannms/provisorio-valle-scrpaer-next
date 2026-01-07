@@ -1,9 +1,10 @@
 "use client";
 import Sidebar from "@/components/Sidebar";
 import NotificationsBell from "@/components/NotificationsBell";
+import UserAvatar from "@/components/UserAvatar";
 import { useScraperResults } from "@/stores/scraperResults";
 import { useEffect, use, useState } from "react";
-import { ArrowLeft, ChartBar, ChatCircleText } from "@phosphor-icons/react";
+import { ArrowLeft, ChartBar, ChatCircleText, Moon, Sun } from "@phosphor-icons/react";
 import Link from "next/link";
 import { analyzeVideoCommentsAction } from "@/actions/scrapers/comments";
 import { generateAnalysisAction } from "@/actions/analysis/generate";
@@ -11,6 +12,7 @@ import { AnalysisReport } from "@/components/AnalysisReport";
 import { CommentsAnalysisReport } from "@/components/CommentsAnalysisReport";
 import { useAnalyses } from "@/stores/analyses";
 import { useCommentsAnalyses } from "@/stores/commentsAnalyses";
+import { useTheme } from "@/hooks/useTheme";
 
 // Helper to format large numbers
 function kFormat(n?: number) {
@@ -107,43 +109,49 @@ export default function JobDetailsPage({ params }: { params: Promise<{ jobId: st
     }
   }, [jobId, subscribeToResult, subscribeToAnalysis]);
 
-  const rawResult = currentResult?.result;
-  const items = Array.isArray(rawResult) 
-    ? rawResult.filter((video: any) => video && video.title && video.url)
-    : [];
+  const items = currentResult?.result || [];
+  const { theme, toggleTheme } = useTheme();
 
   return (
-    <div className="min-h-screen bg-zinc-50">
+    <div className="min-h-screen bg-gray-100 dark:bg-gray-900">
       <div className="grid grid-cols-1 md:grid-cols-[256px_minmax(0,1fr)]">
         <Sidebar />
-        <div className="px-6 py-8">
-          <div className="max-w-6xl mx-auto">
-            {/* Header */}
-            <div className="mb-6 flex items-center justify-between">
-              <div className="flex items-center gap-4">
-                <Link href="/youtube" className="p-2 hover:bg-gray-200 rounded-full transition-colors">
-                  <ArrowLeft size={24} className="text-gray-600" />
-                </Link>
-                <div>
-                  <h1 className="text-2xl font-bold text-zinc-900">Job Details</h1>
-                  <p className="text-sm text-zinc-500">ID: {jobId}</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-4">
-                <NotificationsBell />
-                <div className="flex items-center gap-3 pl-4 border-l border-gray-200">
-                  <div className="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center text-white font-semibold">MA</div>
-                </div>
-              </div>
+        <div>
+        <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-6 py-4 flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <Link href="/youtube" className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-full transition-colors">
+              <ArrowLeft size={24} className="text-gray-600 dark:text-gray-400" />
+            </Link>
+            <div>
+              <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Job Details</h1>
+              <p className="text-sm text-gray-500 dark:text-gray-400">ID: {jobId}</p>
             </div>
+          </div>
+          <div className="flex items-center gap-4">
+            <button 
+              onClick={toggleTheme}
+              className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
+              title={theme === "light" ? "Modo escuro" : "Modo claro"}
+            >
+              {theme === "light" ? (
+                <Moon size={24} className="text-gray-600 dark:text-gray-400" />
+              ) : (
+                <Sun size={24} className="text-gray-600 dark:text-gray-400" />
+              )}
+            </button>
+            <NotificationsBell />
+            <UserAvatar />
+          </div>
+        </div>
+        <div className="p-8">
 
             {/* Actions Toolbar */}
-            <div className="bg-white border-b border-gray-200 px-6 py-4 mb-6 flex items-center justify-between rounded-2xl shadow-sm">
+            <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-6 py-4 mb-6 flex items-center justify-between rounded-2xl shadow-[0_2px_8px_rgba(0,0,0,0.08)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.3)]">
               <div className="flex items-center gap-4">
                 <button 
                   onClick={handleGenerateAnalysis}
                   disabled={isAnalyzing || !items.length}
-                  className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
                 >
                   <ChartBar size={20} />
                   <span>{isAnalyzing ? "Gerando Análise..." : "Gerar Análise"}</span>
@@ -151,7 +159,7 @@ export default function JobDetailsPage({ params }: { params: Promise<{ jobId: st
               </div>
               <div>
                  {/* Metadata or extra actions can go here */}
-                 <span className="text-sm text-gray-500">
+                 <span className="text-sm text-gray-500 dark:text-gray-400">
                    {items.length} videos found
                  </span>
               </div>
@@ -159,7 +167,7 @@ export default function JobDetailsPage({ params }: { params: Promise<{ jobId: st
 
             {/* Analysis Error Message */}
             {analysisError && (
-              <div className="mb-6 rounded-md border border-red-200 bg-red-50 p-4 text-red-700">
+              <div className="mb-6 rounded-lg border-0 bg-red-50 dark:bg-red-900/20 p-4 text-red-700 dark:text-red-400 shadow-sm">
                 {analysisError}
               </div>
             )}
@@ -167,17 +175,17 @@ export default function JobDetailsPage({ params }: { params: Promise<{ jobId: st
             {/* Analysis Report Modal/Overlay */}
             {analysisReport && (
               <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-                <div className="w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-6 shadow-xl">
-                  <div className="mb-4 flex items-center justify-between border-b border-gray-100 pb-4">
-                    <h2 className="text-xl font-bold text-gray-900">Relatório de Análise</h2>
+                <div className="w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white dark:bg-gray-800 p-6 shadow-xl">
+                  <div className="mb-4 flex items-center justify-between border-b border-gray-200 dark:border-gray-700 pb-4">
+                    <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100">Relatório de Análise</h2>
                     <button 
                       onClick={() => setAnalysisReport(null)}
-                      className="rounded-lg bg-gray-100 px-3 py-1.5 text-sm font-medium text-gray-600 hover:bg-gray-200"
+                      className="rounded-lg bg-gray-100 dark:bg-gray-700 px-3 py-1.5 text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600"
                     >
                       Fechar
                     </button>
                   </div>
-                  <div className="prose prose-sm max-w-none text-gray-800 whitespace-pre-wrap">
+                  <div className="prose prose-sm max-w-none text-gray-800 dark:text-gray-200 whitespace-pre-wrap">
                     {analysisReport}
                   </div>
                 </div>
@@ -187,7 +195,7 @@ export default function JobDetailsPage({ params }: { params: Promise<{ jobId: st
             {/* Comments Analysis Modal */}
             {commentsReport && (
               <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-                <div className="w-full max-w-5xl max-h-[90vh] overflow-hidden rounded-2xl bg-white shadow-2xl flex flex-col">
+                <div className="w-full max-w-5xl max-h-[90vh] overflow-hidden rounded-2xl bg-white dark:bg-gray-800 shadow-2xl flex flex-col">
                   {/* Header Roxo com Gradiente */}
                   <div className="bg-linear-to-r from-purple-600 to-blue-600 px-6 py-4 flex items-center justify-between shrink-0">
                     <div className="flex items-center gap-3 text-white">
@@ -232,18 +240,18 @@ export default function JobDetailsPage({ params }: { params: Promise<{ jobId: st
                   <table className="w-full text-sm text-left">
                     <thead className="bg-gray-50 border-b border-gray-200">
                       <tr>
-                        <th className="py-3 px-4 font-semibold text-gray-600 w-16">Image</th>
-                        <th className="py-3 px-4 font-semibold text-gray-600">Title</th>
-                        <th className="py-3 px-4 font-semibold text-gray-600">Type</th>
-                        <th className="py-3 px-4 font-semibold text-gray-600">Views</th>
-                        <th className="py-3 px-4 font-semibold text-gray-600">Likes</th>
-                        <th className="py-3 px-4 font-semibold text-gray-600">Date</th>
-                        <th className="py-3 px-4 font-semibold text-gray-600 text-right">Actions</th>
+                        <th className="py-3 px-4 font-semibold text-gray-600 dark:text-gray-400 w-16">Image</th>
+                        <th className="py-3 px-4 font-semibold text-gray-600 dark:text-gray-400">Title</th>
+                        <th className="py-3 px-4 font-semibold text-gray-600 dark:text-gray-400">Type</th>
+                        <th className="py-3 px-4 font-semibold text-gray-600 dark:text-gray-400">Views</th>
+                        <th className="py-3 px-4 font-semibold text-gray-600 dark:text-gray-400">Likes</th>
+                        <th className="py-3 px-4 font-semibold text-gray-600 dark:text-gray-400">Date</th>
+                        <th className="py-3 px-4 font-semibold text-gray-600 dark:text-gray-400 text-right">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-100">
+                    <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
                       {items.map((video: any, idx: number) => (
-                        <tr key={video.id || idx} className="hover:bg-gray-50 transition-colors">
+                        <tr key={video.id || idx} className="hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
                           <td className="py-3 px-4">
                             {video.thumbnailUrl ? (
                               <img 
@@ -252,7 +260,7 @@ export default function JobDetailsPage({ params }: { params: Promise<{ jobId: st
                                 className="w-12 h-8 object-cover rounded shadow-sm"
                               />
                             ) : (
-                              <div className="w-12 h-8 bg-gray-200 rounded"></div>
+                              <div className="w-12 h-8 bg-gray-200 dark:bg-gray-700 rounded"></div>
                             )}
                           </td>
                           <td className="py-3 px-4">
@@ -260,21 +268,21 @@ export default function JobDetailsPage({ params }: { params: Promise<{ jobId: st
                               href={video.url} 
                               target="_blank" 
                               rel="noreferrer"
-                              className="font-medium text-blue-600 hover:underline line-clamp-2"
+                              className="font-medium text-blue-600 dark:text-blue-400 hover:underline line-clamp-2"
                               title={video.title}
                             >
                               {video.title}
                             </a>
-                            <div className="text-xs text-gray-500 mt-1">{video.duration}</div>
+                            <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">{video.duration}</div>
                           </td>
                           <td className="py-3 px-4">
-                            <span className="inline-flex px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-700 border border-gray-200">
+                            <span className="inline-flex px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 border-0 shadow-sm ring-1 ring-inset ring-gray-300 dark:ring-gray-600">
                               {video.type}
                             </span>
                           </td>
-                          <td className="py-3 px-4 text-gray-700">{kFormat(video.viewCount)}</td>
-                          <td className="py-3 px-4 text-gray-700">{kFormat(video.likes)}</td>
-                          <td className="py-3 px-4 text-gray-700">
+                          <td className="py-3 px-4 text-gray-700 dark:text-gray-300">{kFormat(video.viewCount)}</td>
+                          <td className="py-3 px-4 text-gray-700 dark:text-gray-300">{kFormat(video.likes)}</td>
+                          <td className="py-3 px-4 text-gray-700 dark:text-gray-300">
                             {video.date ? new Date(video.date).toLocaleDateString() : "-"}
                           </td>
                           <td className="py-3 px-4 text-right">
@@ -294,12 +302,12 @@ export default function JobDetailsPage({ params }: { params: Promise<{ jobId: st
                                 handleAnalyzeComments(video.url, effectiveId);
                               }}
                               disabled={isCommentsAnalyzing === (video.internalVideoId || video.id || idx.toString())}
-                              className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg transition-colors text-xs font-medium border ${
+                              className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg transition-colors text-xs font-medium border-0 shadow-sm ${
                                 analysesMap[video.url] 
-                                  ? "bg-green-50 text-green-700 hover:bg-green-100 border-green-200"
+                                  ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 hover:bg-green-200 dark:hover:bg-green-900/40"
                                   : isCommentsAnalyzing === (video.internalVideoId || video.id || idx.toString()) 
-                                    ? "bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed" 
-                                    : "bg-orange-50 text-orange-600 hover:bg-orange-100 border-orange-200"
+                                    ? "bg-gray-100 dark:bg-gray-700 text-gray-400 dark:text-gray-500 cursor-not-allowed" 
+                                    : "bg-orange-100 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400 hover:bg-orange-200 dark:hover:bg-orange-900/40"
                               }`}
                               title={analysesMap[video.url] ? "Ver Análise" : "Analisar Comentários"}
                             >
@@ -321,7 +329,6 @@ export default function JobDetailsPage({ params }: { params: Promise<{ jobId: st
                 </div>
               )}
             </div>
-
           </div>
         </div>
       </div>

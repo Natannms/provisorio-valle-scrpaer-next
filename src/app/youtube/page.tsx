@@ -1,6 +1,14 @@
 "use client";
 import Sidebar from "@/components/Sidebar";
 import { useEffect, useMemo, useState } from "react";
+import { MagnifyingGlass, PlusCircle, Eye, Sun, Moon } from "@phosphor-icons/react";
+import NotificationsBell from "@/components/NotificationsBell";
+import UserAvatar from "@/components/UserAvatar";
+import JobResultsModal from "@/components/JobResultsModal";
+import { useAuth } from "@/stores/auth";
+import { useYoutube } from "@/stores/youtube";
+import { useJobs, JobItem } from "@/stores/jobs";
+import { useTheme } from "@/hooks/useTheme";
 import Link from "next/link";
 import { MagnifyingGlass, Envelope, PlusCircle, Eye } from "@phosphor-icons/react";
 import NotificationsBell from "@/components/NotificationsBell";
@@ -30,6 +38,7 @@ export default function YoutubePage() {
   const loading = useYoutube((s) => s.loading);
   const error = useYoutube((s) => s.error);
   const subscribeForUser = useYoutube((s) => s.subscribeForUser);
+  const { theme, toggleTheme } = useTheme();
 
   useEffect(() => {
     if (!userId) return;
@@ -98,69 +107,68 @@ export default function YoutubePage() {
   useEffect(() => { setPage(1); }, [items.length]);
 
   return (
-    <div className="min-h-screen bg-zinc-50">
-      <div className="grid grid-cols-1 md:grid-cols-[256px_minmax(0,1fr)]">
-        <Sidebar />
-        <div className="px-6 py-8">
-          <div className="max-w-6xl mx-auto">
-          <div className="bg-white border-b border-gray-200 px-6 py-4 mb-6 flex items-center justify-between rounded-2xl">
-            <div className="flex items-center gap-4 flex-1 max-w-2xl">
-              <div className="relative flex-1">
-                <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
-                <input type="text" placeholder="Search" className="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
-              </div>
-              <button className="p-2.5 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors">
-                <MagnifyingGlass size={20} />
-              </button>
-              <button className="p-2.5 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors">
-                <PlusCircle size={20} />
-              </button>
-            </div>
-            <div className="flex items-center gap-4">
-              <button className="p-2 hover:bg-gray-100 rounded-lg transition-colors"><Envelope size={24} className="text-gray-600" /></button>
-              <NotificationsBell />
-              <div className="flex items-center gap-3 pl-4 border-l border-gray-200">
-                <div className="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center text-white font-semibold">MA</div>
-                <div>
-                  <p className="text-sm font-semibold text-gray-900">Michelle Arnold</p>
-                  <p className="text-xs text-gray-500">Sales manager</p>
-                </div>
-              </div>
-            </div>
-          </div>
+    <div className="min-h-screen bg-gray-100 flex">
+      <Sidebar />
+      <div className="flex-1 overflow-auto">
+        {/* Header */}
+        <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-8 py-4 flex items-center justify-between sticky top-0 z-10">
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-bold text-zinc-900">Analysis Result</h1>
-            <span className="rounded-md border px-2 py-1 text-xs text-zinc-700 bg-white">User: {userId || ""}</span>
+            <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">YouTube Scraper</h1>
+            <span className="rounded-lg border-0 shadow-sm ring-1 ring-inset ring-gray-300 dark:ring-gray-600 px-3 py-1 text-xs text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700">
+              User: {userId || ""}
+            </span>
+          </div>
+          <div className="flex items-center gap-4">
+            <button 
+              onClick={toggleTheme}
+              className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
+              title={theme === "light" ? "Modo escuro" : "Modo claro"}
+            >
+              {theme === "light" ? (
+                <Moon size={24} className="text-gray-600 dark:text-gray-300" />
+              ) : (
+                <Sun size={24} className="text-gray-600 dark:text-gray-300" />
+              )}
+            </button>
+            <NotificationsBell />
+            <UserAvatar />
+          </div>
+        </div>
+
+        <div className="p-8">
+          <div className="flex items-center gap-3 mb-6">
+            <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Analysis Result</h1>
+            <span className="rounded-lg border-0 shadow-sm ring-1 ring-inset ring-gray-300 dark:ring-gray-600 px-2 py-1 text-xs text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700">User: {userId || ""}</span>
           </div>
           <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-5">
-            <div className="rounded-2xl border bg-white p-4">
-              <div className="text-sm text-zinc-600">Total Videos</div>
-              <div className="mt-1 text-2xl font-bold">{totalVideos}</div>
-              <div className="text-xs text-zinc-500">Total videos analyzed</div>
+            <div className="rounded-2xl bg-white dark:bg-gray-800 p-4 shadow-[0_2px_8px_rgba(0,0,0,0.08)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.3)]">
+              <div className="text-sm text-gray-600 dark:text-gray-400">Total Videos</div>
+              <div className="mt-1 text-2xl font-bold text-gray-900 dark:text-gray-100">{totalVideos}</div>
+              <div className="text-xs text-gray-500 dark:text-gray-500">Total videos analyzed</div>
             </div>
-            <div className="rounded-2xl border bg-white p-4">
-              <div className="text-sm text-zinc-600">Total Views</div>
-              <div className="mt-1 text-2xl font-bold">{kFormat(totalViews)}</div>
-              <div className="text-xs text-zinc-500">Across all Serviços solicitados</div>
+            <div className="rounded-2xl bg-white dark:bg-gray-800 p-4 shadow-[0_2px_8px_rgba(0,0,0,0.08)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.3)]">
+              <div className="text-sm text-gray-600 dark:text-gray-400">Total Views</div>
+              <div className="mt-1 text-2xl font-bold text-gray-900 dark:text-gray-100">{kFormat(totalViews)}</div>
+              <div className="text-xs text-gray-500 dark:text-gray-500">Across all videos</div>
             </div>
-            <div className="rounded-2xl border bg-white p-4">
-              <div className="text-sm text-zinc-600">Total Likes</div>
-              <div className="mt-1 text-2xl font-bold">{kFormat(totalLikes)}</div>
-              <div className="text-xs text-zinc-500">Across all Serviços solicitados</div>
+            <div className="rounded-2xl bg-white dark:bg-gray-800 p-4 shadow-[0_2px_8px_rgba(0,0,0,0.08)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.3)]">
+              <div className="text-sm text-gray-600 dark:text-gray-400">Total Likes</div>
+              <div className="mt-1 text-2xl font-bold text-gray-900 dark:text-gray-100">{kFormat(totalLikes)}</div>
+              <div className="text-xs text-gray-500 dark:text-gray-500">Across all videos</div>
             </div>
-            <div className="rounded-2xl border bg-white p-4">
-              <div className="text-sm text-zinc-600">Average Views</div>
-              <div className="mt-1 text-2xl font-bold">{kFormat(avgViews)}</div>
-              <div className="text-xs text-zinc-500">Per video in this set</div>
+            <div className="rounded-2xl bg-white dark:bg-gray-800 p-4 shadow-[0_2px_8px_rgba(0,0,0,0.08)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.3)]">
+              <div className="text-sm text-gray-600 dark:text-gray-400">Average Views</div>
+              <div className="mt-1 text-2xl font-bold text-gray-900 dark:text-gray-100">{kFormat(avgViews)}</div>
+              <div className="text-xs text-gray-500 dark:text-gray-500">Per video in this set</div>
             </div>
-            <div className="rounded-2xl border bg-white p-4">
-              <div className="text-sm text-zinc-600">Request Cost</div>
-              <div className="mt-1 text-2xl font-bold">{brl(requestCost)}</div>
-              <div className="text-xs text-zinc-500">Sum of recorded costs</div>
+            <div className="rounded-2xl bg-white dark:bg-gray-800 p-4 shadow-[0_2px_8px_rgba(0,0,0,0.08)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.3)]">
+              <div className="text-sm text-gray-600 dark:text-gray-400">Request Cost</div>
+              <div className="mt-1 text-2xl font-bold text-gray-900 dark:text-gray-100">{brl(requestCost)}</div>
+              <div className="text-xs text-gray-500 dark:text-gray-500">Sum of recorded costs</div>
             </div>
           </div>
 
-          <div className="mt-6">
+          <div>
             <div className="flex items-center gap-4">
               <div className="relative flex-1">
                 <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
@@ -180,42 +188,42 @@ export default function YoutubePage() {
             </div>
           </div>
 
-          <div className="mt-6 rounded-2xl border bg-white p-6">
+          <div className="mt-6 rounded-2xl bg-white dark:bg-gray-800 p-6 shadow-[0_4px_20px_rgba(0,0,0,0.08)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)]">
             <div className="flex items-center justify-between">
               <div>
-                <div className="text-lg font-semibold text-zinc-900">Serviços solicitados</div>
-                <div className="text-sm text-zinc-600">Jobs do YouTube do usuário (coleção Jobs).</div>
+                <div className="text-lg font-semibold text-gray-900 dark:text-gray-100">Serviços solicitados</div>
+                <div className="text-sm text-gray-600 dark:text-gray-400">Jobs do YouTube do usuário.</div>
               </div>
             </div>
             {jobsError && (
-              <div className="mt-4 rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-700">{jobsError}</div>
+              <div className="mt-4 rounded-lg border-0 bg-red-50 dark:bg-red-900/20 p-3 text-sm text-red-700 dark:text-red-400 shadow-sm">{jobsError}</div>
             )}
-            <div className="mt-4 overflow-x-auto">
+            <div className="mt-4 overflow-x-auto -mx-6 px-6">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-zinc-200">
-                    <th className="text-left py-3 px-4 text-xs font-semibold text-zinc-500 uppercase">Título</th>
-                    <th className="text-left py-3 px-4 text-xs font-semibold text-zinc-500 uppercase">URL</th>
-                    <th className="text-left py-3 px-4 text-xs font-semibold text-zinc-500 uppercase">Type</th>
-                    <th className="text-left py-3 px-4 text-xs font-semibold text-zinc-500 uppercase">Status</th>
-                    <th className="text-left py-3 px-4 text-xs font-semibold text-zinc-500 uppercase">Created at</th>
-                    <th className="text-right py-3 px-4 text-xs font-semibold text-zinc-500 uppercase">Actions</th>
+                  <tr className="border-b border-gray-200 dark:border-gray-700">
+                    <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">Título</th>
+                    <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">URL</th>
+                    <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">Type</th>
+                    <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">Status</th>
+                    <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">Created at</th>
+                    <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">Ações</th>
                   </tr>
                 </thead>
                 <tbody>
                   {jobsLoading && (
-                    <tr><td className="py-3 px-4" colSpan={5}>Carregando...</td></tr>
+                    <tr><td className="py-3 px-4 text-gray-600 dark:text-gray-400" colSpan={6}>Carregando...</td></tr>
                   )}
                   {!jobsLoading && filteredJobs.length === 0 && (
-                    <tr><td className="py-3 px-4" colSpan={5}>Nenhum job encontrado.</td></tr>
+                    <tr><td className="py-3 px-4 text-gray-600 dark:text-gray-400" colSpan={6}>Nenhum job encontrado.</td></tr>
                   )}
                   {!jobsLoading && pageItems.map((j) => {
                     const url = j.payload?.startUrls?.[0]?.url ? String(j.payload.startUrls[0].url) : "";
                     return (
-                      <tr key={j.id} className="border-b border-zinc-100">
-                        <td className="py-3 px-4 text-zinc-900">{j.title ? String(j.title) : "—"}</td>
+                      <tr key={j.id} className="border-b border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+                        <td className="py-3 px-4 text-gray-900 dark:text-gray-100">{j.title ? String(j.title) : "—"}</td>
                         <td className="py-3 px-4">
-                          {url ? <a href={url} target="_blank" rel="noreferrer" className="text-zinc-900 font-medium hover:underline">{url}</a> : <span className="text-zinc-700">—</span>}
+                          {url ? <a href={url} target="_blank" rel="noreferrer" className="text-gray-900 dark:text-gray-100 font-medium hover:underline">{url}</a> : <span className="text-gray-700 dark:text-gray-400">—</span>}
                         </td>
                         <td className="py-3 px-4 text-zinc-700">{j.type}</td>
                         <td className="py-3 px-4"><span className="inline-flex px-3 py-1 bg-blue-50 text-blue-700 text-xs font-semibold rounded-full">{j.status}</span></td>
@@ -241,10 +249,8 @@ export default function YoutubePage() {
               </div>
             </div>
           </div>
-          </div>
-        </div>
-      </div>
-    {showForm && (
+
+          {showForm && (
       <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
         <div className="w-full max-w-4xl rounded-2xl bg-white p-6 shadow-lg overflow-y-auto max-h-[85vh]">
           <div className="flex items-center justify-between">

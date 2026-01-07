@@ -7,6 +7,7 @@ export type ApifyRunResult = {
   datasetId: string;
   status: string;
   items: any[];
+  usage?: any; // Apify ActorRunUsage type
 };
 
 export interface IApifyService {
@@ -59,6 +60,7 @@ export class ApifyService implements IApifyService {
         datasetId: run.defaultDatasetId,
         status: run.status,
         items,
+        usage: run.usage,
       };
     } catch (error) {
       console.error("[Apify] Error running actor:", error);
