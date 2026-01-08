@@ -1,5 +1,4 @@
 "use client";
-import { formatDate } from "@/utils/dateFormatter";
 import { useEffect, useState, useMemo } from "react";
 import Sidebar from "@/components/Sidebar";
 import { MagnifyingGlass, DotsThree, TrendUp, Funnel, YoutubeLogo, GoogleLogo, InstagramLogo, ShoppingCart, Sun, Moon } from "@phosphor-icons/react";
@@ -145,7 +144,7 @@ export default function Dashboard() {
   return (
     <div className="flex h-screen bg-gray-100 dark:bg-gray-900">
       <Sidebar />
-      <div className="flex-1 overflow-auto custom-scrollbar">
+      <div className="flex-1 overflow-auto">
         {/* Header */}
         <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-8 py-4 flex items-center justify-end sticky top-0 z-10">
           <div className="flex items-center gap-4">
@@ -160,7 +159,7 @@ export default function Dashboard() {
                 <Sun size={24} className="text-gray-600 dark:text-gray-300" />
               )}
             </button>
-            {/* <NotificationsBell /> */}
+            <NotificationsBell />
             <UserAvatar />
           </div>
         </div>
@@ -211,7 +210,7 @@ export default function Dashboard() {
                   <YoutubeLogo size={24} weight="fill" className="text-white" />
                 </div>
                 <h3 className="text-lg font-bold mb-1">YouTube</h3>
-                <p className="text-xs text-white/90 mb-2">Tarefas: {scraperSpend[0].jobs}</p>
+                <p className="text-xs text-white/90 mb-2">Jobs: {scraperSpend[0].jobs}</p>
                 <p className="text-xs text-white/90">Spent: ${scraperSpend[0].spent.toFixed(2)}</p>
               </div>
               {/* Decorative line chart */}
@@ -234,7 +233,7 @@ export default function Dashboard() {
                   <InstagramLogo size={24} weight="fill" className="text-white" />
                 </div>
                 <h3 className="text-lg font-bold mb-1">Instagram</h3>
-                <p className="text-xs text-white/90 mb-2">Tarefas: {scraperSpend[1].jobs}</p>
+                <p className="text-xs text-white/90 mb-2">Jobs: {scraperSpend[1].jobs}</p>
                 <p className="text-xs text-white/90">Spent: ${scraperSpend[1].spent.toFixed(2)}</p>
               </div>
               {/* Decorative line chart */}
@@ -257,7 +256,7 @@ export default function Dashboard() {
                   <GoogleLogo size={24} weight="fill" className="text-white" />
                 </div>
                 <h3 className="text-lg font-bold mb-1">Google Maps</h3>
-                <p className="text-xs text-white/90 mb-2">Tarefas: {scraperSpend[2].jobs}</p>
+                <p className="text-xs text-white/90 mb-2">Jobs: {scraperSpend[2].jobs}</p>
                 <p className="text-xs text-white/90">Spent: ${scraperSpend[2].spent.toFixed(2)}</p>
               </div>
               {/* Decorative line chart */}
@@ -280,7 +279,7 @@ export default function Dashboard() {
                   <ShoppingCart size={24} weight="fill" className="text-white" />
                 </div>
                 <h3 className="text-lg font-bold mb-1">Google Shopping</h3>
-                <p className="text-xs text-white/90 mb-2">Tarefas: {scraperSpend[3].jobs}</p>
+                <p className="text-xs text-white/90 mb-2">Jobs: {scraperSpend[3].jobs}</p>
                 <p className="text-xs text-white/90">Spent: ${scraperSpend[3].spent.toFixed(2)}</p>
               </div>
               {/* Decorative line chart */}
@@ -300,7 +299,7 @@ export default function Dashboard() {
           {/* Jobs Table - Full Width */}
           <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-[0_4px_20px_rgba(0,0,0,0.08)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)]">
               <div className="flex items-center justify-between mb-6">
-                <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">Tarefas</h2>
+                <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">Jobs</h2>
               </div>
               
               {showFilters && (
@@ -342,12 +341,12 @@ export default function Dashboard() {
                 </div>
               )}
               
-              <div className="overflow-x-auto -mx-6 px-6 custom-scrollbar">
+              <div className="overflow-x-auto -mx-6 px-6">
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-gray-200 dark:border-gray-700">
-                      <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">Tipo</th>
-                      <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">Criado em</th>
+                      <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">Type</th>
+                      <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">Created at</th>
                       <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">Status ↓</th>
                     </tr>
                   </thead>
@@ -359,7 +358,7 @@ export default function Dashboard() {
                     )}
                     {!loading && filteredJobs.length === 0 && (
                       <tr>
-                        <td className="py-3 px-4 text-gray-600 dark:text-gray-400" colSpan={3}>Nenhuma tarefa encontrada.</td>
+                        <td className="py-3 px-4 text-gray-600 dark:text-gray-400" colSpan={3}>Nenhum job encontrado.</td>
                       </tr>
                     )}
                     {!loading && pageItems.map((job) => {
@@ -383,7 +382,12 @@ export default function Dashboard() {
                             </div>
                           </td>
                           <td className="py-3 px-4 text-gray-600 dark:text-gray-400">
-                            {formatDate(job.createdAt)}
+                            {new Date(job.createdAt).toLocaleDateString("en-US", { 
+                              month: "short", 
+                              day: "numeric",
+                              hour: "2-digit",
+                              minute: "2-digit"
+                            })}
                           </td>
                           <td className="py-3 px-4">
                             <span className={`inline-flex px-3 py-1 text-xs font-semibold rounded-full uppercase ${statusColor}`}>

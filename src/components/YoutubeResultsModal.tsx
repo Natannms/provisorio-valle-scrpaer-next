@@ -126,7 +126,7 @@ export default function YoutubeResultsModal({
         </div>
 
         {/* Content */}
-        <div className="flex-1 overflow-auto p-6 custom-scrollbar">
+        <div className="flex-1 overflow-auto p-6">
           {loading && (
             <div className="flex items-center justify-center py-12">
               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-red-600"></div>

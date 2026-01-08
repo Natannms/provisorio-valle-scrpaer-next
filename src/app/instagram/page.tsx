@@ -1,12 +1,10 @@
 "use client";
-import { formatDate } from "@/utils/dateFormatter";
 import Sidebar from "@/components/Sidebar";
 import { useEffect, useMemo, useState } from "react";
 import { MagnifyingGlass, PlusCircle, Trash, Eye, Robot, Sun, Moon } from "@phosphor-icons/react";
 import NotificationsBell from "@/components/NotificationsBell";
 import UserAvatar from "@/components/UserAvatar";
 import JobResultsModal from "@/components/JobResultsModal";
-import LoadingOverlay from "@/components/LoadingOverlay";
 import AiAnalysisModal from "@/components/AiAnalysisModal";
 import { useAuth } from "@/stores/auth";
 import { useJobs, JobItem } from "@/stores/jobs";
@@ -14,6 +12,21 @@ import { createInstagramJob } from "@/actions/scrapers/instagram";
 import { checkInstagramAnalysis, getInstagramAnalysis } from "@/actions/ai/instagram";
 import { toast } from "react-toastify";
 import { useTheme } from "@/hooks/useTheme";
+
+// Helper to format date safely handling Firestore Timestamp or number/string
+function formatDate(dateVal: any): string {
+  if (!dateVal) return "—";
+  const num = Number(dateVal);
+  // If it's a number (timestamp), use it. If NaN, assume ISO string.
+  const date = !isNaN(num) ? new Date(num) : new Date(dateVal);
+  return isNaN(date.getTime()) ? "—" : date.toLocaleString('pt-BR', { 
+    day: '2-digit', 
+    month: '2-digit', 
+    year: 'numeric', 
+    hour: '2-digit', 
+    minute: '2-digit' 
+  });
+}
 
 export default function InstagramPage() {
   const userId = useAuth((s) => s.user_id);
@@ -45,8 +58,6 @@ export default function InstagramPage() {
   const [jobTitle, setJobTitle] = useState("");
   const [jobError, setJobError] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [isLoadingTask, setIsLoadingTask] = useState(false);
-  const [monitoringJobId, setMonitoringJobId] = useState<string | null>(null);
   const [submitResult, setSubmitResult] = useState<string | null>(null);
   
   // AI Analysis State
@@ -72,24 +83,6 @@ export default function InstagramPage() {
   const pageItems = useMemo(() => filteredJobs.slice((page - 1) * pageSize, (page - 1) * pageSize + pageSize), [filteredJobs, page, pageSize]);
 
   useEffect(() => { setPage(1); }, [instaJobs.length]);
-
-  // Monitora o status da tarefa em tempo real
-  useEffect(() => {
-    if (!monitoringJobId) return;
-    
-    const currentJob = instaJobs.find(j => j.id === monitoringJobId);
-    
-    if (currentJob && (currentJob.status === "SUCCEEDED" || currentJob.status === "FAILED")) {
-      setIsLoadingTask(false);
-      setMonitoringJobId(null);
-      
-      if (currentJob.status === "SUCCEEDED") {
-        toast.success(`✅ Tarefa concluída com sucesso!`);
-      } else {
-        toast.error(`❌ Não foi possível completar a tarefa.`);
-      }
-    }
-  }, [instaJobs, monitoringJobId]);
 
   // Check for analyses
   useEffect(() => {
@@ -151,7 +144,7 @@ export default function InstagramPage() {
                 <Sun size={24} className="text-gray-600 dark:text-gray-300" />
               )}
             </button>
-            {/* <NotificationsBell /> */}
+            <NotificationsBell />
             <UserAvatar />
           </div>
         </div>
@@ -159,19 +152,19 @@ export default function InstagramPage() {
         <div className="p-8">
           <div>
             <div className="flex items-center gap-4">
-              <div className="relative flex-1 min-w-0">
-                <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500" size={18} />
+              <div className="relative flex-1">
+                <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
                 <input
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Buscar tarefas..."
-                  className="w-full pl-9 pr-4 py-2.5 border border-gray-200 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder:text-gray-500 dark:placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  placeholder="Search jobs..."
+                  className="w-full pl-9 pr-4 py-2.5 border border-gray-200 rounded-lg bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 />
               </div>
-              <button className="p-2.5 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors flex-shrink-0">
+              <button className="p-2.5 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors">
                 <MagnifyingGlass size={18} />
               </button>
-              <button onClick={() => setShowForm(true)} className="p-2.5 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors flex-shrink-0">
+              <button onClick={() => setShowForm(true)} className="p-2.5 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors">
                 <PlusCircle size={18} />
               </button>
             </div>
@@ -180,14 +173,14 @@ export default function InstagramPage() {
           <div className="mt-6 rounded-2xl bg-white dark:bg-gray-800 p-6 shadow-[0_4px_20px_rgba(0,0,0,0.08)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)]">
             <div className="flex items-center justify-between">
               <div>
-                <div className="text-lg font-semibold text-gray-900 dark:text-gray-100">Tarefas Solicitadas</div>
-                <div className="text-sm text-gray-600 dark:text-gray-400">Histórico de tarefas do Instagram.</div>
+                <div className="text-lg font-semibold text-gray-900 dark:text-gray-100">Jobs Solicitados</div>
+                <div className="text-sm text-gray-600 dark:text-gray-400">Histórico de jobs do Instagram.</div>
               </div>
             </div>
             {jobsError && (
               <div className="mt-4 rounded-lg border-0 bg-red-50 dark:bg-red-900/20 p-3 text-sm text-red-700 dark:text-red-400 shadow-sm">{jobsError}</div>
             )}
-            <div className="mt-4 overflow-x-auto -mx-6 px-6 custom-scrollbar">
+            <div className="mt-4 overflow-x-auto -mx-6 px-6">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-gray-200 dark:border-gray-700">
@@ -204,7 +197,7 @@ export default function InstagramPage() {
                     <tr><td className="py-3 px-4 text-gray-600 dark:text-gray-400" colSpan={6}>Carregando...</td></tr>
                   )}
                   {!jobsLoading && filteredJobs.length === 0 && (
-                    <tr><td className="py-3 px-4 text-gray-600 dark:text-gray-400" colSpan={6}>Nenhuma tarefa encontrada.</td></tr>
+                    <tr><td className="py-3 px-4 text-gray-600 dark:text-gray-400" colSpan={6}>Nenhum job encontrado.</td></tr>
                   )}
                   {!jobsLoading && pageItems.map((j) => {
                     const usernames = j.payload?.usernames ? (j.payload.usernames as string[]).join(", ") : "";
@@ -265,83 +258,78 @@ export default function InstagramPage() {
           </div>
 
           {showForm && (
-      <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-        <div className="w-full max-w-2xl rounded-2xl bg-white dark:bg-gray-800 p-8 shadow-2xl overflow-y-auto max-h-[90vh] border border-gray-200 dark:border-gray-700 custom-scrollbar">
-          <div className="flex items-center justify-between mb-6">
+      <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
+        <div className="w-full max-w-2xl rounded-2xl bg-white p-6 shadow-lg overflow-y-auto max-h-[85vh]">
+          <div className="flex items-center justify-between">
             <div>
-              <div className="text-2xl font-bold text-gray-900 dark:text-gray-100">Nova Tarefa Instagram</div>
-              <div className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+              <div className="text-xl font-semibold text-zinc-900">Novo Job Instagram</div>
+              <div className="text-sm text-zinc-600">
                 {resultsType === "details" ? "Configure os perfis para extração" : "Configure os posts para extrair comentários"}
               </div>
             </div>
-            <button 
-              onClick={() => setShowForm(false)} 
-              className="rounded-lg px-4 py-2 text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
-            >
-              Fechar
-            </button>
+            <button onClick={() => setShowForm(false)} className="rounded-md border px-3 py-1 text-sm hover:bg-zinc-50">Fechar</button>
           </div>
-          <div className="space-y-6">
+          <div className="mt-6 space-y-6">
             {/* Seletor de Tipo */}
             <div>
-              <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">Tipo de Extração</label>
+              <label className="text-xs font-medium text-zinc-700 mb-2 block">Tipo de Extração</label>
               <div className="grid grid-cols-2 gap-3">
                 <button
                   onClick={() => setResultsType("details")}
                   className={`p-4 rounded-xl border-2 text-left transition-all ${
                     resultsType === "details"
-                      ? "border-purple-500 bg-purple-50 dark:bg-purple-900/20"
-                      : "border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600 bg-white dark:bg-gray-700/50"
+                      ? "border-purple-500 bg-purple-50"
+                      : "border-zinc-200 hover:border-zinc-300"
                   }`}
                 >
                   <div className="flex items-center gap-2">
                     <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
-                      resultsType === "details" ? "border-purple-500" : "border-gray-300 dark:border-gray-600"
+                      resultsType === "details" ? "border-purple-500" : "border-zinc-300"
                     }`}>
                       {resultsType === "details" && <div className="w-2 h-2 rounded-full bg-purple-500" />}
                     </div>
-                    <span className="font-medium text-gray-900 dark:text-gray-100">Perfis</span>
+                    <span className="font-medium text-zinc-900">Perfis</span>
                   </div>
-                  <p className="mt-1 text-xs text-gray-500 dark:text-gray-400 ml-6">Extrai dados de perfis do Instagram</p>
+                  <p className="mt-1 text-xs text-zinc-500 ml-6">Extrai dados de perfis do Instagram</p>
                 </button>
                 <button
                   onClick={() => setResultsType("comments")}
                   className={`p-4 rounded-xl border-2 text-left transition-all ${
                     resultsType === "comments"
-                      ? "border-pink-500 bg-pink-50 dark:bg-pink-900/20"
-                      : "border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600 bg-white dark:bg-gray-700/50"
+                      ? "border-pink-500 bg-pink-50"
+                      : "border-zinc-200 hover:border-zinc-300"
                   }`}
                 >
                   <div className="flex items-center gap-2">
                     <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
-                      resultsType === "comments" ? "border-pink-500" : "border-gray-300 dark:border-gray-600"
+                      resultsType === "comments" ? "border-pink-500" : "border-zinc-300"
                     }`}>
                       {resultsType === "comments" && <div className="w-2 h-2 rounded-full bg-pink-500" />}
                     </div>
-                    <span className="font-medium text-gray-900 dark:text-gray-100">Comentários</span>
+                    <span className="font-medium text-zinc-900">Comentários</span>
                   </div>
-                  <p className="mt-1 text-xs text-gray-500 dark:text-gray-400 ml-6">Extrai comentários de posts/reels</p>
+                  <p className="mt-1 text-xs text-zinc-500 ml-6">Extrai comentários de posts/reels</p>
                 </button>
               </div>
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Título da Tarefa</label>
+              <label className="text-xs font-medium text-zinc-700">Título do Job</label>
               <input
                 value={jobTitle}
                 onChange={(e) => { setJobTitle(e.target.value); if (jobError) setJobError(""); }}
                 placeholder={resultsType === "details" ? "Ex.: Coleta Influencers Fitness" : "Ex.: Comentários Reel Viral"}
-                className="w-full rounded-lg border border-gray-300 dark:border-gray-600 px-4 py-3 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all"
+                className="mt-1 w-full rounded-md border px-3 py-2 bg-white text-zinc-900"
               />
-              <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">Identificação interna para esta tarefa</p>
-              {jobError && <p className="mt-2 text-xs text-red-600 dark:text-red-400 font-medium">{jobError}</p>}
+              <p className="mt-1 text-xs text-zinc-500">Identificação interna para este job</p>
+              {jobError && <p className="mt-1 text-xs text-red-600">{jobError}</p>}
             </div>
             
             {/* Campos para Profile (details) */}
             {resultsType === "details" && (
               <div>
-                <div className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">Usernames (Perfis)</div>
-                <div className="space-y-3">
+                <div className="text-xs font-medium text-zinc-700 mb-2">Usernames (Perfis)</div>
+                <div className="space-y-2">
                   {payload.usernames.map((username, idx) => (
                     <div key={idx} className="flex items-center gap-2">
                       <input
@@ -352,21 +340,21 @@ export default function InstagramPage() {
                           return { ...p, usernames: next };
                         })}
                         placeholder={`@usuario_${idx + 1}`}
-                        className="flex-1 rounded-lg border border-gray-300 dark:border-gray-600 px-4 py-3 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all"
+                        className="flex-1 rounded-md border px-3 py-2 bg-white text-zinc-900"
                       />
                       <button
                         onClick={() => setPayload((p) => ({ ...p, usernames: p.usernames.filter((_, i) => i !== idx) }))}
-                        className="rounded-lg px-3 py-3 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="rounded-md border px-3 py-2 text-sm text-red-600 hover:bg-red-50"
                         disabled={payload.usernames.length === 1}
                       >
-                        <Trash size={18} />
+                        <Trash size={16} />
                       </button>
                     </div>
                   ))}
                 </div>
                 <button
                   onClick={() => setPayload((p) => ({ ...p, usernames: [...p.usernames, ""] }))}
-                  className="mt-3 rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-600 px-4 py-3 text-sm font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700/50 w-full transition-all"
+                  className="mt-2 rounded-md border border-dashed border-zinc-300 px-3 py-2 text-sm text-zinc-600 hover:bg-zinc-50 w-full"
                 >
                   + Adicionar outro perfil
                 </button>
@@ -376,8 +364,8 @@ export default function InstagramPage() {
             {/* Campos para Comments */}
             {resultsType === "comments" && (
               <div>
-                <div className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">URLs dos Posts/Reels</div>
-                <div className="space-y-3">
+                <div className="text-xs font-medium text-zinc-700 mb-2">URLs dos Posts/Reels</div>
+                <div className="space-y-2">
                   {payload.directUrls.map((url, idx) => (
                     <div key={idx} className="flex items-center gap-2">
                       <input
@@ -388,45 +376,45 @@ export default function InstagramPage() {
                           return { ...p, directUrls: next };
                         })}
                         placeholder="https://www.instagram.com/reel/ABC123..."
-                        className="flex-1 rounded-lg border border-gray-300 dark:border-gray-600 px-4 py-3 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 text-sm placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:ring-2 focus:ring-pink-500 focus:border-transparent transition-all"
+                        className="flex-1 rounded-md border px-3 py-2 bg-white text-zinc-900 text-sm"
                       />
                       <button
                         onClick={() => setPayload((p) => ({ ...p, directUrls: p.directUrls.filter((_, i) => i !== idx) }))}
-                        className="rounded-lg px-3 py-3 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="rounded-md border px-3 py-2 text-sm text-red-600 hover:bg-red-50"
                         disabled={payload.directUrls.length === 1}
                       >
-                        <Trash size={18} />
+                        <Trash size={16} />
                       </button>
                     </div>
                   ))}
                 </div>
                 <button
                   onClick={() => setPayload((p) => ({ ...p, directUrls: [...p.directUrls, ""] }))}
-                  className="mt-3 rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-600 px-4 py-3 text-sm font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700/50 w-full transition-all"
+                  className="mt-2 rounded-md border border-dashed border-zinc-300 px-3 py-2 text-sm text-zinc-600 hover:bg-zinc-50 w-full"
                 >
                   + Adicionar outro post/reel
                 </button>
                 <div className="mt-4">
-                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Limite de Comentários</label>
+                  <label className="text-xs font-medium text-zinc-700">Limite de Comentários</label>
                   <input
                     type="number"
                     value={payload.resultsLimit}
                     onChange={(e) => setPayload((p) => ({ ...p, resultsLimit: Number(e.target.value) || 200 }))}
                     placeholder="200"
-                    className="w-full rounded-lg border border-gray-300 dark:border-gray-600 px-4 py-3 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:ring-2 focus:ring-pink-500 focus:border-transparent transition-all"
+                    className="mt-1 w-full rounded-md border px-3 py-2 bg-white text-zinc-900"
                     min={1}
                     max={1000}
                   />
-                  <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">Quantidade máxima de comentários por post</p>
+                  <p className="mt-1 text-xs text-zinc-500">Quantidade máxima de comentários por post</p>
                 </div>
               </div>
             )}
 
-            <div className="flex items-center justify-between pt-6 mt-6 border-t border-gray-200 dark:border-gray-700">
-              <div className="text-sm text-gray-600 dark:text-gray-400">A ação será enviada para processamento.</div>
+            <div className="flex items-center justify-between pt-4 border-t border-zinc-100">
+              <div className="text-xs text-zinc-600">A ação será enviada para processamento.</div>
               <button
                 disabled={submitting || !jobTitle || (resultsType === "details" ? payload.usernames.some(u => !u.trim()) : payload.directUrls.some(u => !u.trim()))}
-                className="rounded-lg px-6 py-3 text-sm font-semibold bg-blue-600 text-white disabled:opacity-50 disabled:cursor-not-allowed hover:bg-blue-700 active:bg-blue-800 transition-all shadow-lg hover:shadow-xl"
+                className="rounded-md border px-4 py-2 text-sm bg-blue-600 text-white disabled:opacity-50 hover:bg-blue-700 transition-colors"
                 onClick={async () => {
                   if (!jobTitle) { setJobError("Título é obrigatório"); return; }
                   
@@ -437,9 +425,6 @@ export default function InstagramPage() {
                     const validUrls = payload.directUrls.filter(u => u.trim());
                     if (validUrls.length === 0) { setJobError("Adicione pelo menos uma URL de post/reel"); return; }
                   }
-                  
-                  // ATIVA O LOADING IMEDIATAMENTE
-                  setIsLoadingTask(true);
                   
                   setSubmitting(true);
                   setSubmitResult(null);
@@ -473,42 +458,24 @@ export default function InstagramPage() {
                     };
                     
                     const res = await createInstagramJob(request);
-                    
-                    // Fecha o modal
-                    setShowForm(false);
-                    
-                    toast.success(`✅ Tarefa criada! Aguarde enquanto processamos os dados.`);
+                    setSubmitResult(`Job ${res.id} criado com sucesso! Status: ${res.status}`);
                     
                     // Reset form
+                    setShowForm(false);
                     setPayload({ usernames: [""], directUrls: [""], resultsLimit: 200 });
                     setJobTitle("");
                     setResultsType("details");
-                    
-                    // Inicia o monitoramento (useEffect vai cuidar disso)
-                    setMonitoringJobId(res.id);
-                    
-                    // Timeout de segurança (5 minutos)
-                    setTimeout(() => {
-                      if (monitoringJobId === res.id) {
-                        setIsLoadingTask(false);
-                        setMonitoringJobId(null);
-                        toast.info(`⏳ A tarefa está demorando mais que o esperado. Você pode acompanhá-la na lista de tarefas.`);
-                      }
-                    }, 300000);
-                    
                   } catch (err: any) {
-                    setIsLoadingTask(false); // Desativa loading em caso de erro
                     setJobError(String(err?.message ?? err));
-                    toast.error(`❌ Erro ao criar tarefa. Por favor, tente novamente.`);
                   } finally { setSubmitting(false); }
                 }}
-              >{submitting ? "Processando..." : "Criar Tarefa"}</button>
+              >{submitting ? "Processando..." : "Criar Job"}</button>
             </div>
             
-            <pre className="mt-2 max-h-32 overflow-auto rounded-md bg-zinc-50 p-3 text-xs border border-zinc-100 custom-scrollbar">{JSON.stringify(resultsType === "details" 
+            <pre className="mt-2 max-h-32 overflow-auto rounded-md bg-zinc-50 p-3 text-xs border border-zinc-100">{JSON.stringify(resultsType === "details" 
               ? { usernames: payload.usernames, resultsType: "details", resultsLimit: payload.resultsLimit }
               : { directUrls: payload.directUrls, resultsType: "comments", resultsLimit: payload.resultsLimit }, null, 2)}</pre>
-            {submitResult && <div className="mt-4 rounded-lg border border-green-300 dark:border-green-700 bg-green-50 dark:bg-green-900/20 p-4 text-sm text-green-700 dark:text-green-400 font-medium">{submitResult}</div>}
+            {submitResult && <div className="mt-2 rounded-md border border-green-300 bg-green-50 p-3 text-sm text-green-700">{submitResult}</div>}
           </div>
         </div>
       </div>
@@ -530,9 +497,6 @@ export default function InstagramPage() {
         jobTitle={viewAnalysisJob?.title}
         analysisType={viewAnalysisJob?.type === "COMMENTS" ? "COMMENTS_SENTIMENT" : "PROFILE_SWOT"}
       />
-      
-      {/* Loading Overlay */}
-      <LoadingOverlay isOpen={isLoadingTask} message="Processando tarefa do Instagram..." />
     </div>
   );
 }

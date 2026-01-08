@@ -1,5 +1,4 @@
 "use client";
-import { formatDate } from "@/utils/dateFormatter";
 import Sidebar from "@/components/Sidebar";
 import { useEffect, useMemo, useState } from "react";
 import { MagnifyingGlass, PlusCircle, Trash, Eye, Moon, Sun } from "@phosphor-icons/react";
@@ -14,7 +13,6 @@ import dynamic from "next/dynamic";
 import { useTheme } from "@/hooks/useTheme";
 
 const JobResultsModal = dynamic(() => import("@/components/JobResultsModal"), { ssr: false });
-const LoadingOverlay = dynamic(() => import("@/components/LoadingOverlay"), { ssr: false });
 
   // Constants
   const RESULT_OPTIONS = ["10", "20", "30", "40", "50", "100"];
@@ -64,7 +62,6 @@ const LoadingOverlay = dynamic(() => import("@/components/LoadingOverlay"), { ss
   const [jobTitle, setJobTitle] = useState("");
   const [jobError, setJobError] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [isLoadingTask, setIsLoadingTask] = useState(false);
   
   // Results Modal State
   const [selectedJob, setSelectedJob] = useState<JobItem | null>(null);
@@ -100,6 +97,12 @@ const LoadingOverlay = dynamic(() => import("@/components/LoadingOverlay"), { ss
   const totalPages = Math.max(1, Math.ceil(filteredJobs.length / pageSize));
   const pageItems = useMemo(() => filteredJobs.slice((page - 1) * pageSize, (page - 1) * pageSize + pageSize), [filteredJobs, page, pageSize]);
 
+  const formatDate = (dateVal: string | number) => {
+    if (!dateVal) return "—";
+    const num = Number(dateVal);
+    const date = !isNaN(num) ? new Date(num) : new Date(dateVal);
+    return isNaN(date.getTime()) ? "Invalid Date" : date.toLocaleString();
+  };
 
   useEffect(() => { setPage(1); }, [jobs.length]);
 
@@ -129,7 +132,7 @@ const LoadingOverlay = dynamic(() => import("@/components/LoadingOverlay"), { ss
                 <Sun size={24} className="text-gray-600 dark:text-gray-400" />
               )}
             </button>
-            {/* <NotificationsBell /> */}
+            <NotificationsBell />
             <UserAvatar />
           </div>
         </div>
@@ -137,19 +140,19 @@ const LoadingOverlay = dynamic(() => import("@/components/LoadingOverlay"), { ss
         <div className="p-8">
           <div>
             <div className="flex items-center gap-4">
-              <div className="relative flex-1 min-w-0">
-                <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500" size={18} />
+              <div className="relative flex-1">
+                <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
                 <input
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Buscar tarefas..."
+                  placeholder="Search jobs..."
                   className="w-full pl-9 pr-4 py-2.5 border-0 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm"
                 />
               </div>
-              <button className="p-2.5 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors shadow-sm flex-shrink-0">
+              <button className="p-2.5 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors shadow-sm">
                 <MagnifyingGlass size={18} />
               </button>
-              <button onClick={() => setShowForm(true)} className="p-2.5 bg-green-500 hover:bg-green-600 text-white rounded-lg transition-colors shadow-sm flex-shrink-0">
+              <button onClick={() => setShowForm(true)} className="p-2.5 bg-green-500 hover:bg-green-600 text-white rounded-lg transition-colors shadow-sm">
                 <PlusCircle size={18} />
               </button>
             </div>
@@ -158,21 +161,21 @@ const LoadingOverlay = dynamic(() => import("@/components/LoadingOverlay"), { ss
           <div className="mt-6 rounded-2xl bg-white dark:bg-gray-800 p-6 shadow-[0_4px_20px_rgba(0,0,0,0.08)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)]">
             <div className="flex items-center justify-between">
               <div>
-                <div className="text-lg font-semibold text-gray-900 dark:text-gray-100">Tarefas Solicitadas</div>
-                <div className="text-sm text-gray-600 dark:text-gray-400">Histórico de tarefas de E-commerce.</div>
+                <div className="text-lg font-semibold text-gray-900 dark:text-gray-100">Jobs Solicitados</div>
+                <div className="text-sm text-gray-600 dark:text-gray-400">Histórico de jobs de E-commerce.</div>
               </div>
             </div>
             {jobsError && (
               <div className="mt-4 rounded-lg border-0 bg-red-50 dark:bg-red-900/20 p-3 text-sm text-red-700 dark:text-red-400 shadow-sm">{jobsError}</div>
             )}
-            <div className="mt-4 overflow-x-auto -mx-6 px-6 custom-scrollbar">
+            <div className="mt-4 overflow-x-auto -mx-6 px-6">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-gray-200 dark:border-gray-700">
                     <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">Título</th>
                     <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">Query</th>
                     <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">Status</th>
-                    <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">Criado em</th>
+                    <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">Created at</th>
                     <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">Ações</th>
                   </tr>
                 </thead>
@@ -181,7 +184,7 @@ const LoadingOverlay = dynamic(() => import("@/components/LoadingOverlay"), { ss
                     <tr><td className="py-3 px-4 text-gray-600 dark:text-gray-400" colSpan={5}>Carregando...</td></tr>
                   )}
                   {!jobsLoading && filteredJobs.length === 0 && (
-                    <tr><td className="py-3 px-4 text-gray-600 dark:text-gray-400" colSpan={5}>Nenhuma tarefa encontrada.</td></tr>
+                    <tr><td className="py-3 px-4 text-gray-600 dark:text-gray-400" colSpan={5}>Nenhum job encontrado.</td></tr>
                   )}
                   {!jobsLoading && pageItems.map((j) => {
                     const canViewResults = j.status === "SUCCEEDED";
@@ -224,24 +227,24 @@ const LoadingOverlay = dynamic(() => import("@/components/LoadingOverlay"), { ss
       </div>
     {showForm && (
       <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-        <div className="w-full max-w-2xl rounded-2xl bg-white dark:bg-gray-800 p-6 shadow-lg overflow-y-auto max-h-[85vh] custom-scrollbar">
+        <div className="w-full max-w-2xl rounded-2xl bg-white dark:bg-gray-800 p-6 shadow-lg overflow-y-auto max-h-[85vh]">
           <div className="flex items-center justify-between">
             <div>
-              <div className="text-xl font-semibold text-gray-900 dark:text-gray-100">Nova Tarefa E-commerce</div>
+              <div className="text-xl font-semibold text-gray-900 dark:text-gray-100">Novo Job E-commerce</div>
               <div className="text-sm text-gray-600 dark:text-gray-400">Extração de dados do Google Shopping</div>
             </div>
             <button onClick={() => setShowForm(false)} className="rounded-lg border-0 shadow-sm ring-1 ring-inset ring-gray-300 dark:ring-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 px-3 py-1 text-sm hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors">Fechar</button>
           </div>
           <div className="mt-6 space-y-6">
             <div>
-              <label className="text-xs font-medium text-gray-700 dark:text-gray-300">Título da Tarefa</label>
+              <label className="text-xs font-medium text-gray-700 dark:text-gray-300">Título do Job</label>
               <input
                 value={jobTitle}
                 onChange={(e) => { setJobTitle(e.target.value); if (jobError) setJobError(""); }}
                 placeholder="Ex.: Monitoramento PS5"
                 className="mt-1 w-full rounded-lg border-0 shadow-sm ring-1 ring-inset ring-gray-300 dark:ring-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 px-3 py-2 focus:ring-2 focus:ring-blue-500"
               />
-              <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">Identificação interna para esta tarefa</p>
+              <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">Identificação interna para este job</p>
               {jobError && <p className="mt-1 text-xs text-red-600 dark:text-red-400">{jobError}</p>}
             </div>
 
@@ -364,13 +367,13 @@ const LoadingOverlay = dynamic(() => import("@/components/LoadingOverlay"), { ss
                   } catch (err: any) {
                     const errMsg = String(err?.message ?? err);
                     setJobError(errMsg);
-                    toast.error(`Erro ao criar tarefa: ${errMsg}`);
+                    toast.error(`Erro ao criar job: ${errMsg}`);
                   } finally { setSubmitting(false); }
                 }}
-              >{submitting ? "Processando..." : "Criar Tarefa"}</button>
+              >{submitting ? "Processando..." : "Criar Job"}</button>
             </div>
             
-            <pre className="mt-2 max-h-32 overflow-auto rounded-lg bg-gray-100 dark:bg-gray-700 p-3 text-xs border-0 shadow-sm ring-1 ring-inset ring-gray-300 dark:ring-gray-600 text-gray-900 dark:text-gray-100 custom-scrollbar">{JSON.stringify(payload, null, 2)}</pre>
+            <pre className="mt-2 max-h-32 overflow-auto rounded-lg bg-gray-100 dark:bg-gray-700 p-3 text-xs border-0 shadow-sm ring-1 ring-inset ring-gray-300 dark:ring-gray-600 text-gray-900 dark:text-gray-100">{JSON.stringify(payload, null, 2)}</pre>
           </div>
         </div>
       </div>
@@ -392,9 +395,6 @@ const LoadingOverlay = dynamic(() => import("@/components/LoadingOverlay"), { ss
           datasetId: jobResults[0]?.datasetId,
         }}
       />
-      
-      {/* Loading Overlay */}
-      <LoadingOverlay isOpen={isLoadingTask} message="Processando tarefa do Google Shopping..." />
     </div>
   );
 }

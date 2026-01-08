@@ -36,7 +36,7 @@ export default function NotificationsBell() {
             <span className="text-sm font-semibold text-gray-900">Notificações</span>
             <button onClick={() => setOpen(false)} className="text-xs text-gray-600">Fechar</button>
           </div>
-          <div className="max-h-80 overflow-auto custom-scrollbar">
+          <div className="max-h-80 overflow-auto">
             {loading && <div className="p-3 text-sm text-gray-600">Carregando...</div>}
             {error && <div className="p-3 text-sm text-red-700">{error}</div>}
             {!loading && items.length === 0 && <div className="p-3 text-sm text-gray-600">Sem notificações</div>}

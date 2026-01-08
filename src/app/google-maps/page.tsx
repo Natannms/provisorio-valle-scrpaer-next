@@ -1,12 +1,10 @@
 "use client";
-import { formatDate } from "@/utils/dateFormatter";
 import Sidebar from "@/components/Sidebar";
 import { useEffect, useMemo, useState } from "react";
 import { MagnifyingGlass, PlusCircle, Trash, Eye, Sun, Moon } from "@phosphor-icons/react";
 import NotificationsBell from "@/components/NotificationsBell";
 import UserAvatar from "@/components/UserAvatar";
 import JobResultsModal from "@/components/JobResultsModal";
-import LoadingOverlay from "@/components/LoadingOverlay";
 import { useAuth } from "@/stores/auth";
 import { useJobs, JobItem } from "@/stores/jobs";
 import { createGoogleMapsJob } from "@/actions/scrapers/googleMaps";
@@ -41,25 +39,11 @@ export default function GoogleMapsPage() {
     language: "en",
     includeWebResults: false,
     scrapeReviewsPersonalData: true,
-    // Lead Enrichment Options
-    maximumLeadsEnrichmentRecords: 0,
-    maxReviews: 10,
-    scrapeContacts: false,
-    scrapePlaceDetailPage: false,
-    skipClosedPlaces: false,
-    scrapeSocialMediaProfiles: {
-      facebooks: false,
-      instagrams: false,
-      tiktoks: false,
-      twitters: false,
-      youtubes: false,
-    },
   });
   
   const [jobTitle, setJobTitle] = useState("");
   const [jobError, setJobError] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [isLoadingTask, setIsLoadingTask] = useState(false);
   const [submitResult, setSubmitResult] = useState<string | null>(null);
 
   // Results Modal State
@@ -96,6 +80,13 @@ export default function GoogleMapsPage() {
   const totalPages = Math.max(1, Math.ceil(filteredJobs.length / pageSize));
   const pageItems = useMemo(() => filteredJobs.slice((page - 1) * pageSize, (page - 1) * pageSize + pageSize), [filteredJobs, page, pageSize]);
 
+  const formatDate = (dateVal: string | number) => {
+    if (!dateVal) return "—";
+    const num = Number(dateVal);
+    // If it's a number (timestamp), use it. If NaN, assume ISO string.
+    const date = !isNaN(num) ? new Date(num) : new Date(dateVal);
+    return isNaN(date.getTime()) ? "Invalid Date" : date.toLocaleString();
+  };
 
   useEffect(() => { setPage(1); }, [mapsJobs.length]);
 
@@ -124,7 +115,7 @@ export default function GoogleMapsPage() {
                 <Sun size={24} className="text-gray-600 dark:text-gray-300" />
               )}
             </button>
-            {/* <NotificationsBell /> */}
+            <NotificationsBell />
             <UserAvatar />
           </div>
         </div>
@@ -132,19 +123,19 @@ export default function GoogleMapsPage() {
         <div className="p-8">
           <div>
             <div className="flex items-center gap-4">
-              <div className="relative flex-1 min-w-0">
-                <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500" size={18} />
+              <div className="relative flex-1">
+                <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
                 <input
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Buscar tarefas..."
-                  className="w-full pl-9 pr-4 py-2.5 border border-gray-200 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder:text-gray-500 dark:placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  placeholder="Search jobs..."
+                  className="w-full pl-9 pr-4 py-2.5 border border-gray-200 rounded-lg bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 />
               </div>
-              <button className="p-2.5 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors flex-shrink-0">
+              <button className="p-2.5 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors">
                 <MagnifyingGlass size={18} />
               </button>
-              <button onClick={() => setShowForm(true)} className="p-2.5 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors flex-shrink-0">
+              <button onClick={() => setShowForm(true)} className="p-2.5 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors">
                 <PlusCircle size={18} />
               </button>
             </div>
@@ -153,14 +144,14 @@ export default function GoogleMapsPage() {
           <div className="mt-6 rounded-2xl bg-white dark:bg-gray-800 p-6 shadow-[0_4px_20px_rgba(0,0,0,0.08)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)]">
             <div className="flex items-center justify-between">
               <div>
-                <div className="text-lg font-semibold text-gray-900 dark:text-gray-100">Tarefas Solicitadas</div>
-                <div className="text-sm text-gray-600 dark:text-gray-400">Histórico de tarefas do Google Maps.</div>
+                <div className="text-lg font-semibold text-gray-900 dark:text-gray-100">Jobs Solicitados</div>
+                <div className="text-sm text-gray-600 dark:text-gray-400">Histórico de jobs do Google Maps.</div>
               </div>
             </div>
             {jobsError && (
               <div className="mt-4 rounded-lg border-0 bg-red-50 dark:bg-red-900/20 p-3 text-sm text-red-700 dark:text-red-400 shadow-sm">{jobsError}</div>
             )}
-            <div className="mt-4 overflow-x-auto -mx-6 px-6 custom-scrollbar">
+            <div className="mt-4 overflow-x-auto -mx-6 px-6">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-gray-200 dark:border-gray-700">
@@ -177,7 +168,7 @@ export default function GoogleMapsPage() {
                     <tr><td className="py-3 px-4 text-gray-600 dark:text-gray-400" colSpan={6}>Carregando...</td></tr>
                   )}
                   {!jobsLoading && filteredJobs.length === 0 && (
-                    <tr><td className="py-3 px-4 text-gray-600 dark:text-gray-400" colSpan={6}>Nenhuma tarefa encontrada.</td></tr>
+                    <tr><td className="py-3 px-4 text-gray-600 dark:text-gray-400" colSpan={6}>Nenhum job encontrado.</td></tr>
                   )}
                   {!jobsLoading && pageItems.map((j) => {
                     const terms = j.payload?.searchStringsArray ? (j.payload.searchStringsArray as string[]).join(", ") : "";
@@ -222,48 +213,43 @@ export default function GoogleMapsPage() {
           </div>
 
           {showForm && (
-      <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-        <div className="w-full max-w-2xl rounded-2xl bg-white dark:bg-gray-800 p-8 shadow-2xl overflow-y-auto max-h-[90vh] border border-gray-200 dark:border-gray-700 custom-scrollbar">
-          <div className="flex items-center justify-between mb-6">
+      <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
+        <div className="w-full max-w-2xl rounded-2xl bg-white p-6 shadow-lg overflow-y-auto max-h-[85vh]">
+          <div className="flex items-center justify-between">
             <div>
-              <div className="text-2xl font-bold text-gray-900 dark:text-gray-100">Nova Tarefa Google Maps</div>
-              <div className="text-sm text-gray-600 dark:text-gray-400 mt-1">Configure a busca de locais</div>
+              <div className="text-xl font-semibold text-zinc-900">Novo Job Google Maps</div>
+              <div className="text-sm text-zinc-600">Configure a busca de locais</div>
             </div>
-            <button 
-              onClick={() => setShowForm(false)} 
-              className="rounded-lg px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors border border-gray-300 dark:border-gray-600"
-            >
-              Fechar
-            </button>
+            <button onClick={() => setShowForm(false)} className="rounded-md border px-3 py-1 text-sm hover:bg-zinc-50">Fechar</button>
           </div>
-          <div className="space-y-6">
+          <div className="mt-6 space-y-6">
             <div>
-              <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Título da Tarefa</label>
+              <label className="text-xs font-medium text-zinc-700">Título do Job</label>
               <input
                 value={jobTitle}
                 onChange={(e) => { setJobTitle(e.target.value); if (jobError) setJobError(""); }}
                 placeholder="Ex.: Restaurantes em BH"
-                className="w-full rounded-lg border border-gray-300 dark:border-gray-600 px-4 py-3 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder:text-gray-500 dark:placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                className="mt-1 w-full rounded-md border px-3 py-2 bg-white text-zinc-900"
               />
-              <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">Identificação interna para esta tarefa</p>
-              {jobError && <p className="mt-2 text-xs text-red-600 dark:text-red-400 font-medium">{jobError}</p>}
+              <p className="mt-1 text-xs text-zinc-500">Identificação interna para este job</p>
+              {jobError && <p className="mt-1 text-xs text-red-600">{jobError}</p>}
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Localização (Query)</label>
+              <label className="text-xs font-medium text-zinc-700">Localização (Query)</label>
               <input
                 value={payload.locationQuery}
                 onChange={(e) => setPayload(p => ({ ...p, locationQuery: e.target.value }))}
                 placeholder="Ex.: New York, USA"
-                className="w-full rounded-lg border border-gray-300 dark:border-gray-600 px-4 py-3 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder:text-gray-500 dark:placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                className="mt-1 w-full rounded-md border px-3 py-2 bg-white text-zinc-900"
               />
             </div>
             
             <div>
-              <div className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">Termos de Busca</div>
-              <div className="space-y-3">
+              <div className="text-xs font-medium text-zinc-700 mb-2">Termos de Busca</div>
+              <div className="space-y-2">
                 {payload.searchStringsArray.map((term, idx) => (
-                  <div key={idx} className="flex items-center gap-3">
+                  <div key={idx} className="flex items-center gap-2">
                     <input
                       value={term}
                       onChange={(e) => setPayload((p) => {
@@ -272,22 +258,21 @@ export default function GoogleMapsPage() {
                         return { ...p, searchStringsArray: next };
                       })}
                       placeholder={`Termo ${idx + 1} (ex: restaurant)`}
-                      className="flex-1 rounded-lg border border-gray-300 dark:border-gray-600 px-4 py-3 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder:text-gray-500 dark:placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                      className="flex-1 rounded-md border px-3 py-2 bg-white text-zinc-900"
                     />
                     <button
                       onClick={() => setPayload((p) => ({ ...p, searchStringsArray: p.searchStringsArray.filter((_, i) => i !== idx) }))}
-                      className="rounded-lg p-3 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors border border-red-200 dark:border-red-800 disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="rounded-md border px-3 py-2 text-sm text-red-600 hover:bg-red-50"
                       disabled={payload.searchStringsArray.length === 1}
-                      title="Remover termo"
                     >
-                      <Trash size={18} />
+                      <Trash size={16} />
                     </button>
                   </div>
                 ))}
               </div>
               <button
                 onClick={() => setPayload((p) => ({ ...p, searchStringsArray: [...p.searchStringsArray, ""] }))}
-                className="mt-3 rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-600 px-4 py-3 text-sm font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700 hover:border-gray-400 dark:hover:border-gray-500 transition-all w-full"
+                className="mt-2 rounded-md border border-dashed border-zinc-300 px-3 py-2 text-sm text-zinc-600 hover:bg-zinc-50 w-full"
               >
                 + Adicionar outro termo
               </button>
@@ -295,161 +280,30 @@ export default function GoogleMapsPage() {
 
             <div className="grid grid-cols-2 gap-4">
                <div>
-                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Max Results</label>
+                  <label className="text-xs font-medium text-zinc-700">Max Results</label>
                   <input
                     type="number"
                     value={payload.maxCrawledPlacesPerSearch}
                     onChange={(e) => setPayload(p => ({ ...p, maxCrawledPlacesPerSearch: Number(e.target.value) }))}
-                    className="w-full rounded-lg border border-gray-300 dark:border-gray-600 px-4 py-3 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                    className="mt-1 w-full rounded-md border px-3 py-2 bg-white text-zinc-900"
                   />
                </div>
                <div>
-                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Language</label>
+                  <label className="text-xs font-medium text-zinc-700">Language</label>
                   <input
                     value={payload.language}
                     onChange={(e) => setPayload(p => ({ ...p, language: e.target.value }))}
                     placeholder="en, pt-BR"
-                    className="w-full rounded-lg border border-gray-300 dark:border-gray-600 px-4 py-3 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder:text-gray-500 dark:placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                    className="mt-1 w-full rounded-md border px-3 py-2 bg-white text-zinc-900"
                   />
                </div>
             </div>
 
-            {/* Opções de Enriquecimento de Leads */}
-            <div className="space-y-4">
-              <div className="text-sm font-semibold text-gray-700 dark:text-gray-300">Opções de Enriquecimento de Leads</div>
-              
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Max Leads para Enriquecer</label>
-                  <input
-                    type="number"
-                    value={payload.maximumLeadsEnrichmentRecords}
-                    onChange={(e) => setPayload(p => ({ ...p, maximumLeadsEnrichmentRecords: Number(e.target.value) }))}
-                    placeholder="0 = desabilitado"
-                    className="w-full rounded-lg border border-gray-300 dark:border-gray-600 px-4 py-3 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder:text-gray-500 dark:placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Max Reviews</label>
-                  <input
-                    type="number"
-                    value={payload.maxReviews}
-                    onChange={(e) => setPayload(p => ({ ...p, maxReviews: Number(e.target.value) }))}
-                    placeholder="10"
-                    className="w-full rounded-lg border border-gray-300 dark:border-gray-600 px-4 py-3 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder:text-gray-500 dark:placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-3">
-                <label className="flex items-center gap-3 cursor-pointer group">
-                  <input
-                    type="checkbox"
-                    checked={payload.scrapeContacts}
-                    onChange={(e) => setPayload(p => ({ ...p, scrapeContacts: e.target.checked }))}
-                    className="w-5 h-5 rounded border-gray-300 dark:border-gray-600 text-blue-600 focus:ring-2 focus:ring-blue-500 focus:ring-offset-0 bg-white dark:bg-gray-700"
-                  />
-                  <span className="text-sm text-gray-700 dark:text-gray-300 group-hover:text-gray-900 dark:group-hover:text-gray-100 transition-colors">
-                    Extrair Contatos (e-mail, telefone)
-                  </span>
-                </label>
-
-                <label className="flex items-center gap-3 cursor-pointer group">
-                  <input
-                    type="checkbox"
-                    checked={payload.scrapePlaceDetailPage}
-                    onChange={(e) => setPayload(p => ({ ...p, scrapePlaceDetailPage: e.target.checked }))}
-                    className="w-5 h-5 rounded border-gray-300 dark:border-gray-600 text-blue-600 focus:ring-2 focus:ring-blue-500 focus:ring-offset-0 bg-white dark:bg-gray-700"
-                  />
-                  <span className="text-sm text-gray-700 dark:text-gray-300 group-hover:text-gray-900 dark:group-hover:text-gray-100 transition-colors">
-                    Extrair Página de Detalhes Completa
-                  </span>
-                </label>
-
-                <label className="flex items-center gap-3 cursor-pointer group">
-                  <input
-                    type="checkbox"
-                    checked={payload.skipClosedPlaces}
-                    onChange={(e) => setPayload(p => ({ ...p, skipClosedPlaces: e.target.checked }))}
-                    className="w-5 h-5 rounded border-gray-300 dark:border-gray-600 text-blue-600 focus:ring-2 focus:ring-blue-500 focus:ring-offset-0 bg-white dark:bg-gray-700"
-                  />
-                  <span className="text-sm text-gray-700 dark:text-gray-300 group-hover:text-gray-900 dark:group-hover:text-gray-100 transition-colors">
-                    Pular Locais Fechados
-                  </span>
-                </label>
-              </div>
-
-              <div>
-                <div className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">Redes Sociais</div>
-                <div className="grid grid-cols-2 gap-3">
-                  <label className="flex items-center gap-3 cursor-pointer group">
-                    <input
-                      type="checkbox"
-                      checked={payload.scrapeSocialMediaProfiles.facebooks}
-                      onChange={(e) => setPayload(p => ({ 
-                        ...p, 
-                        scrapeSocialMediaProfiles: { ...p.scrapeSocialMediaProfiles, facebooks: e.target.checked } 
-                      }))}
-                      className="w-4 h-4 rounded border-gray-300 dark:border-gray-600 text-blue-600 focus:ring-2 focus:ring-blue-500 focus:ring-offset-0 bg-white dark:bg-gray-700"
-                    />
-                    <span className="text-sm text-gray-700 dark:text-gray-300 group-hover:text-gray-900 dark:group-hover:text-gray-100 transition-colors">
-                      Facebook
-                    </span>
-                  </label>
-
-                  <label className="flex items-center gap-3 cursor-pointer group">
-                    <input
-                      type="checkbox"
-                      checked={payload.scrapeSocialMediaProfiles.instagrams}
-                      onChange={(e) => setPayload(p => ({ 
-                        ...p, 
-                        scrapeSocialMediaProfiles: { ...p.scrapeSocialMediaProfiles, instagrams: e.target.checked } 
-                      }))}
-                      className="w-4 h-4 rounded border-gray-300 dark:border-gray-600 text-blue-600 focus:ring-2 focus:ring-blue-500 focus:ring-offset-0 bg-white dark:bg-gray-700"
-                    />
-                    <span className="text-sm text-gray-700 dark:text-gray-300 group-hover:text-gray-900 dark:group-hover:text-gray-100 transition-colors">
-                      Instagram
-                    </span>
-                  </label>
-
-                  <label className="flex items-center gap-3 cursor-pointer group">
-                    <input
-                      type="checkbox"
-                      checked={payload.scrapeSocialMediaProfiles.twitters}
-                      onChange={(e) => setPayload(p => ({ 
-                        ...p, 
-                        scrapeSocialMediaProfiles: { ...p.scrapeSocialMediaProfiles, twitters: e.target.checked } 
-                      }))}
-                      className="w-4 h-4 rounded border-gray-300 dark:border-gray-600 text-blue-600 focus:ring-2 focus:ring-blue-500 focus:ring-offset-0 bg-white dark:bg-gray-700"
-                    />
-                    <span className="text-sm text-gray-700 dark:text-gray-300 group-hover:text-gray-900 dark:group-hover:text-gray-100 transition-colors">
-                      Twitter/X
-                    </span>
-                  </label>
-
-                  <label className="flex items-center gap-3 cursor-pointer group">
-                    <input
-                      type="checkbox"
-                      checked={payload.scrapeSocialMediaProfiles.youtubes}
-                      onChange={(e) => setPayload(p => ({ 
-                        ...p, 
-                        scrapeSocialMediaProfiles: { ...p.scrapeSocialMediaProfiles, youtubes: e.target.checked } 
-                      }))}
-                      className="w-4 h-4 rounded border-gray-300 dark:border-gray-600 text-blue-600 focus:ring-2 focus:ring-blue-500 focus:ring-offset-0 bg-white dark:bg-gray-700"
-                    />
-                    <span className="text-sm text-gray-700 dark:text-gray-300 group-hover:text-gray-900 dark:group-hover:text-gray-100 transition-colors">
-                      YouTube
-                    </span>
-                  </label>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex items-center justify-between pt-6 border-t border-gray-200 dark:border-gray-700">
-              <div className="text-sm text-gray-600 dark:text-gray-400">A ação será enviada para processamento.</div>
+            <div className="flex items-center justify-between pt-4 border-t border-zinc-100">
+              <div className="text-xs text-zinc-600">A ação será enviada para processamento.</div>
               <button
                 disabled={submitting || !jobTitle || payload.searchStringsArray.some(u => !u.trim()) || !payload.locationQuery}
-                className="rounded-lg px-6 py-3 text-sm font-semibold bg-blue-600 text-white disabled:opacity-50 disabled:cursor-not-allowed hover:bg-blue-700 active:bg-blue-800 transition-all shadow-lg hover:shadow-xl"
+                className="rounded-md border px-4 py-2 text-sm bg-blue-600 text-white disabled:opacity-50 hover:bg-blue-700 transition-colors"
                 onClick={async () => {
                   if (!jobTitle) { setJobError("Título é obrigatório"); return; }
                   const validTerms = payload.searchStringsArray.filter(u => u.trim());
@@ -474,11 +328,23 @@ export default function GoogleMapsPage() {
                       payload: { 
                           ...payload, 
                           searchStringsArray: validTerms,
-                          // Default values for fields not in UI
+                          // Default values from requirements
                           maxImages: 0,
+                          maxReviews: 10, // Required for NPS Analysis
+                          maximumLeadsEnrichmentRecords: 0,
+                          scrapeContacts: false,
                           scrapeDirectories: false,
                           scrapeImageAuthors: false,
-                          scrapeTableReservationProvider: false
+                          scrapePlaceDetailPage: false,
+                          scrapeSocialMediaProfiles: { 
+                              facebooks: false, 
+                              instagrams: false, 
+                              tiktoks: false, 
+                              twitters: false, 
+                              youtubes: false 
+                          },
+                          scrapeTableReservationProvider: false,
+                          skipClosedPlaces: false
                       } 
                     };
                     
@@ -496,17 +362,14 @@ export default function GoogleMapsPage() {
                   } catch (err: any) {
                     const errMsg = String(err?.message ?? err);
                     setJobError(errMsg);
-                    toast.error(`Erro ao criar tarefa: ${errMsg}`);
+                    toast.error(`Erro ao criar job: ${errMsg}`);
                   } finally { setSubmitting(false); }
                 }}
-              >{submitting ? "Processando..." : "Criar Tarefa"}</button>
+              >{submitting ? "Processando..." : "Criar Job"}</button>
             </div>
             
-            <div className="mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
-              <div className="text-xs font-semibold text-gray-700 dark:text-gray-300 mb-3">Preview da Configuração:</div>
-              <pre className="max-h-40 overflow-auto rounded-lg bg-gray-50 dark:bg-gray-900 p-4 text-xs text-gray-800 dark:text-gray-300 border border-gray-200 dark:border-gray-700 font-mono custom-scrollbar">{JSON.stringify(payload, null, 2)}</pre>
-            </div>
-            {submitResult && <div className="mt-4 rounded-lg border border-green-300 dark:border-green-700 bg-green-50 dark:bg-green-900/20 p-4 text-sm text-green-700 dark:text-green-400 font-medium">{submitResult}</div>}
+            <pre className="mt-2 max-h-32 overflow-auto rounded-md bg-zinc-50 p-3 text-xs border border-zinc-100">{JSON.stringify(payload, null, 2)}</pre>
+            {submitResult && <div className="mt-2 rounded-md border border-green-300 bg-green-50 p-3 text-sm text-green-700">{submitResult}</div>}
           </div>
         </div>
       </div>
@@ -528,9 +391,6 @@ export default function GoogleMapsPage() {
           datasetId: jobResults[0]?.datasetId,
         }}
       />
-      
-      {/* Loading Overlay */}
-      <LoadingOverlay isOpen={isLoadingTask} message="Processando tarefa do Google Maps..." />
         </div>
       </div>
       </div>
