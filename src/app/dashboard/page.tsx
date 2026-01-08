@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useState, useMemo } from "react";
 import Sidebar from "@/components/Sidebar";
-import { MagnifyingGlass, DotsThree, TrendUp, Funnel, YoutubeLogo, GoogleLogo, InstagramLogo, ShoppingCart, Sun, Moon } from "@phosphor-icons/react";
-import NotificationsBell from "@/components/NotificationsBell";
+import { MagnifyingGlass, DotsThree, TrendUp, Funnel, YoutubeLogo, GoogleLogo, InstagramLogo, ShoppingCart, Sun, Moon, User, Television, ChatCircle } from "@phosphor-icons/react";
+// import NotificationsBell from "@/components/NotificationsBell";
 import UserAvatar from "@/components/UserAvatar";
 import { useJobs } from "@/stores/jobs";
 import { useAuth } from "@/stores/auth";
@@ -15,6 +15,20 @@ type Order = { id: number; product: string; date: string; status: string; price:
 type Slice = { category: string; value: number; color: string };
 type ScraperSpend = { id: string; label: string; icon: any; jobs: number; spent: number };
   type JobReq = { id: string; type: string; createdAt: string; status: string };
+
+// Helper to format date safely
+function formatDate(dateVal: any): string {
+  if (!dateVal) return "—";
+  const num = Number(dateVal);
+  const date = !isNaN(num) ? new Date(num) : new Date(dateVal);
+  return isNaN(date.getTime()) ? "—" : date.toLocaleString('pt-BR', { 
+    day: '2-digit', 
+    month: '2-digit', 
+    year: 'numeric', 
+    hour: '2-digit', 
+    minute: '2-digit' 
+  });
+}
 
 export default function Dashboard() {
   const topProducts: TopProduct[] = [
@@ -159,7 +173,7 @@ export default function Dashboard() {
                 <Sun size={24} className="text-gray-600 dark:text-gray-300" />
               )}
             </button>
-            <NotificationsBell />
+            {/* <NotificationsBell /> */}
             <UserAvatar />
           </div>
         </div>
@@ -202,7 +216,7 @@ export default function Dashboard() {
           )}
           
           {/* Scraper Cards */}
-          <div className="grid grid-cols-4 gap-4 mb-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
             {/* YouTube Card */}
             <div className="relative bg-gradient-to-br from-red-500 to-red-600 rounded-2xl p-5 text-white shadow-lg overflow-hidden">
               <div className="relative z-10">
@@ -210,7 +224,7 @@ export default function Dashboard() {
                   <YoutubeLogo size={24} weight="fill" className="text-white" />
                 </div>
                 <h3 className="text-lg font-bold mb-1">YouTube</h3>
-                <p className="text-xs text-white/90 mb-2">Jobs: {scraperSpend[0].jobs}</p>
+                <p className="text-xs text-white/90 mb-2">Tarefas: {scraperSpend[0].jobs}</p>
                 <p className="text-xs text-white/90">Spent: ${scraperSpend[0].spent.toFixed(2)}</p>
               </div>
               {/* Decorative line chart */}
@@ -233,7 +247,7 @@ export default function Dashboard() {
                   <InstagramLogo size={24} weight="fill" className="text-white" />
                 </div>
                 <h3 className="text-lg font-bold mb-1">Instagram</h3>
-                <p className="text-xs text-white/90 mb-2">Jobs: {scraperSpend[1].jobs}</p>
+                <p className="text-xs text-white/90 mb-2">Tarefas: {scraperSpend[1].jobs}</p>
                 <p className="text-xs text-white/90">Spent: ${scraperSpend[1].spent.toFixed(2)}</p>
               </div>
               {/* Decorative line chart */}
@@ -256,7 +270,7 @@ export default function Dashboard() {
                   <GoogleLogo size={24} weight="fill" className="text-white" />
                 </div>
                 <h3 className="text-lg font-bold mb-1">Google Maps</h3>
-                <p className="text-xs text-white/90 mb-2">Jobs: {scraperSpend[2].jobs}</p>
+                <p className="text-xs text-white/90 mb-2">Tarefas: {scraperSpend[2].jobs}</p>
                 <p className="text-xs text-white/90">Spent: ${scraperSpend[2].spent.toFixed(2)}</p>
               </div>
               {/* Decorative line chart */}
@@ -279,7 +293,7 @@ export default function Dashboard() {
                   <ShoppingCart size={24} weight="fill" className="text-white" />
                 </div>
                 <h3 className="text-lg font-bold mb-1">Google Shopping</h3>
-                <p className="text-xs text-white/90 mb-2">Jobs: {scraperSpend[3].jobs}</p>
+                <p className="text-xs text-white/90 mb-2">Tarefas: {scraperSpend[3].jobs}</p>
                 <p className="text-xs text-white/90">Spent: ${scraperSpend[3].spent.toFixed(2)}</p>
               </div>
               {/* Decorative line chart */}
@@ -299,7 +313,7 @@ export default function Dashboard() {
           {/* Jobs Table - Full Width */}
           <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-[0_4px_20px_rgba(0,0,0,0.08)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)]">
               <div className="flex items-center justify-between mb-6">
-                <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">Jobs</h2>
+                <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">Tarefas</h2>
               </div>
               
               {showFilters && (
@@ -346,6 +360,7 @@ export default function Dashboard() {
                   <thead>
                     <tr className="border-b border-gray-200 dark:border-gray-700">
                       <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">Type</th>
+                      <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">Título</th>
                       <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">Created at</th>
                       <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">Status ↓</th>
                     </tr>
@@ -353,12 +368,12 @@ export default function Dashboard() {
                   <tbody>
                     {loading && (
                       <tr>
-                        <td className="py-3 px-4 text-gray-600 dark:text-gray-400" colSpan={3}>Carregando...</td>
+                        <td className="py-3 px-4 text-gray-600 dark:text-gray-400" colSpan={4}>Carregando...</td>
                       </tr>
                     )}
                     {!loading && filteredJobs.length === 0 && (
                       <tr>
-                        <td className="py-3 px-4 text-gray-600 dark:text-gray-400" colSpan={3}>Nenhum job encontrado.</td>
+                        <td className="py-3 px-4 text-gray-600 dark:text-gray-400" colSpan={4}>Nenhuma tarefa encontrada.</td>
                       </tr>
                     )}
                     {!loading && pageItems.map((job) => {
@@ -376,18 +391,19 @@ export default function Dashboard() {
                         <tr key={job.id} className="border-b border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
                           <td className="py-3 px-4">
                             <div className="flex items-center gap-2">
-                              {job.type === "PROFILE" && <InstagramLogo size={16} className="text-pink-600 dark:text-pink-400" />}
+                              {job.type === "PROFILE" && <User size={16} className="text-pink-600 dark:text-pink-400" />}
+                              {job.type === "CHANNEL" && <Television size={16} className="text-red-600 dark:text-red-400" />}
+                              {job.type === "COMMENTS" && <ChatCircle size={16} className="text-blue-600 dark:text-blue-400" />}
                               {job.type === "SEARCH" && <MagnifyingGlass size={16} className="text-gray-600 dark:text-gray-400" />}
+                              {!["PROFILE", "CHANNEL", "COMMENTS", "SEARCH"].includes(job.type) && <MagnifyingGlass size={16} className="text-gray-600 dark:text-gray-400" />}
                               <span className="text-gray-900 dark:text-gray-100 font-medium">{job.type}</span>
                             </div>
                           </td>
+                          <td className="py-3 px-4 text-gray-700 dark:text-gray-300">
+                            {(job as any).title || "—"}
+                          </td>
                           <td className="py-3 px-4 text-gray-600 dark:text-gray-400">
-                            {new Date(job.createdAt).toLocaleDateString("en-US", { 
-                              month: "short", 
-                              day: "numeric",
-                              hour: "2-digit",
-                              minute: "2-digit"
-                            })}
+                            {formatDate(job.createdAt)}
                           </td>
                           <td className="py-3 px-4">
                             <span className={`inline-flex px-3 py-1 text-xs font-semibold rounded-full uppercase ${statusColor}`}>

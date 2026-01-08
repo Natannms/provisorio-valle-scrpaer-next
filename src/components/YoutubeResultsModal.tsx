@@ -22,6 +22,12 @@ function kFormat(n?: number) {
   return String(v);
 }
 
+const getProxiedImageUrl = (url?: string) => {
+  if (!url) return "";
+  if (url.includes("ui-avatars.com") || url.includes("placehold.co")) return url;
+  return `https://images.weserv.nl/?url=${encodeURIComponent(url)}&default=https://placehold.co/400x400/1f2937/9ca3af?text=Video`;
+};
+
 export default function YoutubeResultsModal({
   jobId,
   jobTitle,
@@ -165,7 +171,12 @@ export default function YoutubeResultsModal({
                         <div className="flex items-center gap-4">
                           <div className="shrink-0 w-24 aspect-video rounded-md overflow-hidden bg-zinc-100 relative group">
                             {item.thumbnailUrl ? (
-                              <img src={item.thumbnailUrl} alt={item.title} className="w-full h-full object-cover" />
+                              <img 
+                                src={getProxiedImageUrl(item.thumbnailUrl)} 
+                                alt={item.title} 
+                                referrerPolicy="no-referrer"
+                                className="w-full h-full object-cover" 
+                              />
                             ) : (
                               <div className="w-full h-full flex items-center justify-center text-zinc-400"><Play size={20} /></div>
                             )}
