@@ -118,9 +118,9 @@ export default function YoutubePage() {
       setMonitoringJobId(null);
       
       if (currentJob.status === "SUCCEEDED") {
-        toast.success(`Tarefa concluída com sucesso!`);
+        toast.success(`✅ Tarefa concluída com sucesso!`);
       } else {
-        toast.error(`Tarefa falhou: ${currentJob.status}`);
+        toast.error(`❌ Não foi possível completar a tarefa.`);
       }
     }
   }, [ytJobs, monitoringJobId]);
@@ -151,7 +151,7 @@ export default function YoutubePage() {
                 <Sun size={24} className="text-gray-600 dark:text-gray-300" />
               )}
             </button>
-            <NotificationsBell />
+            {/* <NotificationsBell /> */}
             <UserAvatar />
           </div>
         </div>
@@ -453,7 +453,7 @@ export default function YoutubePage() {
                     // Fecha o modal
                     setShowForm(false);
                     
-                    toast.success(`Tarefa ${res.id} criada com sucesso!`);
+                    toast.success(`✅ Tarefa criada! Aguarde enquanto processamos os dados.`);
                     
                     // Reset form
                     setPayload({
@@ -491,7 +491,7 @@ export default function YoutubePage() {
                       if (monitoringJobId === res.id) {
                         setIsLoadingTask(false);
                         setMonitoringJobId(null);
-                        toast.info(`Tarefa ainda em processamento. Acompanhe na lista abaixo.`);
+                        toast.info(`⏳ A tarefa está demorando mais que o esperado. Você pode acompanhá-la na lista de tarefas.`);
                       }
                     }, 300000);
                     
@@ -499,7 +499,7 @@ export default function YoutubePage() {
                     setIsLoadingTask(false); // Desativa loading em caso de erro
                     const errMsg = String(err?.message ?? err);
                     setJobError(errMsg);
-                    toast.error(`Erro ao criar tarefa: ${errMsg}`);
+                    toast.error(`❌ Erro ao criar tarefa. Por favor, tente novamente.`);
                   } finally { setSubmitting(false); }
                 }}
               >{submitting ? "Enviando..." : "Analyze Channel"}</button>

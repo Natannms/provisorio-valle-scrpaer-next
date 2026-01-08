@@ -160,7 +160,7 @@ export default function Dashboard() {
                 <Sun size={24} className="text-gray-600 dark:text-gray-300" />
               )}
             </button>
-            <NotificationsBell />
+            {/* <NotificationsBell /> */}
             <UserAvatar />
           </div>
         </div>

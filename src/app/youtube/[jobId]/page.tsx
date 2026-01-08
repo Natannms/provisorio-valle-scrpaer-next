@@ -140,7 +140,7 @@ export default function JobDetailsPage({ params }: { params: Promise<{ jobId: st
                 <Sun size={24} className="text-gray-600 dark:text-gray-400" />
               )}
             </button>
-            <NotificationsBell />
+            {/* <NotificationsBell /> */}
             <UserAvatar />
           </div>
         </div>

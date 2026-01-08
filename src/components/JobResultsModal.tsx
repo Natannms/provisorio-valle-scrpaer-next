@@ -847,20 +847,20 @@ export default function JobResultsModal({
             <div className="mb-8 space-y-6">
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-2">
-                  <ChartLineUp size={24} className="text-blue-600" />
-                  <h3 className="text-xl font-bold text-zinc-900">Análise de Mercado</h3>
+                  <ChartLineUp size={24} className="text-blue-600 dark:text-blue-400" />
+                  <h3 className="text-xl font-bold text-zinc-900 dark:text-gray-100">Análise de Mercado</h3>
                 </div>
                 
-                <div className="flex items-center gap-2 bg-zinc-100 p-1 rounded-lg">
+                <div className="flex items-center gap-2 bg-zinc-100 dark:bg-gray-700 p-1 rounded-lg">
                    <button 
                      onClick={() => setShowAllItems(false)}
-                     className={`px-3 py-1.5 text-xs font-medium rounded-md transition-all ${!showAllItems ? 'bg-white text-blue-600 shadow-sm' : 'text-zinc-500 hover:text-zinc-700'}`}
+                     className={`px-3 py-1.5 text-xs font-medium rounded-md transition-all ${!showAllItems ? 'bg-white dark:bg-gray-600 text-blue-600 dark:text-blue-400 shadow-sm' : 'text-zinc-500 dark:text-gray-400 hover:text-zinc-700 dark:hover:text-gray-300'}`}
                    >
                      Produto Principal
                    </button>
                    <button 
                      onClick={() => setShowAllItems(true)}
-                     className={`px-3 py-1.5 text-xs font-medium rounded-md transition-all ${showAllItems ? 'bg-white text-blue-600 shadow-sm' : 'text-zinc-500 hover:text-zinc-700'}`}
+                     className={`px-3 py-1.5 text-xs font-medium rounded-md transition-all ${showAllItems ? 'bg-white dark:bg-gray-600 text-blue-600 dark:text-blue-400 shadow-sm' : 'text-zinc-500 dark:text-gray-400 hover:text-zinc-700 dark:hover:text-gray-300'}`}
                    >
                      Ver Tudo (incl. Outliers)
                    </button>
@@ -876,8 +876,8 @@ export default function JobResultsModal({
                       storeName={!showAllItems ? "Cluster Principal" : "Todos os Itens"}
                    />
                 </div>
-                <div className="bg-white p-4 rounded-xl border border-zinc-200 shadow-sm h-[300px]">
-                  <h4 className="text-sm font-medium text-zinc-500 mb-4">Histórico de Preços</h4>
+                <div className="bg-white dark:bg-gray-800 p-4 rounded-xl border border-zinc-200 dark:border-gray-700 shadow-sm h-[300px]">
+                  <h4 className="text-sm font-medium text-zinc-500 dark:text-gray-400 mb-4">Histórico de Preços</h4>
                   <PriceChart data={priceHistory} />
                 </div>
               </div>
@@ -895,9 +895,9 @@ export default function JobResultsModal({
                         getProductHistory(item.productId).then(setPriceHistory).catch(console.error);
                      }
                   }}
-                  className={`p-4 rounded-xl border hover:shadow-sm transition-all bg-white flex flex-col cursor-pointer ring-offset-2 focus-within:ring-2 ${item.isOutlier ? 'border-orange-200 bg-orange-50/30' : 'border-zinc-200 hover:border-zinc-300'}`}
+                  className={`p-4 rounded-xl border hover:shadow-sm transition-all bg-white dark:bg-gray-800 flex flex-col cursor-pointer ring-offset-2 focus-within:ring-2 ${item.isOutlier ? 'border-orange-200 dark:border-orange-700 bg-orange-50/30 dark:bg-orange-900/20' : 'border-zinc-200 dark:border-gray-700 hover:border-zinc-300 dark:hover:border-gray-600'}`}
                 >
-                  <div className="relative aspect-square bg-zinc-100 rounded-lg overflow-hidden mb-4">
+                  <div className="relative aspect-square bg-zinc-100 dark:bg-gray-700 rounded-lg overflow-hidden mb-4">
                     {item.imageUrl ? (
                       <img
                         src={item.imageUrl}
@@ -905,36 +905,36 @@ export default function JobResultsModal({
                         className="w-full h-full object-contain p-2"
                       />
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center text-zinc-300">
+                      <div className="w-full h-full flex items-center justify-center text-zinc-300 dark:text-gray-600">
                         <Image size={48} />
                       </div>
                     )}
                     {item.sponsored && (
-                      <div className="absolute top-2 left-2 px-2 py-0.5 bg-zinc-900/70 text-white text-[10px] uppercase font-bold rounded">
+                      <div className="absolute top-2 left-2 px-2 py-0.5 bg-zinc-900/70 dark:bg-gray-900/80 text-white text-[10px] uppercase font-bold rounded">
                         Sponsored
                       </div>
                     )}
                   </div>
 
                   <div className="flex-1">
-                    <h3 className="font-medium text-zinc-900 line-clamp-2 mb-2" title={item.title}>
+                    <h3 className="font-medium text-zinc-900 dark:text-gray-100 line-clamp-2 mb-2" title={item.title}>
                       {item.title || "Sem título"}
                     </h3>
                     
                     <div className="flex items-end gap-2 mb-1">
-                      <span className="text-xl font-bold text-zinc-900">
+                      <span className="text-xl font-bold text-zinc-900 dark:text-gray-100">
                         {item.price}
                       </span>
                     </div>
 
-                    <div className="text-sm text-zinc-500 mb-3 flex items-center gap-1">
+                    <div className="text-sm text-zinc-500 dark:text-gray-400 mb-3 flex items-center gap-1">
                       <span>via</span>
-                      <span className="font-medium text-zinc-700 truncate">{item.source}</span>
+                      <span className="font-medium text-zinc-700 dark:text-gray-300 truncate">{item.source}</span>
                     </div>
 
                     {typeof item.rating === "number" && (
                       <div className="flex items-center gap-1 mb-4">
-                        <div className="flex text-yellow-400">
+                        <div className="flex text-yellow-400 dark:text-yellow-500">
                           {[...Array(5)].map((_, i) => (
                             <Star
                               key={i}
@@ -943,7 +943,7 @@ export default function JobResultsModal({
                             />
                           ))}
                         </div>
-                        <span className="text-xs text-zinc-500">
+                        <span className="text-xs text-zinc-500 dark:text-gray-400">
                           ({item.ratingCount || 0})
                         </span>
                       </div>
@@ -955,7 +955,7 @@ export default function JobResultsModal({
                       href={item.link}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mt-auto block w-full py-2.5 px-4 bg-blue-600 text-white text-center text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors"
+                      className="mt-auto block w-full py-2.5 px-4 bg-blue-600 dark:bg-blue-500 text-white text-center text-sm font-medium rounded-lg hover:bg-blue-700 dark:hover:bg-blue-600 transition-colors"
                     >
                       Ver oferta
                     </a>
@@ -971,9 +971,9 @@ export default function JobResultsModal({
               {items.map((item, idx) => (
                 <div
                   key={idx}
-                  className="p-4 rounded-xl border border-zinc-200 bg-white"
+                  className="p-4 rounded-xl border border-zinc-200 dark:border-gray-700 bg-white dark:bg-gray-800"
                 >
-                  <pre className="text-xs overflow-auto max-h-64 whitespace-pre-wrap custom-scrollbar">
+                  <pre className="text-xs overflow-auto max-h-64 whitespace-pre-wrap custom-scrollbar text-gray-800 dark:text-gray-300">
                     {JSON.stringify(item, null, 2)}
                   </pre>
                 </div>

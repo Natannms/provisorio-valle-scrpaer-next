@@ -129,7 +129,7 @@ const LoadingOverlay = dynamic(() => import("@/components/LoadingOverlay"), { ss
                 <Sun size={24} className="text-gray-600 dark:text-gray-400" />
               )}
             </button>
-            <NotificationsBell />
+            {/* <NotificationsBell /> */}
             <UserAvatar />
           </div>
         </div>

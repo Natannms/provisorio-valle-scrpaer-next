@@ -84,9 +84,9 @@ export default function InstagramPage() {
       setMonitoringJobId(null);
       
       if (currentJob.status === "SUCCEEDED") {
-        toast.success(`Tarefa concluída com sucesso!`);
+        toast.success(`✅ Tarefa concluída com sucesso!`);
       } else {
-        toast.error(`Tarefa falhou: ${currentJob.status}`);
+        toast.error(`❌ Não foi possível completar a tarefa.`);
       }
     }
   }, [instaJobs, monitoringJobId]);
@@ -151,7 +151,7 @@ export default function InstagramPage() {
                 <Sun size={24} className="text-gray-600 dark:text-gray-300" />
               )}
             </button>
-            <NotificationsBell />
+            {/* <NotificationsBell /> */}
             <UserAvatar />
           </div>
         </div>
@@ -477,7 +477,7 @@ export default function InstagramPage() {
                     // Fecha o modal
                     setShowForm(false);
                     
-                    toast.success(`Tarefa ${res.id} criada com sucesso!`);
+                    toast.success(`✅ Tarefa criada! Aguarde enquanto processamos os dados.`);
                     
                     // Reset form
                     setPayload({ usernames: [""], directUrls: [""], resultsLimit: 200 });
@@ -492,14 +492,14 @@ export default function InstagramPage() {
                       if (monitoringJobId === res.id) {
                         setIsLoadingTask(false);
                         setMonitoringJobId(null);
-                        toast.info(`Tarefa ainda em processamento. Acompanhe na lista abaixo.`);
+                        toast.info(`⏳ A tarefa está demorando mais que o esperado. Você pode acompanhá-la na lista de tarefas.`);
                       }
                     }, 300000);
                     
                   } catch (err: any) {
                     setIsLoadingTask(false); // Desativa loading em caso de erro
                     setJobError(String(err?.message ?? err));
-                    toast.error(`Erro ao criar tarefa: ${String(err?.message ?? err)}`);
+                    toast.error(`❌ Erro ao criar tarefa. Por favor, tente novamente.`);
                   } finally { setSubmitting(false); }
                 }}
               >{submitting ? "Processando..." : "Criar Tarefa"}</button>
