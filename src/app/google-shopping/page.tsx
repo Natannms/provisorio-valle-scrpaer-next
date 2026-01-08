@@ -1,7 +1,7 @@
 "use client";
 import Sidebar from "@/components/Sidebar";
 import { useEffect, useMemo, useState } from "react";
-import { MagnifyingGlass, PlusCircle, Trash, Eye, Moon, Sun } from "@phosphor-icons/react";
+import { MagnifyingGlass, PlusCircle, Trash, Eye, Moon, Sun, X } from "@phosphor-icons/react";
 // import NotificationsBell from "@/components/NotificationsBell";
 import UserAvatar from "@/components/UserAvatar";
 import { useAuth } from "@/stores/auth";
@@ -231,141 +231,154 @@ export default function GoogleShoppingPage() {
         </div>
 
         {showForm && (
-          <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-            <div className="w-full max-w-2xl rounded-2xl bg-white dark:bg-gray-800 p-6 shadow-lg overflow-y-auto max-h-[85vh]">
-              <div className="flex items-center justify-between">
+          <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex items-center justify-center p-4 transition-all animate-in fade-in duration-300">
+            <div className="w-full max-w-2xl rounded-2xl bg-white dark:bg-gray-800 p-6 shadow-2xl border border-gray-200 dark:border-gray-700 overflow-y-auto max-h-[85vh]">
+              <div className="flex items-center justify-between mb-8">
                 <div>
-                  <div className="text-xl font-semibold text-gray-900 dark:text-gray-100">Nova Tarefa E-commerce</div>
-                  <div className="text-sm text-gray-600 dark:text-gray-400">Extração de dados do Google Shopping</div>
+                  <div className="text-xl font-bold text-gray-900 dark:text-gray-100">Nova Tarefa E-commerce</div>
+                  <div className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mt-1">Extração de dados do Google Shopping</div>
                 </div>
-                <button onClick={() => setShowForm(false)} className="rounded-lg border-0 shadow-sm ring-1 ring-inset ring-gray-300 dark:ring-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 px-3 py-1 text-sm hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors">Fechar</button>
+                <button onClick={() => setShowForm(false)} className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors text-gray-500 dark:text-gray-400">
+                  <X size={20} weight="bold" />
+                </button>
               </div>
-              <div className="mt-6 space-y-6">
+
+              <div className="space-y-6">
                 <div>
-                  <label className="text-xs font-medium text-gray-700 dark:text-gray-300">Título da Tarefa</label>
+                  <label className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-2 block">Título da Tarefa</label>
                   <input
                     value={jobTitle}
                     onChange={(e) => { setJobTitle(e.target.value); if (jobError) setJobError(""); }}
                     placeholder="Ex.: Monitoramento PS5"
-                    className="mt-1 w-full rounded-lg border-0 shadow-sm ring-1 ring-inset ring-gray-300 dark:ring-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 px-3 py-2 focus:ring-2 focus:ring-blue-500"
+                    className="w-full rounded-xl ring-1 ring-inset ring-gray-300 dark:ring-gray-700 border-0 px-4 py-2.5 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 outline-none transition-all shadow-sm"
                   />
-                  <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">Identificação interna para esta tarefa</p>
-                  {jobError && <p className="mt-1 text-xs text-red-600 dark:text-red-400">{jobError}</p>}
+                  <p className="mt-1.5 text-xs text-gray-500 dark:text-gray-400">Identificação interna para esta tarefa</p>
+                  {jobError && <p className="mt-1 text-xs text-red-600 font-medium">{jobError}</p>}
                 </div>
 
                 <div>
-                  <label className="text-xs font-medium text-gray-700 dark:text-gray-300">Termo de Busca (Produto)</label>
+                  <label className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-2 block">Termo de Busca (Produto)</label>
                   <input
                     value={payload.query}
                     onChange={(e) => setPayload(p => ({ ...p, query: e.target.value }))}
                     placeholder="Ex.: playstation 5"
-                    className="mt-1 w-full rounded-lg border-0 shadow-sm ring-1 ring-inset ring-gray-300 dark:ring-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 px-3 py-2 focus:ring-2 focus:ring-blue-500"
+                    className="w-full rounded-xl ring-1 ring-inset ring-gray-300 dark:ring-gray-700 border-0 px-4 py-2.5 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 outline-none transition-all shadow-sm"
                   />
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                      <label className="text-xs font-medium text-gray-700 dark:text-gray-300">País</label>
-                      <select
-                        value={payload.country}
-                        onChange={(e) => setPayload(p => ({ ...p, country: e.target.value }))}
-                        className="mt-1 w-full rounded-lg border-0 shadow-sm ring-1 ring-inset ring-gray-300 dark:ring-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 px-3 py-2 focus:ring-2 focus:ring-blue-500"
-                      >
-                        {COUNTRY_CODES.map((code) => (
-                          <option key={code} value={code}>
-                            {getCountryName(code)} ({code})
-                          </option>
-                        ))}
-                      </select>
+                    <label className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-2 block">País</label>
+                    <select
+                      value={payload.country}
+                      onChange={(e) => setPayload(p => ({ ...p, country: e.target.value }))}
+                      className="w-full rounded-xl ring-1 ring-inset ring-gray-300 dark:ring-gray-700 border-0 px-4 py-2.5 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 outline-none focus:ring-2 focus:ring-blue-500 transition-all shadow-sm"
+                    >
+                      {COUNTRY_CODES.map((code) => (
+                        <option key={code} value={code}>
+                          {getCountryName(code)} ({code})
+                        </option>
+                      ))}
+                    </select>
                   </div>
                   <div>
-                      <label className="text-xs font-medium text-gray-700 dark:text-gray-300">Idioma</label>
-                      <select
-                        value={payload.language}
-                        onChange={(e) => setPayload(p => ({ ...p, language: e.target.value }))}
-                        className="mt-1 w-full rounded-lg border-0 shadow-sm ring-1 ring-inset ring-gray-300 dark:ring-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 px-3 py-2 focus:ring-2 focus:ring-blue-500"
-                      >
-                        {COUNTRY_CODES.map((code) => (
-                          <option key={code} value={code}>
-                            {getCountryName(code)} ({code})
-                          </option>
-                        ))}
-                      </select>
+                    <label className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-2 block">Idioma</label>
+                    <select
+                      value={payload.language}
+                      onChange={(e) => setPayload(p => ({ ...p, language: e.target.value }))}
+                      className="w-full rounded-xl ring-1 ring-inset ring-gray-300 dark:ring-gray-700 border-0 px-4 py-2.5 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 outline-none focus:ring-2 focus:ring-blue-500 transition-all shadow-sm"
+                    >
+                      {COUNTRY_CODES.map((code) => (
+                        <option key={code} value={code}>
+                          {getCountryName(code)} ({code})
+                        </option>
+                      ))}
+                    </select>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                      <label className="text-xs font-medium text-gray-700 dark:text-gray-300">Resultados por Página</label>
-                      <select
-                        value={payload.num}
-                        onChange={(e) => setPayload(p => ({ ...p, num: e.target.value }))}
-                        className="mt-1 w-full rounded-lg border-0 shadow-sm ring-1 ring-inset ring-gray-300 dark:ring-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 px-3 py-2 focus:ring-2 focus:ring-blue-500"
-                      >
-                        {RESULT_OPTIONS.map((opt) => (
-                          <option key={opt} value={opt}>{opt}</option>
-                        ))}
-                      </select>
+                    <label className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-2 block">Resultados por Página</label>
+                    <select
+                      value={payload.num}
+                      onChange={(e) => setPayload(p => ({ ...p, num: e.target.value }))}
+                      className="w-full rounded-xl ring-1 ring-inset ring-gray-300 dark:ring-gray-700 border-0 px-4 py-2.5 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 outline-none focus:ring-2 focus:ring-blue-500 transition-all shadow-sm"
+                    >
+                      {RESULT_OPTIONS.map((opt) => (
+                        <option key={opt} value={opt}>{opt}</option>
+                      ))}
+                    </select>
                   </div>
                   <div>
-                      <label className="text-xs font-medium text-gray-700 dark:text-gray-300">Máximo de Páginas</label>
-                      <input
-                        type="number"
-                        value={payload.max_pages}
-                        onChange={(e) => setPayload(p => ({ ...p, max_pages: Number(e.target.value) }))}
-                        className="mt-1 w-full rounded-lg border-0 shadow-sm ring-1 ring-inset ring-gray-300 dark:ring-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 px-3 py-2 focus:ring-2 focus:ring-blue-500"
-                      />
+                    <label className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-2 block">Máximo de Páginas</label>
+                    <input
+                      type="number"
+                      value={payload.max_pages}
+                      onChange={(e) => setPayload(p => ({ ...p, max_pages: Number(e.target.value) }))}
+                      className="w-full rounded-xl ring-1 ring-inset ring-gray-300 dark:ring-gray-700 border-0 px-4 py-2.5 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 outline-none focus:ring-2 focus:ring-blue-500 transition-all shadow-sm"
+                    />
                   </div>
                 </div>
 
                 <div>
-                    <label className="inline-flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
-                        <input
-                          type="checkbox"
-                          checked={payload.sponsored}
-                          onChange={(e) => setPayload(p => ({ ...p, sponsored: e.target.checked }))}
-                          className="rounded"
-                        />
-                        Incluir Resultados Patrocinados
-                    </label>
+                  <label className="inline-flex items-center gap-3 text-sm font-semibold text-gray-700 dark:text-gray-300 cursor-pointer group">
+                    <input
+                      type="checkbox"
+                      checked={payload.sponsored}
+                      onChange={(e) => setPayload(p => ({ ...p, sponsored: e.target.checked }))}
+                      className="w-5 h-5 rounded-lg border-gray-300 dark:border-gray-600 text-blue-600 focus:ring-blue-500 transition-all"
+                    />
+                    <span>Incluir Resultados Patrocinados</span>
+                  </label>
                 </div>
 
-                <div className="flex items-center justify-between pt-4 border-t border-gray-200 dark:border-gray-700">
-                  <div className="text-xs text-gray-600 dark:text-gray-400">A ação será enviada para processamento.</div>
-                  <button
-                    disabled={submitting || !jobTitle || !payload.query}
-                    className="rounded-lg border-0 px-4 py-2 text-sm bg-blue-600 text-white disabled:opacity-50 hover:bg-blue-700 transition-colors shadow-sm"
-                    onClick={async () => {
-                      if (!jobTitle) { setJobError("Título é obrigatório"); return; }
-                      if (!payload.query) { setJobError("Query é obrigatória"); return; }
-                      setSubmitting(true);
-                      try {
-                        const auth = (typeof window !== "undefined" && localStorage.getItem("auth")) ? JSON.parse(String(localStorage.getItem("auth"))) : { state: {} };
-                        const tenantId = auth.state?.tenant_id ?? "";
-                        const uid = auth.state?.user_id ?? "";
-                        const rand = Math.random().toString(36).slice(2);
-                        const jobId = `${Date.now().toString(36)}_${rand}`;
-                        const request = { jobId, jobTitle, tenantId, userId: uid, payload: payload };
-                        const res = await createGoogleShoppingJob(request);
-                        toast.success(`Tarefa ${res.id} criada com sucesso! Status: ${res.status}`);
-                        setShowForm(false);
-                        setPayload({
-                            country: "br",
-                            date_range: "anytime",
-                            language: "pt-br",
-                            max_pages: 1,
-                            num: "10",
-                            query: "",
-                            sponsored: false,
-                        });
-                        setJobTitle("");
-                      } catch (err: any) {
-                        const errMsg = String(err?.message ?? err);
-                        setJobError(errMsg);
-                        toast.error(`Erro ao criar job: ${errMsg}`);
-                      } finally { setSubmitting(false); }
-                    }}
-                  >{submitting ? "Processando..." : "Criar Tarefa"}</button>
+                <div className="pt-6 border-t border-gray-100 dark:border-gray-700 mt-8">
+                  <div className="flex items-center justify-end gap-3">
+                    <button
+                      onClick={() => setShowForm(false)}
+                      className="px-6 py-2.5 text-sm font-semibold text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-xl transition-all"
+                    >
+                      Cancelar
+                    </button>
+                    <button
+                      disabled={submitting || !jobTitle || !payload.query}
+                      className="px-8 py-2.5 bg-blue-600 text-white text-sm font-bold rounded-xl hover:bg-blue-700 disabled:opacity-50 transition-all shadow-lg shadow-blue-500/20"
+                      onClick={async () => {
+                        if (!jobTitle) { setJobError("Título é obrigatório"); return; }
+                        if (!payload.query) { setJobError("Query é obrigatória"); return; }
+                        setSubmitting(true);
+                        try {
+                          const auth = (typeof window !== "undefined" && localStorage.getItem("auth")) ? JSON.parse(String(localStorage.getItem("auth"))) : { state: {} };
+                          const tenantId = auth.state?.tenant_id ?? "";
+                          const uid = auth.state?.user_id ?? "";
+                          const rand = Math.random().toString(36).slice(2);
+                          const jobId = `${Date.now().toString(36)}_${rand}`;
+                          const request = { jobId, jobTitle, tenantId, userId: uid, payload: payload };
+                          const { createGoogleShoppingJob } = await import("@/actions/scrapers/googleShopping");
+                          const res = await createGoogleShoppingJob(request);
+                          toast.success(`Tarefa ${res.id} criada com sucesso! Status: ${res.status}`);
+                          setShowForm(false);
+                          setPayload({
+                              country: "br",
+                              date_range: "anytime",
+                              language: "pt-br",
+                              max_pages: 1,
+                              num: "10",
+                              query: "",
+                              sponsored: false,
+                          });
+                          setJobTitle("");
+                        } catch (err: any) {
+                          const errMsg = String(err?.message ?? err);
+                          setJobError(errMsg);
+                          toast.error(`Erro ao criar tarefa: ${errMsg}`);
+                        } finally { setSubmitting(false); }
+                      }}
+                    >
+                      {submitting ? "Processando..." : "Criar Tarefa"}
+                    </button>
+                  </div>
                 </div>
                 
                 <pre className="mt-2 max-h-32 overflow-auto rounded-lg bg-gray-100 dark:bg-gray-700 p-3 text-xs border-0 shadow-sm ring-1 ring-inset ring-gray-300 dark:ring-gray-600 text-gray-900 dark:text-gray-100">{JSON.stringify(payload, null, 2)}</pre>

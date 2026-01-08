@@ -99,40 +99,40 @@ export default function YoutubeResultsModal({
   const items = propResults || fetchedResults || [];
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-      <div className="w-full max-w-5xl rounded-2xl bg-white shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex items-center justify-center p-4 transition-all animate-in fade-in duration-300">
+      <div className="w-full max-w-5xl rounded-2xl bg-white dark:bg-gray-800 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col border border-gray-200 dark:border-gray-700">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-200 bg-zinc-50">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-200 dark:border-gray-700 bg-zinc-50 dark:bg-gray-800/50">
           <div className="flex items-center gap-4">
             <div>
-              <h2 className="text-lg font-semibold text-zinc-900">
+              <h2 className="text-lg font-bold text-zinc-900 dark:text-gray-100">
                 {jobTitle || "Resultados do YouTube"}
               </h2>
-              <p className="text-sm text-zinc-500">
+              <p className="text-[10px] font-semibold text-zinc-500 dark:text-gray-400 uppercase tracking-widest mt-0.5">
                 {items.length} {items.length === 1 ? "vídeo" : "vídeos"} encontrado{items.length !== 1 ? "s" : ""}
               </p>
             </div>
             {jobId && (
               <button
                 onClick={navigateToDetails}
-                className="flex items-center gap-2 px-3 py-1.5 bg-purple-100 text-purple-700 text-xs font-medium rounded-lg hover:bg-purple-200 transition-colors border border-purple-200"
+                className="flex items-center gap-2 px-3 py-1.5 bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 text-xs font-bold uppercase tracking-wider rounded-lg hover:bg-purple-200 dark:hover:bg-purple-900/50 transition-colors border border-purple-200 dark:border-purple-800/30"
                 title="Ir para página de análise completa"
               >
                 <ChartBar size={16} />
-                Painel de Análise Completo
+                Painel Completo
               </button>
             )}
           </div>
           <button
             onClick={onClose}
-            className="p-2 rounded-lg hover:bg-zinc-200 transition-colors"
+            className="p-2 rounded-full hover:bg-zinc-200 dark:hover:bg-gray-700 transition-colors text-zinc-600 dark:text-gray-400"
           >
-            <X size={20} className="text-zinc-600" />
+            <X size={20} weight="bold" />
           </button>
         </div>
 
         {/* Content */}
-        <div className="flex-1 overflow-auto p-6">
+        <div className="flex-1 overflow-auto p-6 bg-gray-50/30 dark:bg-gray-900/30">
           {loading && (
             <div className="flex items-center justify-center py-12">
               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-red-600"></div>

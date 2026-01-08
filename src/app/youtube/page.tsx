@@ -1,7 +1,7 @@
 "use client";
 import Sidebar from "@/components/Sidebar";
 import { useEffect, useMemo, useState } from "react";
-import { MagnifyingGlass, PlusCircle, Eye, Sun, Moon, Envelope } from "@phosphor-icons/react";
+import { MagnifyingGlass, PlusCircle, Eye, Sun, Moon, Envelope, X, Trash } from "@phosphor-icons/react";
 // import NotificationsBell from "@/components/NotificationsBell";
 import UserAvatar from "@/components/UserAvatar";
 import JobResultsModal from "@/components/JobResultsModal";
@@ -271,44 +271,44 @@ export default function YoutubePage() {
         </div>
 
         {showForm && (
-          <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-            <div className="w-full max-w-4xl rounded-2xl bg-white dark:bg-gray-800 p-6 shadow-lg overflow-y-auto max-h-[85vh]">
-              <div className="flex items-center justify-between mb-6">
+          <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex items-center justify-center p-4 transition-all animate-in fade-in duration-300">
+            <div className="w-full max-w-4xl rounded-2xl bg-white dark:bg-gray-800 p-6 shadow-2xl overflow-y-auto max-h-[85vh] border border-gray-200 dark:border-gray-700">
+              <div className="flex items-center justify-between mb-8">
                 <div>
-                  <div className="text-xl font-semibold text-gray-900 dark:text-gray-100">YouTube Channel Scraper</div>
-                  <div className="text-sm text-gray-600 dark:text-gray-400">Preencha os campos para montar o payload</div>
+                  <div className="text-xl font-bold text-gray-900 dark:text-gray-100">Nova Tarefa YouTube</div>
+                  <div className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mt-1">Configuração do Scraper</div>
                 </div>
-                <button onClick={() => setShowForm(false)} className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
-                  <X size={20} />
+                <button onClick={() => setShowForm(false)} className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors text-gray-500 dark:text-gray-400">
+                  <X size={20} weight="bold" />
                 </button>
               </div>
               
               <div className="space-y-6">
                 <div>
-                  <label className="text-xs font-medium text-gray-700 dark:text-gray-300 mb-1 block">Título da busca</label>
+                  <label className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-2 block">Título da busca</label>
                   <input
                     value={jobTitle}
                     onChange={(e) => { setJobTitle(e.target.value); if (jobError) setJobError(""); }}
                     placeholder="Ex.: Canal XPTO"
-                    className="w-full rounded-lg border border-gray-300 dark:border-gray-600 px-3 py-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 outline-none"
+                    className="w-full rounded-xl ring-1 ring-inset ring-gray-300 dark:ring-gray-700 border-0 px-4 py-2.5 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 outline-none transition-all shadow-sm"
                   />
-                  <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">Dê um nome para sua busca</p>
+                  <p className="mt-1.5 text-xs text-gray-500 dark:text-gray-400">Dê um nome para facilitar a identificação posterior</p>
                   {jobError && <p className="mt-1 text-xs text-red-600">{jobError}</p>}
                 </div>
                 
                 <div>
-                  <label className="text-xs font-medium text-gray-700 dark:text-gray-300 mb-1 block">YouTube Channel URL</label>
+                  <label className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-2 block">YouTube Channel URL</label>
                   <input
                     value={payload.startUrls[0]?.url || ""}
                     onChange={(e) => setPayload((p) => ({ ...p, startUrls: [{ url: e.target.value }]}))}
                     placeholder="https://www.youtube.com/@nome_do_canal"
-                    className="w-full rounded-lg border border-gray-300 dark:border-gray-600 px-3 py-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 outline-none"
+                    className="w-full rounded-xl ring-1 ring-inset ring-gray-300 dark:ring-gray-700 border-0 px-4 py-2.5 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 outline-none transition-all shadow-sm"
                   />
                 </div>
                 
                 <div>
-                  <div className="text-xs font-medium text-gray-700 dark:text-gray-300 mb-2">Termos de busca</div>
-                  <div className="space-y-2">
+                  <div className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-3">Termos de busca</div>
+                  <div className="space-y-3">
                     {payload.searchTerms.map((t, idx) => (
                       <div key={idx} className="flex items-center gap-2">
                         <input
@@ -319,7 +319,7 @@ export default function YoutubePage() {
                             return { ...p, searchTerms: next };
                           })}
                           placeholder={`Termo ${idx + 1}`}
-                          className="flex-1 rounded-lg border border-gray-300 dark:border-gray-600 px-3 py-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 outline-none"
+                          className="flex-1 rounded-xl ring-1 ring-inset ring-gray-300 dark:ring-gray-700 border-0 px-4 py-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 outline-none transition-all"
                         />
                         <button
                           onClick={() => setPayload((p) => ({ ...p, searchTerms: p.searchTerms.filter((_, i) => i !== idx) }))}
@@ -333,40 +333,40 @@ export default function YoutubePage() {
                   </div>
                   <button
                     onClick={() => setPayload((p) => ({ ...p, searchTerms: [...p.searchTerms, ""] }))}
-                    className="mt-2 text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline"
+                    className="mt-3 text-sm font-semibold text-blue-600 dark:text-blue-400 hover:underline"
                   >
-                    + Adicionar termo
+                    + Adicionar outro termo
                   </button>
                 </div>
                 
                 <div className="grid grid-cols-3 gap-4">
                   <div>
-                    <label className="text-xs font-medium text-gray-700 dark:text-gray-300 mb-1 block">maxResults</label>
+                    <label className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-2 block text-center">maxResults</label>
                     <input type="number" min={0} value={payload.maxResults}
                       onChange={(e) => setPayload((p) => ({ ...p, maxResults: Number(e.target.value) }))}
-                      className="w-full rounded-lg border border-gray-300 dark:border-gray-600 px-3 py-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 outline-none" />
+                      className="w-full text-center rounded-xl ring-1 ring-inset ring-gray-300 dark:ring-gray-700 border-0 px-3 py-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 outline-none focus:ring-2 focus:ring-blue-500 transition-all shadow-sm" />
                   </div>
                   <div>
-                    <label className="text-xs font-medium text-gray-700 dark:text-gray-300 mb-1 block">maxResultStreams</label>
+                    <label className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-2 block text-center">maxStreams</label>
                     <input type="number" min={0} value={payload.maxResultStreams}
                       onChange={(e) => setPayload((p) => ({ ...p, maxResultStreams: Number(e.target.value) }))}
-                      className="w-full rounded-lg border border-gray-300 dark:border-gray-600 px-3 py-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 outline-none" />
+                      className="w-full text-center rounded-xl ring-1 ring-inset ring-gray-300 dark:ring-gray-700 border-0 px-3 py-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 outline-none focus:ring-2 focus:ring-blue-500 transition-all shadow-sm" />
                   </div>
                   <div>
-                    <label className="text-xs font-medium text-gray-700 dark:text-gray-300 mb-1 block">maxResultsShorts</label>
+                    <label className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-2 block text-center">maxShorts</label>
                     <input type="number" min={0} value={payload.maxResultsShorts}
                       onChange={(e) => setPayload((p) => ({ ...p, maxResultsShorts: Number(e.target.value) }))}
-                      className="w-full rounded-lg border border-gray-300 dark:border-gray-600 px-3 py-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 outline-none" />
+                      className="w-full text-center rounded-xl ring-1 ring-inset ring-gray-300 dark:ring-gray-700 border-0 px-3 py-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 outline-none focus:ring-2 focus:ring-blue-500 transition-all shadow-sm" />
                   </div>
                 </div>
                 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div>
-                    <label className="text-xs font-medium text-gray-700 dark:text-gray-300 mb-1 block">Ordenar por</label>
+                    <label className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-2 block">Ordenar por</label>
                     <select
                       value={payload.orderBy}
                       onChange={(e) => setPayload((p) => ({ ...p, orderBy: e.target.value }))}
-                      className="w-full rounded-lg border border-gray-300 dark:border-gray-600 px-3 py-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 outline-none"
+                      className="w-full rounded-xl ring-1 ring-inset ring-gray-300 dark:ring-gray-700 border-0 px-3 py-2.5 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 outline-none focus:ring-2 focus:ring-blue-500 transition-all shadow-sm"
                     >
                       <option value="relevance">Relevância</option>
                       <option value="viewCount">Visualizações</option>
@@ -375,20 +375,20 @@ export default function YoutubePage() {
                     </select>
                   </div>
                   <div>
-                    <label className="text-xs font-medium text-gray-700 dark:text-gray-300 mb-1 block">Publicado após</label>
+                    <label className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-2 block">Publicado após</label>
                     <input
                       type="date"
                       value={payload.publishedAfter ? payload.publishedAfter.slice(0,10) : ""}
                       onChange={(e) => setPayload((p) => ({ ...p, publishedAfter: e.target.value ? new Date(e.target.value).toISOString() : "" }))}
-                      className="w-full rounded-lg border border-gray-300 dark:border-gray-600 px-3 py-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 outline-none"
+                      className="w-full rounded-xl ring-1 ring-inset ring-gray-300 dark:ring-gray-700 border-0 px-3 py-2.5 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 outline-none focus:ring-2 focus:ring-blue-500 transition-all shadow-sm"
                     />
                   </div>
                   <div>
-                    <label className="text-xs font-medium text-gray-700 dark:text-gray-300 mb-1 block">Tipo de vídeo</label>
+                    <label className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-2 block">Tipo de vídeo</label>
                     <select
                       value={payload.videoType}
                       onChange={(e) => setPayload((p) => ({ ...p, videoType: e.target.value }))}
-                      className="w-full rounded-lg border border-gray-300 dark:border-gray-600 px-3 py-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 outline-none"
+                      className="w-full rounded-xl ring-1 ring-inset ring-gray-300 dark:ring-gray-700 border-0 px-3 py-2.5 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 outline-none focus:ring-2 focus:ring-blue-500 transition-all shadow-sm"
                     >
                       <option value="video">Vídeo</option>
                       <option value="movie">Filme</option>
@@ -396,17 +396,17 @@ export default function YoutubePage() {
                   </div>
                 </div>
                 
-                <div className="pt-4 border-t border-gray-200 dark:border-gray-700">
-                  <div className="flex items-center justify-between">
+                <div className="pt-6 border-t border-gray-100 dark:border-gray-700 mt-8">
+                  <div className="flex items-center justify-end gap-3">
                     <button
                       onClick={() => setShowForm(false)}
-                      className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
+                      className="px-6 py-2.5 text-sm font-semibold text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-xl transition-all"
                     >
                       Cancelar
                     </button>
                     <button
                       disabled={submitting || !jobTitle || !payload.startUrls[0]?.url}
-                      className="px-6 py-2 bg-blue-600 text-white text-sm font-semibold rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-colors shadow-sm"
+                      className="px-8 py-2.5 bg-blue-600 text-white text-sm font-bold rounded-xl hover:bg-blue-700 disabled:opacity-50 transition-all shadow-lg shadow-blue-500/20"
                       onClick={async () => {
                         if (!jobTitle) { setJobError("Título é obrigatório"); return; }
                         if (!payload.startUrls[0]?.url) { setJobError("URL do canal é obrigatória"); return; }
@@ -446,22 +446,5 @@ export default function YoutubePage() {
         )}
       </div>
     </div>
-  );
-}
-
-// Added missing Trash and X icons from Phosphor
-function Trash({ size }: { size: number }) {
-  return (
-    <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} fill="currentColor" viewBox="0 0 256 256">
-      <path d="M216,48H176V40a24,24,0,0,0-24-24H104a24,24,0,0,0-24,24v8H40a8,8,0,0,0,0,16h8V208a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V64h8a8,8,0,0,0,0-16ZM96,40a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8v8H96Zm96,168H64V64H192ZM112,104v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm48,0v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Z" />
-    </svg>
-  );
-}
-
-function X({ size }: { size: number }) {
-  return (
-    <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} fill="currentColor" viewBox="0 0 256 256">
-      <path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z" />
-    </svg>
   );
 }

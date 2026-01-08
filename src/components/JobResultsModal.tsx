@@ -237,15 +237,15 @@ export default function JobResultsModal({
   })();
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-      <div className="w-full max-w-7xl rounded-2xl bg-white dark:bg-gray-900 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex items-center justify-center p-4 transition-all animate-in fade-in duration-300">
+      <div className="w-full max-w-7xl rounded-2xl bg-white dark:bg-gray-800 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col border border-gray-200 dark:border-gray-700">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800/50">
           <div>
-            <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
+            <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100">
               {jobTitle || "Resultados da Tarefa"}
             </h2>
-            <p className="text-sm text-gray-500 dark:text-gray-400">
+            <p className="text-[10px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-widest mt-0.5">
               {items.length} {items.length === 1 ? "item" : "itens"} encontrado{items.length !== 1 ? "s" : ""}
             </p>
           </div>
@@ -254,7 +254,7 @@ export default function JobResultsModal({
               <button
                 onClick={handleGenerateAnalysis}
                 disabled={analyzing}
-                className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg text-white hover:opacity-90 transition-opacity text-sm font-medium disabled:opacity-50 ${
+                className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-white hover:opacity-90 transition-all text-sm font-semibold shadow-sm disabled:opacity-50 ${
                   isInstagramComments ? "bg-gradient-to-r from-pink-600 to-rose-500" : "bg-gradient-to-r from-purple-600 to-blue-600"
                 }`}
               >
@@ -273,25 +273,35 @@ export default function JobResultsModal({
             )}
             <button
               onClick={onClose}
-              className="p-2 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
+              className="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors text-gray-500 dark:text-gray-400"
             >
-              <X size={20} className="text-gray-600 dark:text-gray-400" />
+              <X size={20} weight="bold" />
             </button>
           </div>
         </div>
 
         {/* Metadata */}
         {(resultDoc || propJobType) && (
-          <div className="px-6 py-3 bg-gray-100 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 flex flex-wrap gap-4 text-xs text-gray-600 dark:text-gray-400">
-            <span><strong>Status:</strong> {resultDoc?.status || "—"}</span>
-            <span><strong>Tipo:</strong> {resultType || "—"}</span>
-            {resultDoc?.runId && <span><strong>Run ID:</strong> {resultDoc.runId}</span>}
-            {resultDoc?.datasetId && <span><strong>Dataset:</strong> {resultDoc.datasetId}</span>}
+          <div className="px-6 py-3 bg-white dark:bg-gray-800/50 border-b border-gray-200 dark:border-gray-700 flex flex-wrap gap-6">
+            <div className="flex flex-col gap-0.5">
+              <span className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest">Status</span>
+              <span className="text-xs font-medium text-gray-700 dark:text-gray-300">{resultDoc?.status || "—"}</span>
+            </div>
+            <div className="flex flex-col gap-0.5">
+              <span className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest">Tipo</span>
+              <span className="text-xs font-medium text-gray-700 dark:text-gray-300">{resultType || "—"}</span>
+            </div>
+            {resultDoc?.runId && (
+              <div className="flex flex-col gap-0.5">
+                <span className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest">Run ID</span>
+                <span className="text-xs font-medium text-gray-700 dark:text-gray-300">{resultDoc.runId}</span>
+              </div>
+            )}
           </div>
         )}
 
         {/* Content */}
-        <div className="flex-1 overflow-auto p-6 bg-white dark:bg-gray-900">
+        <div className="flex-1 overflow-auto p-6 bg-gray-50/30 dark:bg-gray-900/30">
           {loading && (
             <div className="flex items-center justify-center py-12">
               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
@@ -765,18 +775,18 @@ export default function JobResultsModal({
                   <h3 className="text-xl font-bold text-zinc-900 dark:text-gray-100">Análise de Mercado</h3>
                 </div>
                 
-                <div className="flex items-center gap-2 bg-zinc-100 dark:bg-gray-800 p-1 rounded-lg">
+                <div className="flex items-center gap-1 bg-gray-100 dark:bg-gray-800/80 p-1 rounded-xl border border-gray-200 dark:border-gray-700">
                    <button 
                      onClick={() => setShowAllItems(false)}
-                     className={`px-3 py-1.5 text-xs font-medium rounded-md transition-all ${!showAllItems ? 'bg-white dark:bg-gray-700 text-blue-600 dark:text-blue-400 shadow-sm' : 'text-zinc-500 dark:text-gray-400 hover:text-zinc-700 dark:hover:text-gray-200'}`}
+                     className={`px-4 py-1.5 text-xs font-bold rounded-lg transition-all uppercase tracking-wider ${!showAllItems ? 'bg-white dark:bg-gray-700 text-blue-600 dark:text-blue-400 shadow-sm' : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200'}`}
                    >
                      Produto Principal
                    </button>
                    <button 
                      onClick={() => setShowAllItems(true)}
-                     className={`px-3 py-1.5 text-xs font-medium rounded-md transition-all ${showAllItems ? 'bg-white dark:bg-gray-700 text-blue-600 dark:text-blue-400 shadow-sm' : 'text-zinc-500 dark:text-gray-400 hover:text-zinc-700 dark:hover:text-gray-200'}`}
+                     className={`px-4 py-1.5 text-xs font-bold rounded-lg transition-all uppercase tracking-wider ${showAllItems ? 'bg-white dark:bg-gray-700 text-blue-600 dark:text-blue-400 shadow-sm' : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200'}`}
                    >
-                     Ver Tudo (incl. Outliers)
+                     Ver Tudo
                    </button>
                 </div>
               </div>

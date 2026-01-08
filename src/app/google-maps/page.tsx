@@ -1,7 +1,7 @@
 "use client";
 import Sidebar from "@/components/Sidebar";
 import { useEffect, useMemo, useState } from "react";
-import { MagnifyingGlass, PlusCircle, Trash, Eye, Sun, Moon } from "@phosphor-icons/react";
+import { MagnifyingGlass, PlusCircle, Trash, Eye, Sun, Moon, X } from "@phosphor-icons/react";
 // import NotificationsBell from "@/components/NotificationsBell";
 import UserAvatar from "@/components/UserAvatar";
 import JobResultsModal from "@/components/JobResultsModal";
@@ -219,41 +219,44 @@ export default function GoogleMapsPage() {
         </div>
 
         {showForm && (
-          <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-            <div className="w-full max-w-2xl rounded-2xl bg-white dark:bg-gray-800 p-6 shadow-lg overflow-y-auto max-h-[85vh]">
-              <div className="flex items-center justify-between">
+          <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex items-center justify-center p-4 transition-all animate-in fade-in duration-300">
+            <div className="w-full max-w-2xl rounded-2xl bg-white dark:bg-gray-800 p-6 shadow-2xl border border-gray-200 dark:border-gray-700 overflow-y-auto max-h-[85vh]">
+              <div className="flex items-center justify-between mb-8">
                 <div>
-                  <div className="text-xl font-semibold text-gray-900 dark:text-gray-100">Nova Tarefa Google Maps</div>
-                  <div className="text-sm text-gray-600 dark:text-gray-400">Configure a busca de locais</div>
+                  <div className="text-xl font-bold text-gray-900 dark:text-gray-100">Nova Tarefa Google Maps</div>
+                  <div className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mt-1">Configuração do Scraper</div>
                 </div>
-                <button onClick={() => setShowForm(false)} className="rounded-md border px-3 py-1 text-sm hover:bg-zinc-50">Fechar</button>
+                <button onClick={() => setShowForm(false)} className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors text-gray-500 dark:text-gray-400">
+                  <X size={20} weight="bold" />
+                </button>
               </div>
-              <div className="mt-6 space-y-6">
+
+              <div className="space-y-6">
                 <div>
-                  <label className="text-xs font-medium text-gray-700 dark:text-gray-300">Título da Tarefa</label>
+                  <label className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-2 block">Título da Tarefa</label>
                   <input
                     value={jobTitle}
                     onChange={(e) => { setJobTitle(e.target.value); if (jobError) setJobError(""); }}
                     placeholder="Ex.: Restaurantes em BH"
-                    className="mt-1 w-full rounded-md border px-3 py-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+                    className="w-full rounded-xl ring-1 ring-inset ring-gray-300 dark:ring-gray-700 border-0 px-4 py-2.5 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 outline-none transition-all shadow-sm"
                   />
-                  <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">Identificação interna para esta tarefa</p>
-                  {jobError && <p className="mt-1 text-xs text-red-600">{jobError}</p>}
+                  <p className="mt-1.5 text-xs text-gray-500 dark:text-gray-400">Identificação interna para esta tarefa</p>
+                  {jobError && <p className="mt-1 text-xs text-red-600 font-medium">{jobError}</p>}
                 </div>
 
                 <div>
-                  <label className="text-xs font-medium text-gray-700 dark:text-gray-300">Localização (Query)</label>
+                  <label className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-2 block">Localização (Query)</label>
                   <input
                     value={payload.locationQuery}
                     onChange={(e) => setPayload(p => ({ ...p, locationQuery: e.target.value }))}
                     placeholder="Ex.: New York, USA"
-                    className="mt-1 w-full rounded-md border px-3 py-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+                    className="w-full rounded-xl ring-1 ring-inset ring-gray-300 dark:ring-gray-700 border-0 px-4 py-2.5 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 outline-none transition-all shadow-sm"
                   />
                 </div>
                 
                 <div>
-                  <div className="text-xs font-medium text-gray-700 dark:text-gray-300 mb-2">Termos de Busca</div>
-                  <div className="space-y-2">
+                  <div className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-3">Termos de Busca</div>
+                  <div className="space-y-3">
                     {payload.searchStringsArray.map((term, idx) => (
                       <div key={idx} className="flex items-center gap-2">
                         <input
@@ -264,21 +267,21 @@ export default function GoogleMapsPage() {
                             return { ...p, searchStringsArray: next };
                           })}
                           placeholder={`Termo ${idx + 1} (ex: restaurant)`}
-                          className="flex-1 rounded-md border px-3 py-2 bg-white text-zinc-900"
+                          className="flex-1 rounded-xl ring-1 ring-inset ring-gray-300 dark:ring-gray-700 border-0 px-4 py-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 outline-none transition-all shadow-sm"
                         />
                         <button
                           onClick={() => setPayload((p) => ({ ...p, searchStringsArray: p.searchStringsArray.filter((_, i) => i !== idx) }))}
-                          className="rounded-md border px-3 py-2 text-sm text-red-600 hover:bg-red-50"
+                          className="p-2 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
                           disabled={payload.searchStringsArray.length === 1}
                         >
-                          <Trash size={16} />
+                          <Trash size={18} />
                         </button>
                       </div>
                     ))}
                   </div>
                   <button
                     onClick={() => setPayload((p) => ({ ...p, searchStringsArray: [...p.searchStringsArray, ""] }))}
-                    className="mt-2 rounded-md border border-dashed border-gray-300 dark:border-gray-600 px-3 py-2 text-sm text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700 w-full"
+                    className="mt-3 text-sm font-semibold text-blue-600 dark:text-blue-400 hover:underline"
                   >
                     + Adicionar outro termo
                   </button>
@@ -286,58 +289,67 @@ export default function GoogleMapsPage() {
 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                      <label className="text-xs font-medium text-gray-700 dark:text-gray-300">Max Results</label>
-                      <input
-                        type="number"
-                        value={payload.maxCrawledPlacesPerSearch}
-                        onChange={(e) => setPayload(p => ({ ...p, maxCrawledPlacesPerSearch: Number(e.target.value) }))}
-                        className="mt-1 w-full rounded-md border px-3 py-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
-                      />
+                    <label className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-2 block">Max Results</label>
+                    <input
+                      type="number"
+                      value={payload.maxCrawledPlacesPerSearch}
+                      onChange={(e) => setPayload(p => ({ ...p, maxCrawledPlacesPerSearch: Number(e.target.value) }))}
+                      className="w-full rounded-xl ring-1 ring-inset ring-gray-300 dark:ring-gray-700 border-0 px-4 py-2.5 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 outline-none focus:ring-2 focus:ring-blue-500 transition-all shadow-sm"
+                    />
                   </div>
                   <div>
-                      <label className="text-xs font-medium text-gray-700 dark:text-gray-300">Language</label>
-                      <input
-                        value={payload.language}
-                        onChange={(e) => setPayload(p => ({ ...p, language: e.target.value }))}
-                        placeholder="en, pt-BR"
-                        className="mt-1 w-full rounded-md border px-3 py-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
-                      />
+                    <label className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-2 block">Language</label>
+                    <input
+                      value={payload.language}
+                      onChange={(e) => setPayload(p => ({ ...p, language: e.target.value }))}
+                      placeholder="en, pt-BR"
+                      className="w-full rounded-xl ring-1 ring-inset ring-gray-300 dark:ring-gray-700 border-0 px-4 py-2.5 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 outline-none focus:ring-2 focus:ring-blue-500 transition-all shadow-sm"
+                    />
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between pt-4 border-t border-zinc-100">
-                  <div className="text-xs text-gray-600 dark:text-gray-400">A ação será enviada para processamento.</div>
-                  <button
-                    disabled={submitting || !jobTitle || payload.searchStringsArray.some(u => !u.trim()) || !payload.locationQuery}
-                    className="rounded-md border px-4 py-2 text-sm bg-blue-600 text-white disabled:opacity-50 hover:bg-blue-700 transition-colors"
-                    onClick={async () => {
-                      if (!jobTitle) { setJobError("Título é obrigatório"); return; }
-                      const validTerms = payload.searchStringsArray.filter(u => u.trim());
-                      if (validTerms.length === 0) { setJobError("Adicione pelo menos um termo válido"); return; }
-                      if (!payload.locationQuery) { setJobError("Localização é obrigatória"); return; }
-                      setSubmitting(true);
-                      try {
-                        const auth = (typeof window !== "undefined" && localStorage.getItem("auth")) ? JSON.parse(String(localStorage.getItem("auth"))) : { state: {} };
-                        const tenantId = auth.state?.tenant_id ?? "";
-                        const uid = auth.state?.user_id ?? "";
-                        const rand = Math.random().toString(36).slice(2);
-                        const jobId = `${Date.now().toString(36)}_${rand}`;
-                        const request = { 
-                          jobId, jobTitle, tenantId, userId: uid, 
-                          payload: { ...payload, searchStringsArray: validTerms, maxImages: 0, maxReviews: 10, maximumLeadsEnrichmentRecords: 0, scrapeContacts: false, scrapeDirectories: false, scrapeImageAuthors: false, scrapePlaceDetailPage: false, scrapeSocialMediaProfiles: { facebooks: false, instagrams: false, tiktoks: false, twitters: false, youtubes: false }, scrapeTableReservationProvider: false, skipClosedPlaces: false } 
-                        };
-                        const res = await createGoogleMapsJob(request);
-                        toast.success(`Tarefa ${res.id} criada com sucesso! Status: ${res.status}`);
-                        setShowForm(false);
-                        setPayload(p => ({ ...p, searchStringsArray: [""], locationQuery: "" }));
-                        setJobTitle("");
-                      } catch (err: any) {
-                        const errMsg = String(err?.message ?? err);
-                        setJobError(errMsg);
-                        toast.error(`Erro ao criar job: ${errMsg}`);
-                      } finally { setSubmitting(false); }
-                    }}
-                  >{submitting ? "Processando..." : "Criar Tarefa"}</button>
+                <div className="pt-6 border-t border-gray-100 dark:border-gray-700 mt-8">
+                  <div className="flex items-center justify-end gap-3">
+                    <button
+                      onClick={() => setShowForm(false)}
+                      className="px-6 py-2.5 text-sm font-semibold text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-xl transition-all"
+                    >
+                      Cancelar
+                    </button>
+                    <button
+                      disabled={submitting || !jobTitle || payload.searchStringsArray.every(u => !u.trim()) || !payload.locationQuery}
+                      className="px-8 py-2.5 bg-blue-600 text-white text-sm font-bold rounded-xl hover:bg-blue-700 disabled:opacity-50 transition-all shadow-lg shadow-blue-500/20"
+                      onClick={async () => {
+                        if (!jobTitle) { setJobError("Título é obrigatório"); return; }
+                        const validTerms = payload.searchStringsArray.filter(u => u.trim());
+                        if (validTerms.length === 0) { setJobError("Adicione pelo menos um termo válido"); return; }
+                        if (!payload.locationQuery) { setJobError("Localização é obrigatória"); return; }
+                        setSubmitting(true);
+                        try {
+                          const auth = (typeof window !== "undefined" && localStorage.getItem("auth")) ? JSON.parse(String(localStorage.getItem("auth"))) : { state: {} };
+                          const tenantId = auth.state?.tenant_id ?? "";
+                          const uid = auth.state?.user_id ?? "";
+                          const rand = Math.random().toString(36).slice(2);
+                          const jobId = `${Date.now().toString(36)}_${rand}`;
+                          const request = { 
+                            jobId, jobTitle, tenantId, userId: uid, 
+                            payload: { ...payload, searchStringsArray: validTerms, maxImages: 0, maxReviews: 10, maximumLeadsEnrichmentRecords: 0, scrapeContacts: false, scrapeDirectories: false, scrapeImageAuthors: false, scrapePlaceDetailPage: false, scrapeSocialMediaProfiles: { facebooks: false, instagrams: false, tiktoks: false, twitters: false, youtubes: false }, scrapeTableReservationProvider: false, skipClosedPlaces: false } 
+                          };
+                          const res = await createGoogleMapsJob(request);
+                          toast.success(`Tarefa ${res.id} criada com sucesso! Status: ${res.status}`);
+                          setShowForm(false);
+                          setPayload(p => ({ ...p, searchStringsArray: [""], locationQuery: "" }));
+                          setJobTitle("");
+                        } catch (err: any) {
+                          const errMsg = String(err?.message ?? err);
+                          setJobError(errMsg);
+                          toast.error(`Erro ao criar tarefa: ${errMsg}`);
+                        } finally { setSubmitting(false); }
+                      }}
+                    >
+                      {submitting ? "Processando..." : "Criar Tarefa"}
+                    </button>
+                  </div>
                 </div>
                 
                 <pre className="mt-2 max-h-32 overflow-auto rounded-md bg-zinc-50 p-3 text-xs border border-zinc-100">{JSON.stringify(payload, null, 2)}</pre>

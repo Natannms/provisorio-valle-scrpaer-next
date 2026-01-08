@@ -35,10 +35,10 @@ export default function AiAnalysisModal({ isOpen, onClose, content, jobTitle, an
     if (data.error) {
       // ... existing error UI ...
        return (
-         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-           <div className="bg-white p-6 rounded-lg">
-             <p className="text-red-600">Erro ao renderizar análise: {data.error}</p>
-             <button onClick={onClose} className="mt-4 px-4 py-2 bg-gray-200 rounded">Fechar</button>
+         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex items-center justify-center p-4">
+           <div className="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-700 max-w-sm w-full">
+             <p className="text-red-600 dark:text-red-400 font-medium text-center">Erro ao renderizar análise: {data.error}</p>
+             <button onClick={onClose} className="mt-6 w-full px-4 py-2 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-xl font-semibold transition-colors">Fechar</button>
            </div>
          </div>
        );
@@ -51,17 +51,17 @@ export default function AiAnalysisModal({ isOpen, onClose, content, jobTitle, an
     if (isProfile) {
         const { swot, growth_opportunities, content_strategy, key_insights } = data;
         return (
-            <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-              <div className="w-full max-w-6xl rounded-2xl bg-zinc-50 dark:bg-gray-900 shadow-2xl overflow-hidden max-h-[95vh] flex flex-col">
+            <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex items-center justify-center p-4 transition-all">
+              <div className="w-full max-w-6xl rounded-2xl bg-white dark:bg-gray-800 shadow-2xl overflow-hidden max-h-[95vh] flex flex-col border border-gray-200 dark:border-gray-700">
                  {/* Header */}
-                 <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-200 dark:border-gray-700 bg-white dark:bg-gray-800">
+                 <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800/50">
                   <div className="flex items-center gap-3">
                     <div className="p-2 bg-indigo-100 dark:bg-indigo-900/30 rounded-lg">
                       <Robot size={24} className="text-indigo-600 dark:text-indigo-400" />
                     </div>
                     <div>
                       <h2 className="text-lg font-bold text-zinc-900 dark:text-gray-100">Análise Estratégica de Perfil</h2>
-                      <p className="text-xs text-zinc-500 dark:text-gray-400">
+                      <p className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mt-0.5">
                         {jobTitle || "SWOT & Growth"}
                       </p>
                     </div>
@@ -69,21 +69,21 @@ export default function AiAnalysisModal({ isOpen, onClose, content, jobTitle, an
                   <div className="flex items-center gap-2">
                     <button
                       onClick={handleCopy}
-                      className="p-2 rounded-lg hover:bg-zinc-100 dark:hover:bg-gray-700 transition-colors text-zinc-600 dark:text-gray-400 flex items-center gap-2 text-sm"
+                      className="px-3 py-1.5 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 transition-all text-gray-600 dark:text-gray-400 flex items-center gap-2 text-xs font-bold uppercase tracking-wider"
                     >
-                      <Copy size={18} />
+                      <Copy size={16} />
                       {copied ? "Copiado!" : "Copiar JSON"}
                     </button>
                     <button
                       onClick={onClose}
-                      className="p-2 rounded-lg hover:bg-zinc-100 dark:hover:bg-gray-700 transition-colors text-zinc-600 dark:text-gray-400"
+                      className="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors text-gray-500 dark:text-gray-400"
                     >
-                      <X size={20} />
+                      <X size={20} weight="bold" />
                     </button>
                   </div>
                 </div>
       
-                <div className="flex-1 overflow-auto p-6 space-y-8">
+                <div className="flex-1 overflow-auto p-6 space-y-8 bg-gray-50/30 dark:bg-gray-900/30">
                   
                   {/* Key Insights */}
                   {key_insights && (
@@ -205,17 +205,17 @@ export default function AiAnalysisModal({ isOpen, onClose, content, jobTitle, an
     if (isComments) {
         const { overview, statistics, clusters, cultural_insights, top_influential_comments } = data;
         return (
-            <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-            <div className="w-full max-w-6xl rounded-2xl bg-zinc-50 dark:bg-gray-900 shadow-2xl overflow-hidden max-h-[95vh] flex flex-col">
+            <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex items-center justify-center p-4 transition-all">
+            <div className="w-full max-w-6xl rounded-2xl bg-white dark:bg-gray-800 shadow-2xl overflow-hidden max-h-[95vh] flex flex-col border border-gray-200 dark:border-gray-700">
                {/* Header */}
-               <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-200 dark:border-gray-700 bg-white dark:bg-gray-800">
+               <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-200 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800/50">
                 <div className="flex items-center gap-3">
                   <div className="p-2 bg-pink-100 dark:bg-pink-900/30 rounded-lg">
                     <Robot size={24} className="text-pink-600 dark:text-pink-400" />
                   </div>
                   <div>
                     <h2 className="text-lg font-bold text-zinc-900 dark:text-gray-100">Análise de Sentimento de Comentários</h2>
-                    <p className="text-xs text-zinc-500 dark:text-gray-400">
+                    <p className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest">
                       {jobTitle || "Análise Detalhada"}
                     </p>
                   </div>
@@ -223,21 +223,21 @@ export default function AiAnalysisModal({ isOpen, onClose, content, jobTitle, an
                 <div className="flex items-center gap-2">
                   <button
                     onClick={handleCopy}
-                    className="p-2 rounded-lg hover:bg-zinc-100 dark:hover:bg-gray-700 transition-colors text-zinc-600 dark:text-gray-400 flex items-center gap-2 text-sm"
+                    className="px-3 py-1.5 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 transition-all text-gray-600 dark:text-gray-400 flex items-center gap-2 text-xs font-bold uppercase tracking-wider"
                   >
-                    <Copy size={18} />
+                    <Copy size={16} />
                     {copied ? "Copiado!" : "Copiar JSON"}
                   </button>
                   <button
                     onClick={onClose}
-                    className="p-2 rounded-lg hover:bg-zinc-100 dark:hover:bg-gray-700 transition-colors text-zinc-600 dark:text-gray-400"
+                    className="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors text-gray-500 dark:text-gray-400"
                   >
-                    <X size={20} />
+                    <X size={20} weight="bold" />
                   </button>
                 </div>
               </div>
     
-              <div className="flex-1 overflow-auto p-6 space-y-6">
+              <div className="flex-1 overflow-auto p-6 space-y-6 bg-gray-50/30 dark:bg-gray-900/30">
                 
                 {/* Overview Cards */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -384,17 +384,17 @@ export default function AiAnalysisModal({ isOpen, onClose, content, jobTitle, an
 
   // Default / Profile SWOT (Markdown Fallback)
   return (
-    <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-      <div className="w-full max-w-4xl rounded-2xl bg-white dark:bg-gray-800 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex items-center justify-center p-4 transition-all">
+      <div className="w-full max-w-4xl rounded-2xl bg-white dark:bg-gray-800 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col border border-gray-200 dark:border-gray-700">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-200 dark:border-gray-700 bg-gradient-to-r from-purple-600 to-blue-600 text-white">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-200 dark:border-gray-700 bg-gradient-to-r from-purple-600 to-blue-600 text-white shadow-lg">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-white/20 rounded-lg backdrop-blur-sm">
               <Robot size={24} className="text-white" />
             </div>
             <div>
               <h2 className="text-lg font-bold">Análise Estratégica AI</h2>
-              <p className="text-xs text-white/80">
+              <p className="text-[10px] font-bold text-white/70 uppercase tracking-widest">
                 {jobTitle || "Análise de Perfil"}
               </p>
             </div>
@@ -402,24 +402,24 @@ export default function AiAnalysisModal({ isOpen, onClose, content, jobTitle, an
           <div className="flex items-center gap-2">
             <button
               onClick={handleCopy}
-              className="p-2 rounded-lg hover:bg-white/10 transition-colors text-white/90 hover:text-white flex items-center gap-2 text-sm"
+              className="px-3 py-1.5 rounded-full hover:bg-white/10 transition-all text-white/90 hover:text-white flex items-center gap-2 text-xs font-bold uppercase tracking-wider"
               title="Copiar Markdown"
             >
-              <Copy size={18} />
+              <Copy size={16} />
               {copied ? "Copiado!" : "Copiar"}
             </button>
             <button
               onClick={onClose}
-              className="p-2 rounded-lg hover:bg-white/10 transition-colors text-white"
+              className="p-2 rounded-full hover:bg-white/10 transition-colors text-white"
             >
-              <X size={20} />
+              <X size={20} weight="bold" />
             </button>
           </div>
         </div>
 
         {/* Content */}
-        <div className="flex-1 overflow-auto p-8 bg-zinc-50 dark:bg-gray-900">
-          <div className="prose prose-zinc dark:prose-invert max-w-none bg-white dark:bg-gray-800 p-8 rounded-xl shadow-sm border border-zinc-200 dark:border-gray-700">
+        <div className="flex-1 overflow-auto p-8 bg-gray-50/30 dark:bg-gray-900/30">
+          <div className="prose prose-zinc dark:prose-invert max-w-none bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-sm border border-zinc-200 dark:border-gray-700">
             <pre className="whitespace-pre-wrap font-sans text-zinc-700 dark:text-gray-300 text-base leading-relaxed">
               {content}
             </pre>

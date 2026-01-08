@@ -44,18 +44,21 @@ export function YoutubeAnalysisDashboard({ content, onClose }: YoutubeAnalysisDa
   // 2. Fallback to Markdown Text if not JSON
   if (!isJson || !data) {
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-        <div className="w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white dark:bg-gray-800 p-6 shadow-xl">
-          <div className="mb-4 flex items-center justify-between border-b border-gray-200 dark:border-gray-700 pb-4">
-            <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100">Relatório de Análise</h2>
+      <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex items-center justify-center p-4 transition-all animate-in fade-in duration-300">
+        <div className="w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white dark:bg-gray-800 p-8 shadow-2xl border border-gray-200 dark:border-gray-700">
+          <div className="mb-8 flex items-center justify-between border-b border-gray-100 dark:border-gray-700 pb-6">
+            <div>
+              <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Relatório de Análise</h2>
+              <p className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mt-1">Visão Geral Detalhada</p>
+            </div>
             <button 
               onClick={onClose}
-              className="rounded-lg bg-gray-100 dark:bg-gray-700 px-3 py-1.5 text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600"
+              className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors text-gray-500 dark:text-gray-400"
             >
-              Fechar
+              <X size={20} weight="bold" />
             </button>
           </div>
-          <div className="prose prose-sm max-w-none text-gray-800 dark:text-gray-200 whitespace-pre-wrap">
+          <div className="prose prose-sm dark:prose-invert max-w-none text-gray-800 dark:text-gray-200 whitespace-pre-wrap leading-relaxed">
             {content}
           </div>
         </div>
@@ -67,32 +70,32 @@ export function YoutubeAnalysisDashboard({ content, onClose }: YoutubeAnalysisDa
   const { summary, channel_diagnosis, content_performance, best_topics, improvement_opportunities, strategic_recommendations } = data;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-      <div className="w-full max-w-6xl rounded-2xl bg-zinc-50 shadow-2xl overflow-hidden max-h-[95vh] flex flex-col">
+    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex items-center justify-center p-4 transition-all animate-in fade-in duration-300">
+      <div className="w-full max-w-6xl rounded-2xl bg-zinc-50 dark:bg-gray-900 shadow-2xl overflow-hidden max-h-[95vh] flex flex-col border border-gray-200 dark:border-gray-700">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-200 bg-white">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-200 dark:border-gray-800 bg-white dark:bg-gray-800">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-red-100 rounded-lg">
-              <YoutubeLogo size={24} className="text-red-600" weight="fill" />
+            <div className="p-2 bg-red-100 dark:bg-red-900/30 rounded-lg">
+              <YoutubeLogo size={24} className="text-red-600 dark:text-red-400" weight="fill" />
             </div>
             <div>
-              <h2 className="text-lg font-bold text-zinc-900">Análise de Canal YouTube</h2>
-              <p className="text-xs text-zinc-500">Diagnóstico & Estratégia</p>
+              <h2 className="text-lg font-bold text-zinc-900 dark:text-gray-100">Análise de Canal YouTube</h2>
+              <p className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mt-0.5">Diagnóstico & Estratégia</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
             <button
               onClick={handleCopy}
-              className="p-2 rounded-lg hover:bg-zinc-100 transition-colors text-zinc-600 flex items-center gap-2 text-sm"
+              className="px-3 py-1.5 rounded-full hover:bg-zinc-100 dark:hover:bg-gray-700 transition-all text-zinc-600 dark:text-gray-400 flex items-center gap-2 text-xs font-bold uppercase tracking-wider"
             >
-              <Copy size={18} />
+              <Copy size={16} />
               {copied ? "Copiado!" : "Copiar JSON"}
             </button>
             <button
               onClick={onClose}
-              className="p-2 rounded-lg hover:bg-zinc-100 transition-colors text-zinc-600"
+              className="p-2 rounded-full hover:bg-zinc-100 dark:hover:bg-gray-700 transition-colors text-zinc-600 dark:text-gray-400"
             >
-              <X size={20} />
+              <X size={20} weight="bold" />
             </button>
           </div>
         </div>

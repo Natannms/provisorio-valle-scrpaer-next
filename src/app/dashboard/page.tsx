@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState, useMemo } from "react";
 import Sidebar from "@/components/Sidebar";
-import { MagnifyingGlass, DotsThree, TrendUp, Funnel, YoutubeLogo, GoogleLogo, InstagramLogo, ShoppingCart, Sun, Moon, User, Television, ChatCircle } from "@phosphor-icons/react";
+import { MagnifyingGlass, DotsThree, TrendUp, Funnel, YoutubeLogo, GoogleLogo, InstagramLogo, ShoppingCart, Sun, Moon, User, Television, ChatCircle, X } from "@phosphor-icons/react";
 // import NotificationsBell from "@/components/NotificationsBell";
 import UserAvatar from "@/components/UserAvatar";
 import { useJobs } from "@/stores/jobs";
@@ -118,37 +118,56 @@ export default function Dashboard() {
 
   // Map real pricing data to scraper spend format
   const scraperSpend: ScraperSpend[] = useMemo(() => {
+    const getJobCount = (scraperKey: string) => {
+      // Prioritize filtering by the 'scraper' field which is the category
+      const count = jobs.filter(j => j.scraper === scraperKey).length;
+      if (count > 0) return count;
+
+      // Fallback to legacy type mapping if scraper field is missing
+      if (scraperKey === 'YOUTUBE') return jobs.filter(j => j.type === 'CHANNEL' || j.type === 'YOUTUBE').length;
+      if (scraperKey === 'INSTAGRAM') return jobs.filter(j => j.type === 'PROFILE' || j.type === 'COMMENTS' || j.type === 'INSTAGRAM').length;
+      return jobs.filter(j => j.type === scraperKey).length;
+    };
+
+    const getSpent = (scraperKey: string) => {
+      return pricingData.find(d => d.scraper === scraperKey)?.totalCost || 0;
+    };
+
+    const getPricingCount = (scraperKey: string) => {
+      return pricingData.find(d => d.scraper === scraperKey)?.jobCount || 0;
+    };
+
     return [
       {
         id: "yt",
         label: "YouTube",
         icon: YoutubeLogo,
-        jobs: pricingData.find(d => d.scraper === 'YOUTUBE')?.jobCount || 0,
-        spent: pricingData.find(d => d.scraper === 'YOUTUBE')?.totalCost || 0,
+        jobs: getJobCount('YOUTUBE') || getPricingCount('YOUTUBE'),
+        spent: getSpent('YOUTUBE'),
       },
       {
         id: "ig",
         label: "Instagram",
         icon: InstagramLogo,
-        jobs: pricingData.find(d => d.scraper === 'INSTAGRAM')?.jobCount || 0,
-        spent: pricingData.find(d => d.scraper === 'INSTAGRAM')?.totalCost || 0,
+        jobs: getJobCount('INSTAGRAM') || getPricingCount('INSTAGRAM'),
+        spent: getSpent('INSTAGRAM'),
       },
       {
         id: "gm",
         label: "Google Maps",
         icon: GoogleLogo,
-        jobs: pricingData.find(d => d.scraper === 'GOOGLE_MAPS')?.jobCount || 0,
-        spent: pricingData.find(d => d.scraper === 'GOOGLE_MAPS')?.totalCost || 0,
+        jobs: getJobCount('GOOGLE_MAPS') || getPricingCount('GOOGLE_MAPS'),
+        spent: getSpent('GOOGLE_MAPS'),
       },
       {
         id: "gs",
         label: "Google Shopping",
         icon: ShoppingCart,
-        jobs: pricingData.find(d => d.scraper === 'GOOGLE_SHOPPING')?.jobCount || 0,
-        spent: pricingData.find(d => d.scraper === 'GOOGLE_SHOPPING')?.totalCost || 0,
+        jobs: getJobCount('GOOGLE_SHOPPING') || getPricingCount('GOOGLE_SHOPPING'),
+        spent: getSpent('GOOGLE_SHOPPING'),
       },
     ];
-  }, [pricingData]);
+  }, [pricingData, jobs]);
   useEffect(() => {
     if (!subItem) return;
     const active = String(subItem.status || "").toUpperCase() === "ACTIVE";
@@ -180,15 +199,32 @@ export default function Dashboard() {
 
         <div className="p-8">
           {showSubModal && (
-            <div className="fixed inset-0 z-50 bg-black/30 flex items-center justify-center p-4">
-              <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-lg">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-lg font-semibold text-gray-900">Conta com pendências</h3>
-                  <button onClick={() => setShowSubModal(false)} className="rounded-md border px-3 py-1 text-sm">Fechar</button>
+            <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex items-center justify-center p-4 transition-all animate-in fade-in duration-300">
+              <div className="w-full max-w-lg rounded-2xl bg-white dark:bg-gray-800 p-6 shadow-2xl border border-gray-200 dark:border-gray-700">
+                <div className="flex items-center justify-between mb-6">
+                  <div>
+                    <h3 className="text-xl font-bold text-gray-900 dark:text-gray-100">Conta com pendências</h3>
+                    <p className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mt-1">Assinatura Necessária</p>
+                  </div>
+                  <button onClick={() => setShowSubModal(false)} className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors text-gray-500 dark:text-gray-400">
+                    <X size={20} weight="bold" />
+                  </button>
                 </div>
-                <p className="mt-2 text-sm text-gray-700">Sua assinatura não está ativa. Ative para continuar usando os scrapers.</p>
-                {subError && <div className="mt-2 rounded-md border border-red-300 bg-red-50 p-2 text-sm text-red-700">{subError}</div>}
-                <div className="mt-4 flex items-center justify-end gap-2">
+                <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-xl p-4 mb-6">
+                  <p className="text-sm text-yellow-800 dark:text-yellow-200 font-medium">Sua assinatura não está ativa. Ative para continuar usando os scrapers e ferramentas do sistema.</p>
+                </div>
+                {subError && (
+                  <div className="mb-6 rounded-xl border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/20 p-4 text-sm text-red-700 dark:text-red-300 font-medium">
+                    {subError}
+                  </div>
+                )}
+                <div className="flex items-center justify-end gap-3">
+                  <button
+                    onClick={() => setShowSubModal(false)}
+                    className="px-6 py-2.5 text-sm font-semibold text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-xl transition-all"
+                  >
+                    Agora não
+                  </button>
                   <button
                     disabled={subLoading || submitting}
                     onClick={async () => {
@@ -208,8 +244,10 @@ export default function Dashboard() {
                         setSubmitting(false);
                       }
                     }}
-                    className="rounded-md border px-4 py-2 text-sm bg-blue-600 text-white disabled:opacity-50"
-                  >{submitting ? "Abrindo…" : "Ativar conta"}</button>
+                    className="px-8 py-2.5 bg-blue-600 text-white text-sm font-bold rounded-xl hover:bg-blue-700 disabled:opacity-50 transition-all shadow-lg shadow-blue-500/20"
+                  >
+                    {submitting ? "Abrindo…" : "Ativar conta"}
+                  </button>
                 </div>
               </div>
             </div>
