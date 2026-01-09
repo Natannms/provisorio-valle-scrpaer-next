@@ -198,18 +198,19 @@ const DeepSearchModal: React.FC<DeepSearchModalProps> = ({
             <div class="grid">
               <div class="card">
                 <div class="card-title" style="color: #60a5fa;">🎯 Decisores Estratégicos</div>
-                ${data.decisores.map(d => `
+                ${(data.decisores || []).map(d => `
                   <div class="item-box">
-                    <div style="font-weight: bold; font-size: 15px; color: #ffffff;">${d.nome}</div>
-                    <div style="color: #94a3b8; font-size: 13px; margin-top: 4px;">${d.cargo}</div>
+                    <div style="font-weight: bold; font-size: 15px; color: #ffffff;">${d.nome || 'N/A'}</div>
+                    <div style="color: #94a3b8; font-size: 13px; margin-top: 4px;">${d.cargo || 'Cargo não identificado'}</div>
                   </div>
                 `).join('')}
+                ${(!data.decisores || data.decisores.length === 0) ? '<p style="color: #64748b; font-size: 13px; font-style: italic;">Nenhum decisor identificado.</p>' : ''}
               </div>
 
               <div class="card">
                 <div class="card-title" style="color: #fb923c;">🔥 Contexto Quebra-Gelo</div>
                 <div class="badge-box">
-                  "${data.contexto_recente}"
+                  "${data.contexto_recente || 'Sem informações recentes disponíveis.'}"
                 </div>
               </div>
 
@@ -217,11 +218,11 @@ const DeepSearchModal: React.FC<DeepSearchModalProps> = ({
                 <div class="card-title" style="color: #f87171;">⚠️ Dores & Oportunidades</div>
                 <div style="margin-bottom: 20px;">
                   <div class="label">Reputação Online</div>
-                  <div class="item-box" style="color: #e2e8f0; font-size: 14px; line-height: 1.5;">${data.analise_dor.reputacao_online}</div>
+                  <div class="item-box" style="color: #e2e8f0; font-size: 14px; line-height: 1.5;">${data.analise_dor?.reputacao_online || 'N/A'}</div>
                 </div>
                 <div>
                   <div class="label">Ponto Fraco Digital</div>
-                  <div class="item-box" style="background-color: rgba(239, 68, 68, 0.05); border-color: rgba(239, 68, 68, 0.1); color: #fecaca; font-size: 14px; line-height: 1.5;">${data.analise_dor.ponto_fraco_digital}</div>
+                  <div class="item-box" style="background-color: rgba(239, 68, 68, 0.05); border-color: rgba(239, 68, 68, 0.1); color: #fecaca; font-size: 14px; line-height: 1.5;">${data.analise_dor?.ponto_fraco_digital || 'N/A'}</div>
                 </div>
               </div>
 
@@ -230,18 +231,19 @@ const DeepSearchModal: React.FC<DeepSearchModalProps> = ({
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px;">
                   <div>
                     <div class="label">Tom de Voz</div>
-                    <div style="color: #ffffff; font-size: 15px; font-weight: bold;">${data.perfil.tom_de_voz}</div>
+                    <div style="color: #ffffff; font-size: 15px; font-weight: bold;">${data.perfil?.tom_de_voz || 'N/A'}</div>
                   </div>
                   <div>
                     <div class="label">Público-Alvo</div>
-                    <div style="color: #ffffff; font-size: 15px; font-weight: bold;">${data.perfil.publico_alvo}</div>
+                    <div style="color: #ffffff; font-size: 15px; font-weight: bold;">${data.perfil?.publico_alvo || 'N/A'}</div>
                   </div>
                 </div>
                 <div class="label" style="margin-bottom: 12px;">Tecnologias Identificadas</div>
                 <div>
-                  ${data.stack_tecnologico.map(t => `
+                  ${(data.stack_tecnologico || []).map(t => `
                     <span class="tech-tag">${t}</span>
                   `).join('')}
+                  ${(!data.stack_tecnologico || data.stack_tecnologico.length === 0) ? '<p style="color: #64748b; font-size: 11px; font-style: italic;">Nenhuma tecnologia identificada.</p>' : ''}
                 </div>
               </div>
             </div>
@@ -360,7 +362,7 @@ const DeepSearchModal: React.FC<DeepSearchModalProps> = ({
                   🎯 Decisores Estratégicos
                 </div>
                 <div className="space-y-3">
-                  {data.decisores.map((decisor, idx) => (
+                  {(data.decisores || []).map((decisor, idx) => (
                     <div 
                       key={idx} 
                       className="bg-slate-900/50 rounded-xl p-3 border border-slate-700/50"
@@ -368,8 +370,8 @@ const DeepSearchModal: React.FC<DeepSearchModalProps> = ({
                     >
                       <div className="flex justify-between items-start">
                         <div>
-                          <p className="text-white font-semibold text-sm">{decisor.nome}</p>
-                          <p className="text-slate-400 text-xs">{decisor.cargo}</p>
+                          <p className="text-white font-semibold text-sm">{decisor.nome || 'N/A'}</p>
+                          <p className="text-slate-400 text-xs">{decisor.cargo || 'Cargo não identificado'}</p>
                         </div>
                         {decisor.linkedin_ou_fonte && (
                           <a
@@ -384,7 +386,7 @@ const DeepSearchModal: React.FC<DeepSearchModalProps> = ({
                       </div>
                     </div>
                   ))}
-                  {data.decisores.length === 0 && (
+                  {(!data.decisores || data.decisores.length === 0) && (
                     <p className="text-slate-500 text-sm italic">Nenhum decisor encontrado.</p>
                   )}
                 </div>
@@ -404,7 +406,7 @@ const DeepSearchModal: React.FC<DeepSearchModalProps> = ({
                   style={{ backgroundColor: 'rgba(249, 115, 22, 0.1)', borderColor: 'rgba(249, 115, 22, 0.2)' }}
                 >
                   <p className="text-orange-200 text-sm leading-relaxed italic">
-                    "{data.contexto_recente}"
+                    "{data.contexto_recente || 'Sem informações recentes disponíveis.'}"
                   </p>
                 </div>
                 <p className="text-slate-400 text-xs flex items-start gap-1">
@@ -429,7 +431,7 @@ const DeepSearchModal: React.FC<DeepSearchModalProps> = ({
                       className="text-slate-200 text-sm bg-slate-900/50 p-3 rounded-lg border border-slate-700/50"
                       style={{ backgroundColor: '#0f172a', borderColor: '#1e293b' }}
                     >
-                      {data.analise_dor.reputacao_online}
+                      {data.analise_dor?.reputacao_online || 'N/A'}
                     </p>
                   </div>
                   <div>
@@ -438,7 +440,7 @@ const DeepSearchModal: React.FC<DeepSearchModalProps> = ({
                       className="text-slate-200 text-sm bg-red-500/5 p-3 rounded-lg border border-red-500/20"
                       style={{ backgroundColor: 'rgba(239, 68, 68, 0.05)', borderColor: 'rgba(239, 68, 68, 0.2)' }}
                     >
-                      {data.analise_dor.ponto_fraco_digital}
+                      {data.analise_dor?.ponto_fraco_digital || 'N/A'}
                     </p>
                   </div>
                 </div>
@@ -456,17 +458,17 @@ const DeepSearchModal: React.FC<DeepSearchModalProps> = ({
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <p className="text-slate-500 text-[10px] font-bold uppercase tracking-widest mb-1">Tom de Voz</p>
-                    <p className="text-white text-sm font-medium">{data.perfil.tom_de_voz}</p>
+                    <p className="text-white text-sm font-medium">{data.perfil?.tom_de_voz || 'N/A'}</p>
                   </div>
                   <div>
                     <p className="text-slate-500 text-[10px] font-bold uppercase tracking-widest mb-1">Público-Alvo</p>
-                    <p className="text-white text-sm font-medium line-clamp-2">{data.perfil.publico_alvo}</p>
+                    <p className="text-white text-sm font-medium line-clamp-2">{data.perfil?.publico_alvo || 'N/A'}</p>
                   </div>
                 </div>
                 <div>
                   <p className="text-slate-500 text-[10px] font-bold uppercase tracking-widest mb-2">Tecnologias Identificadas</p>
                   <div className="flex flex-wrap gap-2">
-                    {data.stack_tecnologico.map((tech, idx) => (
+                    {(data.stack_tecnologico || []).map((tech, idx) => (
                       <span 
                         key={idx} 
                         className="px-2 py-1 rounded-md bg-slate-900 text-slate-300 text-[10px] font-medium border border-slate-700"
@@ -475,7 +477,7 @@ const DeepSearchModal: React.FC<DeepSearchModalProps> = ({
                         {tech}
                       </span>
                     ))}
-                    {data.stack_tecnologico.length === 0 && (
+                    {(!data.stack_tecnologico || data.stack_tecnologico.length === 0) && (
                       <p className="text-slate-500 text-xs italic">Nenhuma ferramenta detectada.</p>
                     )}
                   </div>

@@ -77,7 +77,23 @@ Retorne APENAS um JSON válido (sem markdown, sem \`\`\`json) com esta estrutura
       // Clean content in case there are markdown code blocks
       const cleanContent = content.replace(/```json/g, "").replace(/```/g, "").trim();
       const parsedData = JSON.parse(cleanContent);
-      return NextResponse.json(parsedData);
+      
+      // Validação e normalização básica para garantir que o frontend não quebre
+      const normalizedData = {
+        decisores: Array.isArray(parsedData.decisores) ? parsedData.decisores : [],
+        contexto_recente: parsedData.contexto_recente || "Informação não disponível no momento.",
+        analise_dor: {
+          reputacao_online: parsedData.analise_dor?.reputacao_online || "Sem dados específicos.",
+          ponto_fraco_digital: parsedData.analise_dor?.ponto_fraco_digital || "Nenhuma falha crítica detectada."
+        },
+        perfil: {
+          tom_de_voz: parsedData.perfil?.tom_de_voz || "Não identificado.",
+          publico_alvo: parsedData.perfil?.publico_alvo || "Geral."
+        },
+        stack_tecnologico: Array.isArray(parsedData.stack_tecnologico) ? parsedData.stack_tecnologico : []
+      };
+
+      return NextResponse.json(normalizedData);
     } catch (parseError) {
       console.error("Failed to parse JSON from Perplexity:", content);
       return NextResponse.json(
