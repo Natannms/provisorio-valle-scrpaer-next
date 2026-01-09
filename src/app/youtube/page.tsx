@@ -5,6 +5,7 @@ import { MagnifyingGlass, PlusCircle, Eye, Sun, Moon, Envelope, X, Trash } from 
 // import NotificationsBell from "@/components/NotificationsBell";
 import UserAvatar from "@/components/UserAvatar";
 import JobResultsModal from "@/components/JobResultsModal";
+import LoadingOverlay from "@/components/ui/LoadingOverlay";
 import { useAuth } from "@/stores/auth";
 import { useYoutube } from "@/stores/youtube";
 import { useJobs, JobItem } from "@/stores/jobs";
@@ -444,6 +445,7 @@ export default function YoutubePage() {
             </div>
           </div>
         )}
+        <LoadingOverlay isOpen={submitting} />
       </div>
     </div>
   );

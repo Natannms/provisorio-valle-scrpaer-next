@@ -5,6 +5,7 @@ import { MagnifyingGlass, PlusCircle, Trash, Eye, Sun, Moon, X } from "@phosphor
 // import NotificationsBell from "@/components/NotificationsBell";
 import UserAvatar from "@/components/UserAvatar";
 import JobResultsModal from "@/components/JobResultsModal";
+import LoadingOverlay from "@/components/ui/LoadingOverlay";
 import { useAuth } from "@/stores/auth";
 import { useJobs, JobItem } from "@/stores/jobs";
 import { createGoogleMapsJob } from "@/actions/scrapers/googleMaps";
@@ -375,6 +376,7 @@ export default function GoogleMapsPage() {
             datasetId: jobResults[0]?.datasetId,
           }}
         />
+        <LoadingOverlay isOpen={submitting} />
       </div>
     </div>
   );

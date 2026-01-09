@@ -11,6 +11,7 @@ import { getJobResults } from "@/actions/scrapers/getResults";
 import { toast } from "react-toastify";
 import dynamic from "next/dynamic";
 import { useTheme } from "@/hooks/useTheme";
+import LoadingOverlay from "@/components/ui/LoadingOverlay";
 
 const JobResultsModal = dynamic(() => import("@/components/JobResultsModal"), { ssr: false });
 
@@ -404,6 +405,7 @@ export default function GoogleShoppingPage() {
             datasetId: jobResults[0]?.datasetId,
           }}
         />
+        <LoadingOverlay isOpen={submitting} />
       </div>
     </div>
   );

@@ -6,6 +6,7 @@ import { MagnifyingGlass, PlusCircle, Trash, Eye, Robot, Sun, Moon, User, ChatCi
 import UserAvatar from "@/components/UserAvatar";
 import JobResultsModal from "@/components/JobResultsModal";
 import AiAnalysisModal from "@/components/AiAnalysisModal";
+import LoadingOverlay from "@/components/ui/LoadingOverlay";
 import { useAuth } from "@/stores/auth";
 import { useJobs, JobItem } from "@/stores/jobs";
 import { createInstagramJob } from "@/actions/scrapers/instagram";
@@ -471,6 +472,7 @@ export default function InstagramPage() {
           jobTitle={viewAnalysisJob?.title}
           analysisType={viewAnalysisJob?.type === "COMMENTS" ? "COMMENTS_SENTIMENT" : "PROFILE_SWOT"}
         />
+        <LoadingOverlay isOpen={submitting} />
       </div>
     </div>
   );
