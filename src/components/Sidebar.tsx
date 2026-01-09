@@ -10,6 +10,7 @@ import {
   InstagramLogo,
   CaretLeft,
   CaretRight,
+  Cpu,
 } from "@phosphor-icons/react";
 import { usePathname, useRouter } from "next/navigation";
 import { logoutAndRedirect } from "@/client/auth";
@@ -27,6 +28,7 @@ export default function Sidebar() {
     else if (pathname?.includes("/google-maps")) setActiveMenu("maps");
     else if (pathname?.includes("/google-shopping")) setActiveMenu("shopping");
     else if (pathname?.includes("/wallet")) setActiveMenu("wallet");
+    else if (pathname?.includes("/deep-search")) setActiveMenu("deep-search");
     else if (pathname?.includes("/dashboard")) setActiveMenu("home");
     else setActiveMenu("home");
   }, [pathname]);
@@ -34,6 +36,7 @@ export default function Sidebar() {
   const menuItems: Array<{ id: string; label: string; icon: any; badge?: number }> = [
     { id: "home", label: "Home", icon: House },
     { id: "wallet", label: "Carteira", icon: Wallet },
+    { id: "deep-search", label: "DeepSearch", icon: Cpu },
   ];
 
   const salesItems = [
@@ -131,6 +134,7 @@ export default function Sidebar() {
                 setActiveMenu(item.id);
                 if (item.id === "home") router.push("/dashboard");
                 if (item.id === "wallet") router.push("/wallet");
+                if (item.id === "deep-search") router.push("/deep-search");
               }}
               className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg mb-1 transition-colors ${
                 activeMenu === item.id 
