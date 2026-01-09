@@ -1,94 +1,54 @@
 "use client";
 import { create } from "zustand";
-import { persist, createJSONStorage } from "zustand/middleware";
 import { db } from "@/lib/firebase";
 import { collection, query, where, onSnapshot, Timestamp } from "firebase/firestore";
 
-export type ScraperPricingData = {
+export type ScraperPricingItem = {
+  id: string;
+  userId: string;
   scraper: string;
   jobCount: number;
   totalCost: number;
+  lastUpdated?: string;
 };
 
 type ScraperPricingState = {
-  data: ScraperPricingData[];
+  data: ScraperPricingItem[];
   loading: boolean;
   error: string | null;
   subscribeForUser: (userId: string) => () => void;
   clear: () => void;
 };
 
-export const useScraperPricing = create<ScraperPricingState>()(
-  persist(
-    (set) => ({
-      data: [],
-      loading: false,
-      error: null,
-      subscribeForUser: (userId: string) => {
-        set({ loading: true, error: null });
-        
-        // Subscribe to all scraper results for this user
-        const q = query(
-          collection(db, "valle_scrapers_apify_results"),
-          where("userId", "==", userId)
-        );
-        
-        const unsub = onSnapshot(
-          q,
-          (snap) => {
-            // Aggregate data by scraper type
-            const aggregated = new Map<string, { jobCount: number; totalCost: number }>();
-            
-            snap.forEach((doc) => {
-              const d = doc.data() as any;
-              
-              // Determine scraper type from result type
-              let scraperType = "";
-              if (d.type === "YOUTUBE_CHANNEL") scraperType = "YOUTUBE";
-              else if (d.type === "INSTAGRAM_PROFILE" || d.type === "INSTAGRAM_COMMENTS") scraperType = "INSTAGRAM";
-              else if (d.type === "GOOGLE_MAPS_SEARCH") scraperType = "GOOGLE_MAPS";
-              else if (d.type === "GOOGLE_SHOPPING_SEARCH") scraperType = "GOOGLE_SHOPPING";
-              
-              if (!scraperType) return;
-              
-              // Get or initialize aggregation for this scraper
-              const current = aggregated.get(scraperType) || { jobCount: 0, totalCost: 0 };
-              
-              // Increment job count
-              current.jobCount += 1;
-              
-              // Add cost if available
-              const pricingInfo = d.pricingInfo || {};
-              const requestCost = typeof pricingInfo.requestCost === "number" ? pricingInfo.requestCost : 0;
-              current.totalCost += requestCost;
-              
-              aggregated.set(scraperType, current);
-            });
-            
-            // Convert map to array
-            const data: ScraperPricingData[] = Array.from(aggregated.entries()).map(([scraper, stats]) => ({
-              scraper,
-              jobCount: stats.jobCount,
-              totalCost: stats.totalCost,
-            }));
-            
-            set({ data, loading: false, error: null });
-          },
-          (error) => {
-            console.error("Error subscribing to scraper pricing:", error);
-            set({ loading: false, error: error.message });
-          }
-        );
-        
-        return unsub;
+export const useScraperPricing = create<ScraperPricingState>((set) => ({
+  data: [],
+  loading: false,
+  error: null,
+  subscribeForUser: (userId: string) => {
+    set({ loading: true, error: null });
+    const q = query(collection(db, "valle_scrapers_pricing"), where("userId", "==", userId));
+    const unsub = onSnapshot(
+      q,
+      (snap) => {
+        const items = snap.docs.map((d) => {
+          const data = d.data() as any;
+          const lastUpdated = data.lastUpdated instanceof Timestamp 
+            ? data.lastUpdated.toDate().toISOString() 
+            : String(data.lastUpdated ?? "");
+          return {
+            id: d.id,
+            userId: String(data.userId ?? ""),
+            scraper: String(data.scraper ?? ""),
+            jobCount: Number(data.jobCount ?? 0),
+            totalCost: Number(data.totalCost ?? 0),
+            lastUpdated,
+          } as ScraperPricingItem;
+        });
+        set({ data: items, loading: false, error: null });
       },
-      clear: () => set({ data: [], loading: false, error: null }),
-    }),
-    {
-      name: "scraper-pricing",
-      storage: createJSONStorage(() => localStorage),
-    }
-  )
-);
-
-
+      (err) => set({ error: String(err?.message ?? err), loading: false })
+    );
+    return unsub;
+  },
+  clear: () => set({ data: [], loading: false, error: null }),
+}));

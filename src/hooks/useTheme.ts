@@ -1,45 +1,40 @@
 "use client";
 import { useEffect, useState } from "react";
 
+export type Theme = "light" | "dark";
+
 export function useTheme() {
-  const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [theme, setTheme] = useState<Theme>("light");
 
   useEffect(() => {
-    // Check localStorage on mount
-    const savedTheme = localStorage.getItem("theme") as "light" | "dark" | null;
-    
-    if (savedTheme) {
-      setTheme(savedTheme);
-      applyTheme(savedTheme);
+    // Load theme from localStorage on mount
+    const stored = localStorage.getItem("theme") as Theme | null;
+    if (stored === "dark" || stored === "light") {
+      setTheme(stored);
+      applyTheme(stored);
     } else {
       // Check system preference
       const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-      const defaultTheme = prefersDark ? "dark" : "light";
-      setTheme(defaultTheme);
-      applyTheme(defaultTheme);
+      const initialTheme: Theme = prefersDark ? "dark" : "light";
+      setTheme(initialTheme);
+      applyTheme(initialTheme);
     }
   }, []);
 
-  const applyTheme = (newTheme: "light" | "dark") => {
-    const html = document.documentElement;
-    
+  const applyTheme = (newTheme: Theme) => {
     if (newTheme === "dark") {
-      html.classList.add("dark");
+      document.documentElement.classList.add("dark");
     } else {
-      html.classList.remove("dark");
+      document.documentElement.classList.remove("dark");
     }
   };
 
   const toggleTheme = () => {
-    const newTheme = theme === "light" ? "dark" : "light";
-    
+    const newTheme: Theme = theme === "light" ? "dark" : "light";
     setTheme(newTheme);
     localStorage.setItem("theme", newTheme);
     applyTheme(newTheme);
-    
-    console.log("Theme toggled to:", newTheme); // Log para debug
   };
 
   return { theme, toggleTheme };
 }
-

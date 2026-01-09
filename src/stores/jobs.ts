@@ -63,7 +63,15 @@ export const useJobs = create<JobsState>()(
             const items = snap.docs.map((d) => {
               const data = d.data() as any;
               const createdAt = data.createdAt instanceof Timestamp ? data.createdAt.toDate().toISOString() : String(data.createdAt);
-              return { id: d.id, type: String(data.type), status: String(data.status), createdAt } as JobItem;
+              return { 
+                id: d.id, 
+                type: String(data.type), 
+                status: String(data.status), 
+                createdAt,
+                scraper: String(data.scraper || ""),
+                title: String(data.title || ""),
+                payload: data.payload,
+              } as JobItem;
             });
             const sorted = [...items].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
             set({ items: sorted, loading: false, error: null, page: 1, pageSize: sorted.length, hasNext: false });

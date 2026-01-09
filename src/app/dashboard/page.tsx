@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useState, useMemo } from "react";
 import Sidebar from "@/components/Sidebar";
-import { MagnifyingGlass, DotsThree, TrendUp, Funnel, YoutubeLogo, GoogleLogo, InstagramLogo, ShoppingCart, Sun, Moon } from "@phosphor-icons/react";
-import NotificationsBell from "@/components/NotificationsBell";
+import { MagnifyingGlass, DotsThree, TrendUp, Funnel, YoutubeLogo, GoogleLogo, InstagramLogo, ShoppingCart, Sun, Moon, User, Television, ChatCircle, X } from "@phosphor-icons/react";
+// import NotificationsBell from "@/components/NotificationsBell";
 import UserAvatar from "@/components/UserAvatar";
 import { useJobs } from "@/stores/jobs";
 import { useAuth } from "@/stores/auth";
@@ -15,6 +15,20 @@ type Order = { id: number; product: string; date: string; status: string; price:
 type Slice = { category: string; value: number; color: string };
 type ScraperSpend = { id: string; label: string; icon: any; jobs: number; spent: number };
   type JobReq = { id: string; type: string; createdAt: string; status: string };
+
+// Helper to format date safely
+function formatDate(dateVal: any): string {
+  if (!dateVal) return "—";
+  const num = Number(dateVal);
+  const date = !isNaN(num) ? new Date(num) : new Date(dateVal);
+  return isNaN(date.getTime()) ? "—" : date.toLocaleString('pt-BR', { 
+    day: '2-digit', 
+    month: '2-digit', 
+    year: 'numeric', 
+    hour: '2-digit', 
+    minute: '2-digit' 
+  });
+}
 
 export default function Dashboard() {
   const topProducts: TopProduct[] = [
@@ -104,37 +118,56 @@ export default function Dashboard() {
 
   // Map real pricing data to scraper spend format
   const scraperSpend: ScraperSpend[] = useMemo(() => {
+    const getJobCount = (scraperKey: string) => {
+      // Prioritize filtering by the 'scraper' field which is the category
+      const count = jobs.filter(j => j.scraper === scraperKey).length;
+      if (count > 0) return count;
+
+      // Fallback to legacy type mapping if scraper field is missing
+      if (scraperKey === 'YOUTUBE') return jobs.filter(j => j.type === 'CHANNEL' || j.type === 'YOUTUBE').length;
+      if (scraperKey === 'INSTAGRAM') return jobs.filter(j => j.type === 'PROFILE' || j.type === 'COMMENTS' || j.type === 'INSTAGRAM').length;
+      return jobs.filter(j => j.type === scraperKey).length;
+    };
+
+    const getSpent = (scraperKey: string) => {
+      return pricingData.find(d => d.scraper === scraperKey)?.totalCost || 0;
+    };
+
+    const getPricingCount = (scraperKey: string) => {
+      return pricingData.find(d => d.scraper === scraperKey)?.jobCount || 0;
+    };
+
     return [
       {
         id: "yt",
         label: "YouTube",
         icon: YoutubeLogo,
-        jobs: pricingData.find(d => d.scraper === 'YOUTUBE')?.jobCount || 0,
-        spent: pricingData.find(d => d.scraper === 'YOUTUBE')?.totalCost || 0,
+        jobs: getJobCount('YOUTUBE') || getPricingCount('YOUTUBE'),
+        spent: getSpent('YOUTUBE'),
       },
       {
         id: "ig",
         label: "Instagram",
         icon: InstagramLogo,
-        jobs: pricingData.find(d => d.scraper === 'INSTAGRAM')?.jobCount || 0,
-        spent: pricingData.find(d => d.scraper === 'INSTAGRAM')?.totalCost || 0,
+        jobs: getJobCount('INSTAGRAM') || getPricingCount('INSTAGRAM'),
+        spent: getSpent('INSTAGRAM'),
       },
       {
         id: "gm",
         label: "Google Maps",
         icon: GoogleLogo,
-        jobs: pricingData.find(d => d.scraper === 'GOOGLE_MAPS')?.jobCount || 0,
-        spent: pricingData.find(d => d.scraper === 'GOOGLE_MAPS')?.totalCost || 0,
+        jobs: getJobCount('GOOGLE_MAPS') || getPricingCount('GOOGLE_MAPS'),
+        spent: getSpent('GOOGLE_MAPS'),
       },
       {
         id: "gs",
         label: "Google Shopping",
         icon: ShoppingCart,
-        jobs: pricingData.find(d => d.scraper === 'GOOGLE_SHOPPING')?.jobCount || 0,
-        spent: pricingData.find(d => d.scraper === 'GOOGLE_SHOPPING')?.totalCost || 0,
+        jobs: getJobCount('GOOGLE_SHOPPING') || getPricingCount('GOOGLE_SHOPPING'),
+        spent: getSpent('GOOGLE_SHOPPING'),
       },
     ];
-  }, [pricingData]);
+  }, [pricingData, jobs]);
   useEffect(() => {
     if (!subItem) return;
     const active = String(subItem.status || "").toUpperCase() === "ACTIVE";
@@ -159,22 +192,39 @@ export default function Dashboard() {
                 <Sun size={24} className="text-gray-600 dark:text-gray-300" />
               )}
             </button>
-            <NotificationsBell />
+            {/* <NotificationsBell /> */}
             <UserAvatar />
           </div>
         </div>
 
         <div className="p-8">
           {showSubModal && (
-            <div className="fixed inset-0 z-50 bg-black/30 flex items-center justify-center p-4">
-              <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-lg">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-lg font-semibold text-gray-900">Conta com pendências</h3>
-                  <button onClick={() => setShowSubModal(false)} className="rounded-md border px-3 py-1 text-sm">Fechar</button>
+            <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex items-center justify-center p-4 transition-all animate-in fade-in duration-300">
+              <div className="w-full max-w-lg rounded-2xl bg-white dark:bg-gray-800 p-6 shadow-2xl border border-gray-200 dark:border-gray-700">
+                <div className="flex items-center justify-between mb-6">
+                  <div>
+                    <h3 className="text-xl font-bold text-gray-900 dark:text-gray-100">Conta com pendências</h3>
+                    <p className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mt-1">Assinatura Necessária</p>
+                  </div>
+                  <button onClick={() => setShowSubModal(false)} className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors text-gray-500 dark:text-gray-400">
+                    <X size={20} weight="bold" />
+                  </button>
                 </div>
-                <p className="mt-2 text-sm text-gray-700">Sua assinatura não está ativa. Ative para continuar usando os scrapers.</p>
-                {subError && <div className="mt-2 rounded-md border border-red-300 bg-red-50 p-2 text-sm text-red-700">{subError}</div>}
-                <div className="mt-4 flex items-center justify-end gap-2">
+                <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-xl p-4 mb-6">
+                  <p className="text-sm text-yellow-800 dark:text-yellow-200 font-medium">Sua assinatura não está ativa. Ative para continuar usando os scrapers e ferramentas do sistema.</p>
+                </div>
+                {subError && (
+                  <div className="mb-6 rounded-xl border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/20 p-4 text-sm text-red-700 dark:text-red-300 font-medium">
+                    {subError}
+                  </div>
+                )}
+                <div className="flex items-center justify-end gap-3">
+                  <button
+                    onClick={() => setShowSubModal(false)}
+                    className="px-6 py-2.5 text-sm font-semibold text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-xl transition-all"
+                  >
+                    Agora não
+                  </button>
                   <button
                     disabled={subLoading || submitting}
                     onClick={async () => {
@@ -194,15 +244,17 @@ export default function Dashboard() {
                         setSubmitting(false);
                       }
                     }}
-                    className="rounded-md border px-4 py-2 text-sm bg-blue-600 text-white disabled:opacity-50"
-                  >{submitting ? "Abrindo…" : "Ativar conta"}</button>
+                    className="px-8 py-2.5 bg-blue-600 text-white text-sm font-bold rounded-xl hover:bg-blue-700 disabled:opacity-50 transition-all shadow-lg shadow-blue-500/20"
+                  >
+                    {submitting ? "Abrindo…" : "Ativar conta"}
+                  </button>
                 </div>
               </div>
             </div>
           )}
           
           {/* Scraper Cards */}
-          <div className="grid grid-cols-4 gap-4 mb-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
             {/* YouTube Card */}
             <div className="relative bg-gradient-to-br from-red-500 to-red-600 rounded-2xl p-5 text-white shadow-lg overflow-hidden">
               <div className="relative z-10">
@@ -210,7 +262,7 @@ export default function Dashboard() {
                   <YoutubeLogo size={24} weight="fill" className="text-white" />
                 </div>
                 <h3 className="text-lg font-bold mb-1">YouTube</h3>
-                <p className="text-xs text-white/90 mb-2">Jobs: {scraperSpend[0].jobs}</p>
+                <p className="text-xs text-white/90 mb-2">Tarefas: {scraperSpend[0].jobs}</p>
                 <p className="text-xs text-white/90">Spent: ${scraperSpend[0].spent.toFixed(2)}</p>
               </div>
               {/* Decorative line chart */}
@@ -233,7 +285,7 @@ export default function Dashboard() {
                   <InstagramLogo size={24} weight="fill" className="text-white" />
                 </div>
                 <h3 className="text-lg font-bold mb-1">Instagram</h3>
-                <p className="text-xs text-white/90 mb-2">Jobs: {scraperSpend[1].jobs}</p>
+                <p className="text-xs text-white/90 mb-2">Tarefas: {scraperSpend[1].jobs}</p>
                 <p className="text-xs text-white/90">Spent: ${scraperSpend[1].spent.toFixed(2)}</p>
               </div>
               {/* Decorative line chart */}
@@ -256,7 +308,7 @@ export default function Dashboard() {
                   <GoogleLogo size={24} weight="fill" className="text-white" />
                 </div>
                 <h3 className="text-lg font-bold mb-1">Google Maps</h3>
-                <p className="text-xs text-white/90 mb-2">Jobs: {scraperSpend[2].jobs}</p>
+                <p className="text-xs text-white/90 mb-2">Tarefas: {scraperSpend[2].jobs}</p>
                 <p className="text-xs text-white/90">Spent: ${scraperSpend[2].spent.toFixed(2)}</p>
               </div>
               {/* Decorative line chart */}
@@ -279,7 +331,7 @@ export default function Dashboard() {
                   <ShoppingCart size={24} weight="fill" className="text-white" />
                 </div>
                 <h3 className="text-lg font-bold mb-1">Google Shopping</h3>
-                <p className="text-xs text-white/90 mb-2">Jobs: {scraperSpend[3].jobs}</p>
+                <p className="text-xs text-white/90 mb-2">Tarefas: {scraperSpend[3].jobs}</p>
                 <p className="text-xs text-white/90">Spent: ${scraperSpend[3].spent.toFixed(2)}</p>
               </div>
               {/* Decorative line chart */}
@@ -299,7 +351,7 @@ export default function Dashboard() {
           {/* Jobs Table - Full Width */}
           <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-[0_4px_20px_rgba(0,0,0,0.08)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)]">
               <div className="flex items-center justify-between mb-6">
-                <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">Jobs</h2>
+                <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">Tarefas</h2>
               </div>
               
               {showFilters && (
@@ -346,6 +398,7 @@ export default function Dashboard() {
                   <thead>
                     <tr className="border-b border-gray-200 dark:border-gray-700">
                       <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">Type</th>
+                      <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">Título</th>
                       <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">Created at</th>
                       <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">Status ↓</th>
                     </tr>
@@ -353,12 +406,12 @@ export default function Dashboard() {
                   <tbody>
                     {loading && (
                       <tr>
-                        <td className="py-3 px-4 text-gray-600 dark:text-gray-400" colSpan={3}>Carregando...</td>
+                        <td className="py-3 px-4 text-gray-600 dark:text-gray-400" colSpan={4}>Carregando...</td>
                       </tr>
                     )}
                     {!loading && filteredJobs.length === 0 && (
                       <tr>
-                        <td className="py-3 px-4 text-gray-600 dark:text-gray-400" colSpan={3}>Nenhum job encontrado.</td>
+                        <td className="py-3 px-4 text-gray-600 dark:text-gray-400" colSpan={4}>Nenhuma tarefa encontrada.</td>
                       </tr>
                     )}
                     {!loading && pageItems.map((job) => {
@@ -376,18 +429,19 @@ export default function Dashboard() {
                         <tr key={job.id} className="border-b border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
                           <td className="py-3 px-4">
                             <div className="flex items-center gap-2">
-                              {job.type === "PROFILE" && <InstagramLogo size={16} className="text-pink-600 dark:text-pink-400" />}
+                              {job.type === "PROFILE" && <User size={16} className="text-pink-600 dark:text-pink-400" />}
+                              {job.type === "CHANNEL" && <Television size={16} className="text-red-600 dark:text-red-400" />}
+                              {job.type === "COMMENTS" && <ChatCircle size={16} className="text-blue-600 dark:text-blue-400" />}
                               {job.type === "SEARCH" && <MagnifyingGlass size={16} className="text-gray-600 dark:text-gray-400" />}
+                              {!["PROFILE", "CHANNEL", "COMMENTS", "SEARCH"].includes(job.type) && <MagnifyingGlass size={16} className="text-gray-600 dark:text-gray-400" />}
                               <span className="text-gray-900 dark:text-gray-100 font-medium">{job.type}</span>
                             </div>
                           </td>
+                          <td className="py-3 px-4 text-gray-700 dark:text-gray-300">
+                            {(job as any).title || "—"}
+                          </td>
                           <td className="py-3 px-4 text-gray-600 dark:text-gray-400">
-                            {new Date(job.createdAt).toLocaleDateString("en-US", { 
-                              month: "short", 
-                              day: "numeric",
-                              hour: "2-digit",
-                              minute: "2-digit"
-                            })}
+                            {formatDate(job.createdAt)}
                           </td>
                           <td className="py-3 px-4">
                             <span className={`inline-flex px-3 py-1 text-xs font-semibold rounded-full uppercase ${statusColor}`}>

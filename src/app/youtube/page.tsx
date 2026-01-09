@@ -1,10 +1,11 @@
 "use client";
 import Sidebar from "@/components/Sidebar";
 import { useEffect, useMemo, useState } from "react";
-import { MagnifyingGlass, PlusCircle, Eye, Sun, Moon, Envelope } from "@phosphor-icons/react";
-import NotificationsBell from "@/components/NotificationsBell";
+import { MagnifyingGlass, PlusCircle, Eye, Sun, Moon, Envelope, X, Trash } from "@phosphor-icons/react";
+// import NotificationsBell from "@/components/NotificationsBell";
 import UserAvatar from "@/components/UserAvatar";
 import JobResultsModal from "@/components/JobResultsModal";
+import LoadingOverlay from "@/components/ui/LoadingOverlay";
 import { useAuth } from "@/stores/auth";
 import { useYoutube } from "@/stores/youtube";
 import { useJobs, JobItem } from "@/stores/jobs";
@@ -22,19 +23,30 @@ function brl(n?: number) {
   return "R$ " + v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
+// Helper to format date safely handling Firestore Timestamp or number/string
+function formatDate(dateVal: any): string {
+  if (!dateVal) return "—";
+  const num = Number(dateVal);
+  // If it's a number (timestamp), use it. If NaN, assume ISO string.
+  const date = !isNaN(num) ? new Date(num) : new Date(dateVal);
+  return isNaN(date.getTime()) ? "—" : date.toLocaleString('pt-BR', { 
+    day: '2-digit', 
+    month: '2-digit', 
+    year: 'numeric', 
+    hour: '2-digit', 
+    minute: '2-digit' 
+  });
+}
+
 export default function YoutubePage() {
   const userId = useAuth((s) => s.user_id);
-  const items = useYoutube((s) => s.items);
   const ytJobs = useJobs((s) => s.items);
+  const items = useYoutube((s) => s.items);
   const subscribeJobsByScraper = useJobs((s) => s.subscribeByScraper);
   const jobsLoading = useJobs((s) => s.loading);
   const jobsError = useJobs((s) => s.error);
-  const pricing = useYoutube((s) => s.pricing);
-  const loading = useYoutube((s) => s.loading);
-  const error = useYoutube((s) => s.error);
   const subscribeForUser = useYoutube((s) => s.subscribeForUser);
   const { theme, toggleTheme } = useTheme();
-  const isDev = process.env.NEXT_PUBLIC_AMBIENT?.includes("dev");
 
   useEffect(() => {
     if (!userId) return;
@@ -46,12 +58,6 @@ export default function YoutubePage() {
     const unsub = subscribeJobsByScraper(userId, "YOUTUBE");
     return () => { if (unsub) unsub(); };
   }, [userId, subscribeJobsByScraper]);
-
-  const totalVideos = items.length;
-  const totalViews = items.reduce((sum, v) => sum + (v.viewCount ?? 0), 0);
-  const totalLikes = items.reduce((sum, v) => sum + (v.likes ?? 0), 0);
-  const avgViews = totalVideos > 0 ? Math.round(totalViews / totalVideos) : 0;
-  const requestCost = 1;
 
   const [page, setPage] = useState(1);
   const pageSize = 10;
@@ -86,6 +92,13 @@ export default function YoutubePage() {
   const [jobError, setJobError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [submitResult, setSubmitResult] = useState<string | null>(null);
+  
+  const totalVideos = items.length;
+  const totalViews = items.reduce((sum, v) => sum + (v.viewCount ?? 0), 0);
+  const totalLikes = items.reduce((sum, v) => sum + (v.likes ?? 0), 0);
+  const avgViews = totalVideos > 0 ? Math.round(totalViews / totalVideos) : 0;
+  const requestCost = 1;
+
   const filteredJobs = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return ytJobs;
@@ -97,24 +110,21 @@ export default function YoutubePage() {
       return url.includes(q) || title.includes(q) || type.includes(q) || status.includes(q);
     });
   }, [ytJobs, query]);
+  
   const totalPages = Math.max(1, Math.ceil(filteredJobs.length / pageSize));
   const pageItems = useMemo(() => filteredJobs.slice((page - 1) * pageSize, (page - 1) * pageSize + pageSize), [filteredJobs, page]);
 
-  useEffect(() => { setPage(1); }, [items.length]);
-
   return (
-    <div className="min-h-screen bg-gray-100 flex">
+    <div className="min-h-screen bg-gray-100 dark:bg-gray-900 flex">
       <Sidebar />
       <div className="flex-1 overflow-auto">
         {/* Header */}
         <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-8 py-4 flex items-center justify-between sticky top-0 z-10">
           <div className="flex items-center gap-3">
             <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">YouTube Scraper</h1>
-            {isDev && (
-              <span className="rounded-lg border-0 shadow-sm ring-1 ring-inset ring-gray-300 dark:ring-gray-600 px-3 py-1 text-xs text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700">
-                User: {userId || ""}
-              </span>
-            )}
+            <span className="rounded-lg border-0 shadow-sm ring-1 ring-inset ring-gray-300 dark:ring-gray-600 px-3 py-1 text-xs text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700">
+              User: {userId || ""}
+            </span>
           </div>
           <div className="flex items-center gap-4">
             <button 
@@ -128,83 +138,80 @@ export default function YoutubePage() {
                 <Sun size={24} className="text-gray-600 dark:text-gray-300" />
               )}
             </button>
-            <NotificationsBell />
             <UserAvatar />
           </div>
         </div>
 
         <div className="p-8">
-          <div className="flex items-center gap-3 mb-6">
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Analysis Result</h1>
-            {isDev && <span className="rounded-lg border-0 shadow-sm ring-1 ring-inset ring-gray-300 dark:ring-gray-600 px-2 py-1 text-xs text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700">User: {userId || ""}</span>}
-          </div>
-          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-5">
+          {/* Summary Cards - Restored without the Analysis Result header */}
+          <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-5">
             <div className="rounded-2xl bg-white dark:bg-gray-800 p-4 shadow-[0_2px_8px_rgba(0,0,0,0.08)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.3)]">
-              <div className="text-sm text-gray-600 dark:text-gray-400">Total Videos</div>
+              <div className="text-sm text-gray-600 dark:text-gray-400">Total Vídeos</div>
               <div className="mt-1 text-2xl font-bold text-gray-900 dark:text-gray-100">{totalVideos}</div>
-              <div className="text-xs text-gray-500 dark:text-gray-500">Total videos analyzed</div>
+              <div className="text-xs text-gray-500 dark:text-gray-500">Vídeos analisados</div>
             </div>
-            <div className="rounded-2xl bg-white dark:bg-gray-800 p-6 shadow-[0_2px_8px_rgba(0,0,0,0.08)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.3)]">
-              <div className="text-sm text-gray-600 dark:text-gray-400 mb-2">Total Views</div>
-              <div className="text-3xl font-bold text-gray-900 dark:text-gray-100 mb-1">{kFormat(totalViews)}</div>
-              <div className="text-xs text-gray-500 dark:text-gray-500">Across all videos</div>
+            <div className="rounded-2xl bg-white dark:bg-gray-800 p-4 shadow-[0_2px_8px_rgba(0,0,0,0.08)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.3)]">
+              <div className="text-sm text-gray-600 dark:text-gray-400">Total Visualizações</div>
+              <div className="mt-1 text-2xl font-bold text-gray-900 dark:text-gray-100">{kFormat(totalViews)}</div>
+              <div className="text-xs text-gray-500 dark:text-gray-500">Em todos os vídeos</div>
             </div>
-            <div className="rounded-2xl bg-white dark:bg-gray-800 p-6 shadow-[0_2px_8px_rgba(0,0,0,0.08)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.3)]">
-              <div className="text-sm text-gray-600 dark:text-gray-400 mb-2">Total Likes</div>
-              <div className="text-3xl font-bold text-gray-900 dark:text-gray-100 mb-1">{kFormat(totalLikes)}</div>
-              <div className="text-xs text-gray-500 dark:text-gray-500">Across all videos</div>
+            <div className="rounded-2xl bg-white dark:bg-gray-800 p-4 shadow-[0_2px_8px_rgba(0,0,0,0.08)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.3)]">
+              <div className="text-sm text-gray-600 dark:text-gray-400">Total Curtidas</div>
+              <div className="mt-1 text-2xl font-bold text-gray-900 dark:text-gray-100">{kFormat(totalLikes)}</div>
+              <div className="text-xs text-gray-500 dark:text-gray-500">Em todos os vídeos</div>
             </div>
-            <div className="rounded-2xl bg-white dark:bg-gray-800 p-6 shadow-[0_2px_8px_rgba(0,0,0,0.08)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.3)]">
-              <div className="text-sm text-gray-600 dark:text-gray-400 mb-2">Average Views</div>
-              <div className="text-3xl font-bold text-gray-900 dark:text-gray-100 mb-1">{kFormat(avgViews)}</div>
-              <div className="text-xs text-gray-500 dark:text-gray-500">Per video in this set</div>
+            <div className="rounded-2xl bg-white dark:bg-gray-800 p-4 shadow-[0_2px_8px_rgba(0,0,0,0.08)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.3)]">
+              <div className="text-sm text-gray-600 dark:text-gray-400">Média Views</div>
+              <div className="mt-1 text-2xl font-bold text-gray-900 dark:text-gray-100">{kFormat(avgViews)}</div>
+              <div className="text-xs text-gray-500 dark:text-gray-500">Por vídeo</div>
             </div>
-            <div className="rounded-2xl bg-white dark:bg-gray-800 p-6 shadow-[0_2px_8px_rgba(0,0,0,0.08)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.3)]">
-              <div className="text-sm text-gray-600 dark:text-gray-400 mb-2">Request Cost</div>
-              <div className="text-3xl font-bold text-gray-900 dark:text-gray-100 mb-1">{brl(requestCost)}</div>
-              <div className="text-xs text-gray-500 dark:text-gray-500">Sum of recorded costs</div>
-            </div>
-          </div>
-
-          <div className="mt-6">
-            <div className="flex items-center gap-4">
-              <div className="relative flex-1 min-w-0">
-                <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500" size={18} />
-                <input
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search"
-                  className="w-full pl-9 pr-4 py-2.5 border border-gray-200 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder:text-gray-500 dark:placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                />
-              </div>
-              <button className="p-2.5 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors flex-shrink-0">
-                <MagnifyingGlass size={18} />
-              </button>
-              <button onClick={() => setShowForm(true)} className="p-2.5 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors flex-shrink-0">
-                <PlusCircle size={18} />
-              </button>
+            <div className="rounded-2xl bg-white dark:bg-gray-800 p-4 shadow-[0_2px_8px_rgba(0,0,0,0.08)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.3)]">
+              <div className="text-sm text-gray-600 dark:text-gray-400">Custo Total</div>
+              <div className="mt-1 text-2xl font-bold text-gray-900 dark:text-gray-100">{brl(requestCost)}</div>
+              <div className="text-xs text-gray-500 dark:text-gray-500">Soma dos custos registrados</div>
             </div>
           </div>
 
-          <div className="mt-6 rounded-2xl bg-white dark:bg-gray-800 p-6 shadow-[0_4px_20px_rgba(0,0,0,0.08)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)]">
-            <div className="flex items-center justify-between">
+          {/* Search Bar - Fixed margin to avoid overlapping */}
+          <div className="flex items-center gap-4 mb-8">
+            <div className="relative flex-1">
+              <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+              <input
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Pesquisar tarefas..."
+                className="w-full pl-9 pr-4 py-2.5 border border-gray-200 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              />
+            </div>
+            <button className="p-2.5 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors shadow-sm">
+              <MagnifyingGlass size={18} />
+            </button>
+            <button onClick={() => setShowForm(true)} className="p-2.5 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors shadow-sm">
+              <PlusCircle size={18} />
+            </button>
+          </div>
+
+          <div className="rounded-2xl bg-white dark:bg-gray-800 p-6 shadow-[0_4px_20px_rgba(0,0,0,0.08)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)]">
+            <div className="flex items-center justify-between mb-4">
               <div>
                 <div className="text-lg font-semibold text-gray-900 dark:text-gray-100">Serviços solicitados</div>
-                <div className="text-sm text-gray-600 dark:text-gray-400">Jobs do YouTube do usuário.</div>
+                <div className="text-sm text-gray-600 dark:text-gray-400">Tarefas do YouTube do usuário.</div>
               </div>
             </div>
+            
             {jobsError && (
-              <div className="mt-4 rounded-lg border-0 bg-red-50 dark:bg-red-900/20 p-3 text-sm text-red-700 dark:text-red-400 shadow-sm">{jobsError}</div>
+              <div className="mt-4 rounded-lg border-0 bg-red-50 dark:bg-red-900/20 p-3 text-sm text-red-700 dark:text-red-400 shadow-sm mb-4">{jobsError}</div>
             )}
-            <div className="mt-4 overflow-x-auto -mx-6 px-6">
+            
+            <div className="overflow-x-auto -mx-6 px-6">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-gray-200 dark:border-gray-700">
                     <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">Título</th>
                     <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">URL</th>
-                    <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">Type</th>
+                    <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">Tipo</th>
                     <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">Status</th>
-                    <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">Created at</th>
+                    <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">Criado em</th>
                     <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">Ações</th>
                   </tr>
                 </thead>
@@ -213,25 +220,39 @@ export default function YoutubePage() {
                     <tr><td className="py-3 px-4 text-gray-600 dark:text-gray-400" colSpan={6}>Carregando...</td></tr>
                   )}
                   {!jobsLoading && filteredJobs.length === 0 && (
-                    <tr><td className="py-3 px-4 text-gray-600 dark:text-gray-400" colSpan={6}>Nenhum job encontrado.</td></tr>
+                    <tr><td className="py-3 px-4 text-gray-600 dark:text-gray-400" colSpan={6}>Nenhuma tarefa encontrada.</td></tr>
                   )}
                   {!jobsLoading && pageItems.map((j) => {
                     const url = j.payload?.startUrls?.[0]?.url ? String(j.payload.startUrls[0].url) : "";
                     return (
                       <tr key={j.id} className="border-b border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
-                        <td className="py-3 px-4 text-gray-900 dark:text-gray-100">{j.title ? String(j.title) : "—"}</td>
+                        <td className="py-3 px-4 text-gray-900 dark:text-gray-100 font-medium">{j.title ? String(j.title) : "—"}</td>
                         <td className="py-3 px-4">
-                          {url ? <a href={url} target="_blank" rel="noreferrer" className="text-gray-900 dark:text-gray-100 font-medium hover:underline">{url}</a> : <span className="text-gray-700 dark:text-gray-400">—</span>}
+                          {url ? <a href={url} target="_blank" rel="noreferrer" className="text-blue-600 dark:text-blue-400 font-medium hover:underline line-clamp-1 max-w-xs">{url}</a> : <span className="text-gray-700 dark:text-gray-400">—</span>}
                         </td>
-                        <td className="py-3 px-4 text-zinc-700">{j.type}</td>
-                        <td className="py-3 px-4"><span className="inline-flex px-3 py-1 bg-blue-50 text-blue-700 text-xs font-semibold rounded-full">{j.status}</span></td>
-                        <td className="py-3 px-4 text-zinc-700">{j.createdAt ? new Date(j.createdAt).toLocaleString() : ""}</td>
+                        <td className="py-3 px-4 text-gray-700 dark:text-gray-300">{j.type}</td>
+                        <td className="py-3 px-4">
+                          <span className={`inline-flex px-3 py-1 text-xs font-semibold rounded-full uppercase ${
+                            j.status === 'SUCCEEDED' || j.status === 'DONE' ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400' : 
+                            j.status === 'FAILED' ? 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400' : 
+                            'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400'
+                          }`}>
+                            {j.status}
+                          </span>
+                        </td>
+                        <td className="py-3 px-4 text-gray-700 dark:text-gray-300">{formatDate(j.createdAt)}</td>
                         <td className="py-3 px-4 text-right">
-                          {j.status === "SUCCEEDED" && (
-                            <Link href={`/youtube/${j.id}`} className="inline-flex items-center justify-center p-2 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors" title="View Details">
-                              <Eye size={20} />
-                            </Link>
-                          )}
+                          <Link 
+                            href={`/youtube/${j.id}`} 
+                            className={`inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors shadow-sm ${
+                              j.status === "SUCCEEDED"
+                                ? "bg-blue-600 text-white hover:bg-blue-700"
+                                : "bg-gray-100 dark:bg-gray-700 text-gray-400 dark:text-gray-500 cursor-not-allowed pointer-events-none"
+                            }`}
+                          >
+                            <Eye size={14} />
+                            Ver mais
+                          </Link>
                         </td>
                       </tr>
                     );
@@ -239,194 +260,193 @@ export default function YoutubePage() {
                 </tbody>
               </table>
             </div>
-            <div className="mt-4 flex items-center justify-between">
-              <div className="text-sm text-zinc-600">Page {page} of {totalPages}</div>
+            
+            <div className="mt-6 flex items-center justify-between">
+              <div className="text-sm text-gray-600 dark:text-gray-400">Página {page} de {totalPages}</div>
               <div className="flex items-center gap-2">
-                <button onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page <= 1} className="px-3 py-1 rounded-md border text-sm disabled:opacity-50">Prev</button>
-                <button onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={page >= totalPages} className="px-3 py-1 rounded-md border text-sm disabled:opacity-50">Next</button>
+                <button onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page <= 1} className="px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-50 transition-colors">Anterior</button>
+                <button onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={page >= totalPages} className="px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-50 transition-colors">Próxima</button>
               </div>
             </div>
-          </div>
-
-          {showForm && (
-      <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-        <div className="w-full max-w-4xl rounded-2xl bg-white p-6 shadow-lg overflow-y-auto max-h-[85vh]">
-          <div className="flex items-center justify-between">
-            <div>
-              <div className="text-xl font-semibold text-zinc-900">YouTube Channel Scraper</div>
-              <div className="text-sm text-zinc-600">Preencha os campos para montar o payload</div>
-            </div>
-            <button onClick={() => setShowForm(false)} className="rounded-md border px-3 py-1 text-sm">Fechar</button>
-          </div>
-          <div className="mt-6 space-y-6">
-            <div>
-              <label className="text-xs font-medium text-zinc-700">Título da busca</label>
-              <input
-                value={jobTitle}
-                onChange={(e) => { setJobTitle(e.target.value); if (jobError) setJobError(""); }}
-                placeholder="Ex.: Canal XPTO"
-                className="mt-1 w-full rounded-md border px-3 py-2 bg-white text-zinc-900"
-              />
-              <p className="mt-1 text-xs text-zinc-500">Dê um nome para sua busca</p>
-              {jobError && <p className="mt-1 text-xs text-red-600">{jobError}</p>}
-            </div>
-            <div>
-              <label className="text-xs font-medium text-zinc-700">YouTube Channel URL</label>
-              <input
-                value={payload.startUrls[0]?.url || ""}
-                onChange={(e) => setPayload((p) => ({ ...p, startUrls: [{ url: e.target.value }]}))}
-                placeholder="https://www.youtube.com/@renatocariani"
-                className="mt-1 w-full rounded-md border px-3 py-2 bg-white text-zinc-900"
-              />
-            </div>
-            <div>
-              <div className="text-xs font-medium text-zinc-700 mb-2">Termos de busca</div>
-              <div className="space-y-2">
-                {payload.searchTerms.map((t, idx) => (
-                  <div key={idx} className="flex items-center gap-2">
-                    <input
-                      value={t}
-                      onChange={(e) => setPayload((p) => {
-                        const next = [...p.searchTerms];
-                        next[idx] = e.target.value;
-                        return { ...p, searchTerms: next };
-                      })}
-                      placeholder={`Termo ${idx + 1}`}
-                      className="flex-1 rounded-md border px-3 py-2 bg-white text-zinc-900"
-                    />
-                    <button
-                      onClick={() => setPayload((p) => ({ ...p, searchTerms: p.searchTerms.filter((_, i) => i !== idx) }))}
-                      className="rounded-md border px-3 py-2 text-sm"
-                    >Remover</button>
-                  </div>
-                ))}
-              </div>
-              <button
-                onClick={() => setPayload((p) => ({ ...p, searchTerms: [...p.searchTerms, ""] }))}
-                className="mt-2 rounded-md border px-3 py-2 text-sm"
-              >Adicionar termo</button>
-            </div>
-            <div className="grid grid-cols-3 gap-4">
-              <div>
-                <label className="text-xs font-medium text-zinc-700">maxResults</label>
-                <input type="number" min={0} value={payload.maxResults}
-                  onChange={(e) => setPayload((p) => ({ ...p, maxResults: Number(e.target.value) }))}
-                  className="mt-1 w-full rounded-md border px-3 py-2 bg-white text-zinc-900" />
-              </div>
-              <div>
-                <label className="text-xs font-medium text-zinc-700">maxResultStreams</label>
-                <input type="number" min={0} value={payload.maxResultStreams}
-                  onChange={(e) => setPayload((p) => ({ ...p, maxResultStreams: Number(e.target.value) }))}
-                  className="mt-1 w-full rounded-md border px-3 py-2 bg-white text-zinc-900" />
-              </div>
-              <div>
-                <label className="text-xs font-medium text-zinc-700">maxResultsShorts</label>
-                <input type="number" min={0} value={payload.maxResultsShorts}
-                  onChange={(e) => setPayload((p) => ({ ...p, maxResultsShorts: Number(e.target.value) }))}
-                  className="mt-1 w-full rounded-md border px-3 py-2 bg-white text-zinc-900" />
-              </div>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div>
-                <label className="text-xs font-medium text-zinc-700">Ordenar por</label>
-                <select
-                  value={payload.orderBy}
-                  onChange={(e) => setPayload((p) => ({ ...p, orderBy: e.target.value }))}
-                  className="mt-1 w-full rounded-md border px-3 py-2 bg-white text-zinc-900"
-                >
-                  <option value="relevance">Relevância</option>
-                  <option value="viewCount">Visualizações</option>
-                  <option value="date">Data</option>
-                  <option value="rating">Avaliação</option>
-                </select>
-              </div>
-              <div>
-                <label className="text-xs font-medium text-zinc-700">Publicado após</label>
-                <input
-                  type="date"
-                  value={payload.publishedAfter ? payload.publishedAfter.slice(0,10) : ""}
-                  onChange={(e) => setPayload((p) => ({ ...p, publishedAfter: e.target.value ? new Date(e.target.value).toISOString() : "" }))}
-                  className="mt-1 w-full rounded-md border px-3 py-2 bg-white text-zinc-900"
-                />
-              </div>
-              <div>
-                <label className="text-xs font-medium text-zinc-700">Tipo de vídeo</label>
-                <select
-                  value={payload.videoType}
-                  onChange={(e) => setPayload((p) => ({ ...p, videoType: e.target.value }))}
-                  className="mt-1 w-full rounded-md border px-3 py-2 bg-white text-zinc-900"
-                >
-                  <option value="video">Video</option>
-                  <option value="movie">Film</option>
-                </select>
-              </div>
-              
-            </div>
-            <div>
-              <div className="text-xs font-medium text-zinc-700 mb-2">Opções</div>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                {[
-                  ["downloadSubtitles","Download Subtitles"],
-                  ["hasCC","Has CC"],
-                  ["hasLocation","Has Location"],
-                  ["hasSubtitles","Has Subtitles"],
-                  ["is360","360"],
-                  ["is3D","3D"],
-                  ["is4K","4K"],
-                  ["isBought","Bought"],
-                  ["isHD","HD"],
-                  ["isHDR","HDR"],
-                  ["isLive","Live"],
-                  ["isVR180","VR180"],
-                  ["preferAutoGeneratedSubtitles","Prefer Auto Subtitles"],
-                  ["saveSubsToKVS","Save Subs To KVS"],
-                ].map(([key,label]) => (
-                  <label key={key} className="inline-flex items-center gap-2 text-sm">
-                    <input
-                      type="checkbox"
-                      checked={(payload as any)[key]}
-                      onChange={(e) => setPayload((p) => ({ ...p, [key]: e.target.checked }))}
-                    />
-                    <span>{label}</span>
-                  </label>
-                ))}
-              </div>
-            </div>
-            <div className="flex items-center justify-between">
-              <div className="text-xs text-zinc-600">Preview:</div>
-              <button
-                disabled={submitting || !jobTitle || !payload.startUrls[0]?.url}
-                className="rounded-md border px-4 py-2 text-sm bg-blue-600 text-white disabled:opacity-50"
-                onClick={async () => {
-                  if (!jobTitle) { setJobError("Título é obrigatório"); return; }
-                  if (!payload.startUrls[0]?.url) { setJobError("URL do canal é obrigatória"); return; }
-                  setSubmitting(true);
-                  setSubmitResult(null);
-                  try {
-                    const auth = (typeof window !== "undefined" && localStorage.getItem("auth")) ? JSON.parse(String(localStorage.getItem("auth"))) : { state: {} };
-                    const at = auth.state?.access_token ?? "";
-                    const tenantId = auth.state?.tenant_id ?? "";
-                    const uid = auth.state?.user_id ?? "";
-                    const rand = Math.random().toString(36).slice(2);
-                    const jobId = `${Date.now().toString(36)}_${rand}`;
-                    const request = { jobId, jobTitle, tenantId, userId: uid, type: "CHANNEL", payload };
-                    const { createYouTubeChannelJob } = await import("@/actions/scrapers/youtube");
-                    const res = await createYouTubeChannelJob(at, request as any);
-                    setSubmitResult(`Job ${res.id} criado com status ${res.status}`);
-                  } catch (err: any) {
-                    setJobError(String(err?.message ?? err));
-                  } finally { setSubmitting(false); }
-                }}
-              >{submitting ? "Enviando..." : "Analyze Channel"}</button>
-            </div>
-            {isDev && <pre className="mt-2 max-h-48 overflow-auto rounded-md bg-zinc-50 p-3 text-xs">{JSON.stringify(payload, null, 2)}</pre>}
-            {submitResult && <div className="mt-2 rounded-md border border-green-300 bg-green-50 p-3 text-sm text-green-700">{submitResult}</div>}
           </div>
         </div>
+
+        {showForm && (
+          <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex items-center justify-center p-4 transition-all animate-in fade-in duration-300">
+            <div className="w-full max-w-4xl rounded-2xl bg-white dark:bg-gray-800 p-6 shadow-2xl overflow-y-auto max-h-[85vh] border border-gray-200 dark:border-gray-700">
+              <div className="flex items-center justify-between mb-8">
+                <div>
+                  <div className="text-xl font-bold text-gray-900 dark:text-gray-100">Nova Tarefa YouTube</div>
+                  <div className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mt-1">Configuração do Scraper</div>
+                </div>
+                <button onClick={() => setShowForm(false)} className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors text-gray-500 dark:text-gray-400">
+                  <X size={20} weight="bold" />
+                </button>
+              </div>
+              
+              <div className="space-y-6">
+                <div>
+                  <label className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-2 block">Título da busca</label>
+                  <input
+                    value={jobTitle}
+                    onChange={(e) => { setJobTitle(e.target.value); if (jobError) setJobError(""); }}
+                    placeholder="Ex.: Canal XPTO"
+                    className="w-full rounded-xl ring-1 ring-inset ring-gray-300 dark:ring-gray-700 border-0 px-4 py-2.5 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 outline-none transition-all shadow-sm"
+                  />
+                  <p className="mt-1.5 text-xs text-gray-500 dark:text-gray-400">Dê um nome para facilitar a identificação posterior</p>
+                  {jobError && <p className="mt-1 text-xs text-red-600">{jobError}</p>}
+                </div>
+                
+                <div>
+                  <label className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-2 block">YouTube Channel URL</label>
+                  <input
+                    value={payload.startUrls[0]?.url || ""}
+                    onChange={(e) => setPayload((p) => ({ ...p, startUrls: [{ url: e.target.value }]}))}
+                    placeholder="https://www.youtube.com/@nome_do_canal"
+                    className="w-full rounded-xl ring-1 ring-inset ring-gray-300 dark:ring-gray-700 border-0 px-4 py-2.5 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 outline-none transition-all shadow-sm"
+                  />
+                </div>
+                
+                <div>
+                  <div className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-3">Termos de busca</div>
+                  <div className="space-y-3">
+                    {payload.searchTerms.map((t, idx) => (
+                      <div key={idx} className="flex items-center gap-2">
+                        <input
+                          value={t}
+                          onChange={(e) => setPayload((p) => {
+                            const next = [...p.searchTerms];
+                            next[idx] = e.target.value;
+                            return { ...p, searchTerms: next };
+                          })}
+                          placeholder={`Termo ${idx + 1}`}
+                          className="flex-1 rounded-xl ring-1 ring-inset ring-gray-300 dark:ring-gray-700 border-0 px-4 py-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 outline-none transition-all"
+                        />
+                        <button
+                          onClick={() => setPayload((p) => ({ ...p, searchTerms: p.searchTerms.filter((_, i) => i !== idx) }))}
+                          className="p-2 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
+                          disabled={payload.searchTerms.length === 1}
+                        >
+                          <Trash size={18} />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                  <button
+                    onClick={() => setPayload((p) => ({ ...p, searchTerms: [...p.searchTerms, ""] }))}
+                    className="mt-3 text-sm font-semibold text-blue-600 dark:text-blue-400 hover:underline"
+                  >
+                    + Adicionar outro termo
+                  </button>
+                </div>
+                
+                <div className="grid grid-cols-3 gap-4">
+                  <div>
+                    <label className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-2 block text-center">maxResults</label>
+                    <input type="number" min={0} value={payload.maxResults}
+                      onChange={(e) => setPayload((p) => ({ ...p, maxResults: Number(e.target.value) }))}
+                      className="w-full text-center rounded-xl ring-1 ring-inset ring-gray-300 dark:ring-gray-700 border-0 px-3 py-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 outline-none focus:ring-2 focus:ring-blue-500 transition-all shadow-sm" />
+                  </div>
+                  <div>
+                    <label className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-2 block text-center">maxStreams</label>
+                    <input type="number" min={0} value={payload.maxResultStreams}
+                      onChange={(e) => setPayload((p) => ({ ...p, maxResultStreams: Number(e.target.value) }))}
+                      className="w-full text-center rounded-xl ring-1 ring-inset ring-gray-300 dark:ring-gray-700 border-0 px-3 py-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 outline-none focus:ring-2 focus:ring-blue-500 transition-all shadow-sm" />
+                  </div>
+                  <div>
+                    <label className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-2 block text-center">maxShorts</label>
+                    <input type="number" min={0} value={payload.maxResultsShorts}
+                      onChange={(e) => setPayload((p) => ({ ...p, maxResultsShorts: Number(e.target.value) }))}
+                      className="w-full text-center rounded-xl ring-1 ring-inset ring-gray-300 dark:ring-gray-700 border-0 px-3 py-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 outline-none focus:ring-2 focus:ring-blue-500 transition-all shadow-sm" />
+                  </div>
+                </div>
+                
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div>
+                    <label className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-2 block">Ordenar por</label>
+                    <select
+                      value={payload.orderBy}
+                      onChange={(e) => setPayload((p) => ({ ...p, orderBy: e.target.value }))}
+                      className="w-full rounded-xl ring-1 ring-inset ring-gray-300 dark:ring-gray-700 border-0 px-3 py-2.5 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 outline-none focus:ring-2 focus:ring-blue-500 transition-all shadow-sm"
+                    >
+                      <option value="relevance">Relevância</option>
+                      <option value="viewCount">Visualizações</option>
+                      <option value="date">Data</option>
+                      <option value="rating">Avaliação</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-2 block">Publicado após</label>
+                    <input
+                      type="date"
+                      value={payload.publishedAfter ? payload.publishedAfter.slice(0,10) : ""}
+                      onChange={(e) => setPayload((p) => ({ ...p, publishedAfter: e.target.value ? new Date(e.target.value).toISOString() : "" }))}
+                      className="w-full rounded-xl ring-1 ring-inset ring-gray-300 dark:ring-gray-700 border-0 px-3 py-2.5 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 outline-none focus:ring-2 focus:ring-blue-500 transition-all shadow-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-2 block">Tipo de vídeo</label>
+                    <select
+                      value={payload.videoType}
+                      onChange={(e) => setPayload((p) => ({ ...p, videoType: e.target.value }))}
+                      className="w-full rounded-xl ring-1 ring-inset ring-gray-300 dark:ring-gray-700 border-0 px-3 py-2.5 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 outline-none focus:ring-2 focus:ring-blue-500 transition-all shadow-sm"
+                    >
+                      <option value="video">Vídeo</option>
+                      <option value="movie">Filme</option>
+                    </select>
+                  </div>
+                </div>
+                
+                <div className="pt-6 border-t border-gray-100 dark:border-gray-700 mt-8">
+                  <div className="flex items-center justify-end gap-3">
+                    <button
+                      onClick={() => setShowForm(false)}
+                      className="px-6 py-2.5 text-sm font-semibold text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-xl transition-all"
+                    >
+                      Cancelar
+                    </button>
+                    <button
+                      disabled={submitting || !jobTitle || !payload.startUrls[0]?.url}
+                      className="px-8 py-2.5 bg-blue-600 text-white text-sm font-bold rounded-xl hover:bg-blue-700 disabled:opacity-50 transition-all shadow-lg shadow-blue-500/20"
+                      onClick={async () => {
+                        if (!jobTitle) { setJobError("Título é obrigatório"); return; }
+                        if (!payload.startUrls[0]?.url) { setJobError("URL do canal é obrigatória"); return; }
+                        setSubmitting(true);
+                        setSubmitResult(null);
+                        try {
+                          const auth = (typeof window !== "undefined" && localStorage.getItem("auth")) ? JSON.parse(String(localStorage.getItem("auth"))) : { state: {} };
+                          const at = auth.state?.access_token ?? "";
+                          const tenantId = auth.state?.tenant_id ?? "";
+                          const uid = auth.state?.user_id ?? "";
+                          const rand = Math.random().toString(36).slice(2);
+                          const jobId = `${Date.now().toString(36)}_${rand}`;
+                          const request = { jobId, jobTitle, tenantId, userId: uid, type: "CHANNEL", payload };
+                          const { createYouTubeChannelJob } = await import("@/actions/scrapers/youtube");
+                          const res = await createYouTubeChannelJob(at, request as any);
+                          setSubmitResult(`Tarefa ${res.id} criada com status ${res.status}`);
+                          setShowForm(false);
+                          setJobTitle("");
+                        } catch (err: any) {
+                          setJobError(String(err?.message ?? err));
+                        } finally { setSubmitting(false); }
+                      }}
+                    >
+                      {submitting ? "Enviando..." : "Criar Tarefa"}
+                    </button>
+                  </div>
+                </div>
+                
+                {submitResult && (
+                  <div className="mt-4 p-3 bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 rounded-lg border border-green-200 dark:border-green-800 text-sm">
+                    {submitResult}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+        <LoadingOverlay isOpen={submitting} />
       </div>
-    )}
-    </div>
-    </div>
     </div>
   );
 }
