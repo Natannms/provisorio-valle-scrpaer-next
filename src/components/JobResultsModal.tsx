@@ -1,10 +1,11 @@
 "use client";
-import { X, Eye, Heart, Star, Phone, Globe, MapPin, Clock, Play, User, Link, CheckCircle, Image, Lock, ChartLineUp, Robot, ChatCircle, ArrowBendUpLeft } from "@phosphor-icons/react";
+import { X, Eye, Heart, Star, Phone, Globe, MapPin, Clock, Play, User, Link, CheckCircle, Image, Lock, ChartLineUp, Robot, ChatCircle, ArrowBendUpLeft, Cpu } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 import { getMarketSearch, getProductHistory } from "@/actions/market/analytics";
 import MarketMetrics from "./market/MarketMetrics";
 import dynamic from "next/dynamic";
 import AiAnalysisModal from "./AiAnalysisModal";
+import DeepSearchModal from "./DeepSearchModal";
 import { collection, query, where, onSnapshot } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 
@@ -67,6 +68,10 @@ export default function JobResultsModal({
   const [analyzing, setAnalyzing] = useState(false);
   const [analysisContent, setAnalysisContent] = useState<string | null>(null);
   const [showAnalysisModal, setShowAnalysisModal] = useState(false);
+
+  // DeepSearch state
+  const [isDeepSearchOpen, setIsDeepSearchOpen] = useState(false);
+  const [deepSearchData, setDeepSearchData] = useState({ companyName: "", website: "", sector: "" });
 
   // Market/Shopping hooks - MUST be before early return
   const [marketMetrics, setMarketMetrics] = useState<any>(null);
@@ -752,14 +757,31 @@ export default function JobResultsModal({
                   )}
 
                   {item.url && (
-                    <a
-                      href={item.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mt-4 block w-full py-2 px-4 bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 text-white text-center text-sm font-medium rounded-lg transition-colors"
-                    >
-                      Ver no Google Maps
-                    </a>
+                    <div className="mt-4 flex gap-2">
+                      <button
+                        onClick={() => {
+                          setDeepSearchData({
+                            companyName: item.title || "",
+                            website: item.website || "",
+                            sector: item.categoryName || ""
+                          });
+                          setIsDeepSearchOpen(true);
+                        }}
+                        className="flex-1 py-2 px-4 bg-slate-900 hover:bg-slate-800 text-blue-400 border border-slate-700 hover:border-blue-500/50 text-center text-sm font-bold rounded-lg transition-all flex items-center justify-center gap-2"
+                      >
+                        <Cpu size={16} weight="fill" />
+                        Sonar
+                      </button>
+                      <a
+                        href={item.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex-shrink-0 p-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors"
+                        title="Ver no Google Maps"
+                      >
+                        <Globe size={18} />
+                      </a>
+                    </div>
                   )}
                 </div>
               ))}
@@ -913,6 +935,11 @@ export default function JobResultsModal({
         content={analysisContent || ""}
         jobTitle={jobTitle}
         analysisType={isInstagramComments ? "COMMENTS_SENTIMENT" : "PROFILE_SWOT"}
+      />
+      <DeepSearchModal
+        isOpen={isDeepSearchOpen}
+        onClose={() => setIsDeepSearchOpen(false)}
+        initialData={deepSearchData}
       />
     </div>
   );
