@@ -53,12 +53,8 @@ export class GoogleMapsScraperService {
       // 2.1 Enrich with AI NPS (Auto)
       const enrichedItems = await this.aiService.enrichResultsWithNps(apifyResult.items);
 
-      // 2.2 Calculate pricing info from Apify real usage
-      const pricingInfo = apifyResult.usage?.computeUnits ? {
-        computeUnits: apifyResult.usage.computeUnits,
-        requestCost: apifyResult.usage.computeUnits, // Custo real em compute units
-        createdAt: Date.now()
-      } : undefined;
+      // 2.2 Get pricing info directly from Apify result
+      const pricingInfo = apifyResult.pricingInfo;
 
       // 3. Save Result
       await this.resultsRepo.save({

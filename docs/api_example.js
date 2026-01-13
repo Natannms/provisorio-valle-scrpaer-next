@@ -36,7 +36,7 @@ const  StartScraper = async ()=>{
     try {
 
         console.log("INICIANDO")
-        const {defaultDatasetId} = await client.actor('h7sDV53CddomktSi5').call(input);
+        const {defaultDatasetId, pricingInfo} = await client.actor('h7sDV53CddomktSi5').call(input);
         console.log("Preparando items")
         const { items } = await client.dataset(defaultDatasetId).listItems();
         
@@ -47,6 +47,20 @@ const  StartScraper = async ()=>{
         console.error("ERROR: ", error)
     }
 }
+async function getRunCost(runId) {
+    // Busca o objeto completo da run
+    const run = await client.run(runId).get();
 
+    if (!run) {
+        throw new Error('Run não encontrada');
+    }
+
+    // Campos de custo/uso (dependem de estar autenticado com token)
+    console.log('Status:', run.status);
+    console.log('Custo total em USD:', run.usageTotalUsd);
+    console.log('Detalhes de uso:', run.usage); // se disponível
+
+    return run;
+}
 StartScraper();
 

@@ -1,16 +1,37 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 
 interface LoadingOverlayProps {
   isOpen: boolean;
   message?: string;
 }
 
+const LOADING_MESSAGES = [
+  "Realizando busca...",
+  "Isso pode demorar alguns minutos...",
+  "Busca com alto volume, aguarde..."
+];
+
 const LoadingOverlay: React.FC<LoadingOverlayProps> = ({
   isOpen,
   message = "Criando sua tarefa...",
 }) => {
+  const [currentMessageIndex, setCurrentMessageIndex] = useState(0);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    
+    // Reset to first message when opened
+    setCurrentMessageIndex(0);
+
+    const interval = setInterval(() => {
+      setCurrentMessageIndex((prev) => (prev + 1) % LOADING_MESSAGES.length);
+    }, 3000); // Rotate every 3 seconds
+
+    return () => clearInterval(interval);
+  }, [isOpen]);
+
   if (!isOpen) return null;
 
   return (
@@ -30,6 +51,16 @@ const LoadingOverlay: React.FC<LoadingOverlayProps> = ({
             />
             Seu navegador não suporta vídeos.
           </video>
+        </div>
+        
+        {/* Rotating Message */}
+        <div className="flex flex-col items-center gap-2">
+          <p className="text-lg md:text-xl font-medium text-white/90 text-center animate-pulse">
+            {LOADING_MESSAGES[currentMessageIndex]}
+          </p>
+          {message && message !== "Criando sua tarefa..." && (
+             <p className="text-sm text-white/60 text-center">{message}</p>
+          )}
         </div>
       </div>
     </div>

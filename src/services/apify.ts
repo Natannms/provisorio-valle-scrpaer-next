@@ -1,4 +1,4 @@
-import { ApifyClient } from "apify-client";
+import { ApifyClient, WebhookEventType } from "apify-client";
 import fs from "fs";
 import path from "path";
 
@@ -8,6 +8,8 @@ export type ApifyRunResult = {
   status: string;
   items: any[];
   usage?: any; // Apify ActorRunUsage type
+  usageTotalUsd?: number;
+  pricingInfo?: any; // Apify ActorRunPricingInfo type
 };
 
 export interface IApifyService {
@@ -41,16 +43,49 @@ export class ApifyService implements IApifyService {
     }
     this.client = new ApifyClient({ token: t });
   }
+  async registerWebHook(actorId: string){
+    const baseUrl = process.env.WEBHOOK_APP_URL || "http://localhost:3000";
+    const webhookUrl = `${baseUrl}/api/webhooks/apify`;
+    const webhooks = !baseUrl.includes("localhost") ? [
+        {
+            eventTypes: ["ACTOR.RUN.SUCCEEDED", "ACTOR.RUN.FAILED"] as WebhookEventType[],
+            requestUrl: webhookUrl,
+        }
+    ] : undefined;
+
+    console.log(`[Apify] Starting actor ${actorId}...`);
+    if (webhooks) {
+        console.log(`[Apify] Registered ad-hoc webhook: ${webhookUrl}`);
+    } else {
+        console.log(`[Apify] Skipping webhook registration (localhost detected). Use a tunnel (ngrok) and set WEBHOOK_APP_URL for webhooks to work.`);
+    }
+
+    return webhooks;
+  }
 
   async runActor(actorId: string, input: Record<string, any>): Promise<ApifyRunResult> {
     if (!this.client.token) {
       throw new Error("APIFY_TOKEN is missing. Cannot run actor.");
     }
 
-    console.log(`[Apify] Starting actor ${actorId}...`);
+    const webhooks = await this.registerWebHook(actorId);
+    if (!webhooks) {
+      throw new Error("Webhook registration failed.");
+    }
+
     try {
-      const run = await this.client.actor(actorId).call(input);
+      const run = await this.client.actor(actorId).call(input, { webhooks });
       console.log(`[Apify] Run finished. ID: ${run.id}, Status: ${run.status}`);
+
+      const runWithPricing = run as any;
+      
+      // Conditional Debug Logging for Development
+      if (process.env.NEXT_PUBLIC_AMBIENT?.includes("dev") && process.env.NEXT_PUBLIC_DEBUG_MODE?.includes("dev") && runWithPricing.pricingInfo) {
+        console.log("---------------------------------------------------");
+        console.log("[Apify - DEV DEBUG] Pricing Info (Initial):");
+        console.log(JSON.stringify(runWithPricing.pricingInfo, null, 2));
+        console.log("---------------------------------------------------");
+      }
 
       const { items } = await this.client.dataset(run.defaultDatasetId).listItems();
       console.log(`[Apify] Fetched ${items.length} items from dataset ${run.defaultDatasetId}`);
@@ -61,6 +96,9 @@ export class ApifyService implements IApifyService {
         status: run.status,
         items,
         usage: run.usage,
+        // We return 0 here as the definitive cost will be handled by the webhook
+        usageTotalUsd: 0, 
+        pricingInfo: runWithPricing.pricingInfo, 
       };
     } catch (error) {
       console.error("[Apify] Error running actor:", error);

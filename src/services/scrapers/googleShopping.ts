@@ -68,12 +68,8 @@ export class GoogleShoppingScraperService {
         apifyResult.items
       );
 
-      // 3.1 Calculate pricing info from Apify real usage
-      const pricingInfo = apifyResult.usage?.computeUnits ? {
-        computeUnits: apifyResult.usage.computeUnits,
-        requestCost: apifyResult.usage.computeUnits, // Custo real em compute units
-        createdAt: Date.now()
-      } : undefined;
+      // 3.1 Get pricing info directly from Apify result
+      const pricingInfo = apifyResult.pricingInfo;
 
       // 4. Save Raw Result
       await this.resultsRepo.save({

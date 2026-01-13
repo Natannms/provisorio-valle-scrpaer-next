@@ -1,0 +1,113 @@
+[
+  {
+    "youtube": {
+      "pricingModel": "PAY_PER_EVENT",
+      "createdAt": "2025-11-07T11:26:22.073Z",
+      "startedAt": "2025-11-07T11:26:22.073Z",
+      "apifyMarginPercentage": 0.2,
+      "isPriceChangeNotificationSuppressed": true,
+      "reasonForChange": "Migration from Pay Per Result to Pay Per Event with apify-default-dataset-item event",
+      "forceContainsSignificantPriceChange": false,
+      "pricingPerEvent": {
+        "actorChargeEvents": {
+          "apify-default-dataset-item": {
+            "eventTitle": "video",
+            "eventDescription": "Single video in the default dataset.",
+            "eventPriceUsd": 0.005
+          }
+        }
+      }
+    },
+    "instagram":{
+        "minimalMaxTotalChargeUsd": 0.0027,
+        "pricingModel": "PAY_PER_EVENT",
+        "isPriceChangeNotificationSuppressed": true,
+        "createdAt": "2025-12-12T16:10:43.534Z",
+        "startedAt": "2025-12-12T16:10:43.534Z",
+        "apifyMarginPercentage": 0.2,
+        "pricingPerEvent": {
+            "actorChargeEvents": {
+                "result": {
+                    "eventTitle": "Result",
+                    "eventDescription": "Each result written to the dataset",
+                    "isOneTimeEvent": false,
+                    "eventPriceUsd": 0.0027
+                }
+            }
+        }
+},
+"google_maps":{
+      "minimalMaxTotalChargeUsd": 0.5,
+      "pricingModel": "PAY_PER_EVENT",
+      "isPriceChangeNotificationSuppressed": true,
+      "createdAt": "2025-12-09T16:42:47.973Z",
+      "startedAt": "2025-12-09T16:42:47.973Z",
+      "apifyMarginPercentage": 0.2,
+      "pricingPerEvent": {
+        "actorChargeEvents": {
+          "actor-start": {
+            "eventTitle": "Actor start",
+        "eventDescription": "Flat fee for starting an Actor run. <a href=\"https://help.apify.com/en/articles/10774732-google-maps-scraper-is-going-to-pay-per-event-pricing\">More details</a>",
+        "isOneTimeEvent": true,
+        "eventPriceUsd": 0.007
+      },
+      "place-scraped": {
+        "eventTitle": "Place scraped",
+        "eventDescription": "Cost per place successfully scraped from Google Maps. <a href=\"https://help.apify.com/en/articles/10774732-google-maps-scraper-is-going-to-pay-per-event-pricing\">More deta
+ils</a>",
+        "isOneTimeEvent": false,
+        "eventPriceUsd": 0.004
+      },
+      "filter-applied": {
+        "eventTitle": "Add-on: Filter applied",
+        "eventDescription": "Extra cost per place for each filter applied (e.g. category, title match, minimum stars, website availability, or skipping closed places). Final price = places scraped * fil
+ter price * number of filters. <a href=\"https://help.apify.com/en/articles/10774732-google-maps-scraper-is-going-to-pay-per-event-pricing\">More details</a>",
+        "isOneTimeEvent": false,
+        "eventPriceUsd": 0.001
+      },
+      "place-details-scraped": {
+        "eventTitle": "Add-on: Additional place details scraped",
+        "eventDescription": "Flat cost per place to retrieve additional place details (e.g. table reservation data, web results, or max questions). The price remains the same no matter how many details 
+you select. <a href=\"https://help.apify.com/en/articles/10774732-google-maps-scraper-is-going-to-pay-per-event-pricing\">More details</a>",
+        "isOneTimeEvent": false,
+        "eventPriceUsd": 0.002
+      },
+      "contact-details-scraped": {
+        "eventTitle": "Add-on: Company contacts enrichment",
+        "eventDescription": "Extra cost per place for finding the associated web page and extracting contact information (e.g. social media accounts or company email). <a href=\"https://help.apify.com/e
+n/articles/10774732-google-maps-scraper-is-going-to-pay-per-event-pricing\">More details</a>",
+        "isOneTimeEvent": false,
+        "eventPriceUsd": 0.002
+      },
+      "lead-scraped": {
+        "eventTitle": "Add-on: Business leads enrichment",
+        "eventDescription": "Cost per successfully extracted business lead. Get key prospect details: full name, work email, phone number, job title, and LinkedIn profile. Enable the 'scrape places with
+ website' filter to only show places that have an active website. <a href=\"https://help.apify.com/en/articles/10774732-google-maps-scraper-is-going-to-pay-per-event-pricing\">More details</a>",        
+        "isOneTimeEvent": false,
+        "eventPriceUsd": 0.1
+      },
+      "social-profile-scraped": {
+        "eventTitle": "Add-on: Social media profile enrichment",
+        "eventDescription": "Flat cost per 1,000 social media profiles enriched with detailed data (e.g., follower counts, profile name, description). This price applies to the total number of profiles 
+enriched, regardless of how many different platforms (Facebook, TikTok, etc.) you select.",
+        "isOneTimeEvent": false,
+        "eventPriceUsd": 0.1
+      },
+      "review-scraped": {
+        "eventTitle": "Add-on: Review scraped",
+        "eventDescription": "Extra cost per individual review scraped. <a href=\"https://help.apify.com/en/articles/10774732-google-maps-scraper-is-going-to-pay-per-event-pricing\">More details</a>",   
+        "isOneTimeEvent": false,
+        "eventPriceUsd": 0.0005
+      },
+      "image-scraped": {
+        "eventTitle": "Add-on: Image scraped",
+        "eventDescription": "Extra cost per image retrieved from a place, including author details. <a href=\"https://help.apify.com/en/articles/10774732-google-maps-scraper-is-going-to-pay-per-event-pr
+icing\">More details</a>",
+        "isOneTimeEvent": false,
+        "eventPriceUsd": 0.0005
+      }
+    }
+  }
+}
+  }
+]

@@ -40,7 +40,10 @@ export class YouTubeChannelScraperService implements IYouTubeChannelScraperServi
       // 2. Call Apify
       const apifyResult = await this.apifyService.runActor(this.ACTOR_ID, payload);
 
-      // 2.1 Inject Internal ID for each video to allow linking comments analysis later
+      // 2.1 Get pricing info directly from Apify result
+      const pricingInfo = apifyResult.pricingInfo;
+
+      // 2.2 Inject Internal ID for each video to allow linking comments analysis later
       const enrichedItems = apifyResult.items.map((item: any) => ({
         ...item,
         internalVideoId: uuidv4()
@@ -58,6 +61,7 @@ export class YouTubeChannelScraperService implements IYouTubeChannelScraperServi
         status: "SUCCEEDED",
         type: "YOUTUBE_CHANNEL",
         userId: userId,
+        ...(pricingInfo ? { pricingInfo } : {}),
       });
 
       // 4. Update Job Status (SUCCEEDED)

@@ -27,6 +27,9 @@ export class YouTubeCommentsScraperService implements IYouTubeCommentsScraperSer
       console.log(`[YouTubeComments] Running Apify for ${videoUrl} (Job: ${jobId}, Video: ${videoId})`);
       const apifyResult = await this.apifyService.runActor(this.ACTOR_ID, payload);
 
+      // 1.1 Get pricing info directly from Apify result
+      const pricingInfo = apifyResult.pricingInfo;
+
       // 2. Save Raw Result
       // We save it associated with the parent Job, but marked as specific video comments
       await this.resultsRepo.save({
@@ -44,6 +47,7 @@ export class YouTubeCommentsScraperService implements IYouTubeCommentsScraperSer
         status: "SUCCEEDED",
         type: "YOUTUBE_VIDEO_COMMENTS_RESULT",
         userId,
+        ...(pricingInfo ? { pricingInfo } : {}),
       });
 
       // 3. Generate Analysis (IA)
