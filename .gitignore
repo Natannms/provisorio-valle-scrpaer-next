@@ -47,3 +47,6 @@ __tests__/
 *.spec.ts
 *.test.tsx
 *.spec.tsx
+
+# credentials
+credentials.json
