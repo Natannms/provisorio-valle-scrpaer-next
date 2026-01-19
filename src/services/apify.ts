@@ -80,7 +80,7 @@ export class ApifyService implements IApifyService {
       const runWithPricing = run as any;
       
       // Conditional Debug Logging for Development
-      if (process.env.NEXT_PUBLIC_AMBIENT?.includes("dev") && process.env.NEXT_PUBLIC_DEBUG_MODE?.includes("dev") && runWithPricing.pricingInfo) {
+      if (process.env.AMBIENT?.toLowerCase().includes("dev") && runWithPricing.pricingInfo) {
         console.log("---------------------------------------------------");
         console.log("[Apify - DEV DEBUG] Pricing Info (Initial):");
         console.log(JSON.stringify(runWithPricing.pricingInfo, null, 2));

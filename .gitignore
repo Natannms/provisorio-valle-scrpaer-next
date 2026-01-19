@@ -40,3 +40,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# tests
+__tests__/
+*.test.ts
+*.spec.ts
+*.test.tsx
+*.spec.tsx

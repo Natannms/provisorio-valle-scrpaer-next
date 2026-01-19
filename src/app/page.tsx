@@ -54,11 +54,16 @@ export default function Home() {
             <Link href="mailto:hello@curely.ai" className="hover:text-purple-600 transition">Contact</Link>
           </nav>
 
-          {/* CTA Button */}
-          <Link href="/register" className="hidden md:flex items-center gap-2 bg-black text-white px-6 py-2.5 rounded-full text-sm font-medium hover:bg-zinc-800 transition">
-            Começar Grátis
-            <ArrowRight weight="bold" />
-          </Link>
+          {/* CTA Buttons */}
+          <div className="hidden md:flex items-center gap-6">
+            <Link href="/login" className="text-sm font-medium text-zinc-600 hover:text-purple-600 transition">
+              Entrar
+            </Link>
+            <Link href="/register" className="flex items-center gap-2 bg-black text-white px-6 py-2.5 rounded-full text-sm font-medium hover:bg-zinc-800 transition">
+              Começar Grátis
+              <ArrowRight weight="bold" />
+            </Link>
+          </div>
         </div>
       </header>
 

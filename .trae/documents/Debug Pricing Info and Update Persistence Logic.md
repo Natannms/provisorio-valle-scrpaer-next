@@ -2,7 +2,7 @@ I will implement the `pricingInfo` logging in the `ApifyService` wrapper to ensu
 
 ### 1. Update Apify Service Wrapper (`src/services/apify.ts`)
 I will modify `runActor` to:
-*   Check the `NEXT_PUBLIC_AMBIENT` environment variable.
+*   Check the `AMBIENT` environment variable.
 *   If it includes "dev", log the `pricingInfo` (specifically `minimalMaxTotalChargeUsd` or the full object) to the console before returning.
 *   Ensure the `pricingInfo` is correctly extracted from the actor run result (it seems the current implementation might need to fetch the run details explicitly if `call()` doesn't return the full pricing object, but based on the user's example, it should be available).
 
@@ -18,7 +18,7 @@ I have already verified that `InstagramScraperService`, `GoogleMapsScraperServic
 I need to update the scraper services to use the `pricingInfo` returned by `apifyService.runActor` instead of constructing a partial one manually. The `ApifyService` (which I updated in the previous turn) already captures and returns `pricingInfo`.
 
 **Steps:**
-1.  **Modify `src/services/apify.ts`:** Add the conditional console log for `NEXT_PUBLIC_AMBIENT=dev`.
+1.  **Modify `src/services/apify.ts`:** Add the conditional console log for `AMBIENT=PROD`.
 2.  **Modify Scraper Services:** Update `instagram.ts`, `googleMaps.ts`, and `googleShopping.ts` to use the `pricingInfo` directly from the `apifyResult` object instead of recalculating it.
 
 **Example Change in Scraper Services:**

@@ -3,7 +3,7 @@ export interface HttpClient {
 }
 
 export class FetchHttpClient implements HttpClient {
-  private base = process.env.API_BASE ?? process.env.NEXT_PUBLIC_API_BASE ?? "https://scraper-control-tower-536925599617.us-central1.run.app";
+  private base = process.env.API_BASE ?? process.env.API_BASE ?? "https://scraper-control-tower-536925599617.us-central1.run.app";
 
   async request<T>(method: "GET" | "POST", path: string, options?: { headers?: Record<string, string>; body?: any }): Promise<T> {
     const url = `${this.base}${path}`;
